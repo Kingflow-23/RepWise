@@ -110,6 +110,8 @@ export function initializePlan() {
     const { plan } = record;
     if (!preview) {
       currentPlan = record;
+      // Today and other views follow the active program.
+      document.dispatchEvent(new CustomEvent('repwise:active-plan', { detail: record }));
       title.textContent = plan.title;
       description.textContent = plan.summary;
       const count = plan.weeks.reduce((total, week) => total + week.workouts.length, 0);
@@ -145,6 +147,7 @@ export function initializePlan() {
   }
 
   function showViewer() {
+    document.dispatchEvent(new CustomEvent('repwise:navigate', { detail: 'program' }));
     viewer.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     document.getElementById('plan-title').focus({ preventScroll: true });
   }
@@ -180,7 +183,10 @@ export function initializePlan() {
       if (current !== revision) return;
       const record = activePlan(payload);
       if (record) render(record);
-      else { title.textContent = 'No active program yet'; description.textContent = 'Create a program to get started. Draft plans appear separately below and are not active.'; }
+      else {
+        title.textContent = 'No active program yet'; description.textContent = 'Create a program to get started. Drafts are listed under All your programs and are not active.';
+        document.dispatchEvent(new CustomEvent('repwise:active-plan', { detail: null }));
+      }
       refresh.textContent = 'Refresh programs';
       document.dispatchEvent(new CustomEvent('repwise:plans-loaded'));
     } catch (failure) {
@@ -199,7 +205,8 @@ export function initializePlan() {
   });
   onSessionChange((session) => {
     revision += 1; account = session; clear(); card.hidden = !session;
-    drafts.hidden = !session; draftList.replaceChildren(); draftStatus.textContent = '';
+    // Drafts are listed in All your programs (history.js); this older list stays hidden.
+    drafts.hidden = true; draftList.replaceChildren(); draftStatus.textContent = '';
     title.textContent = ''; description.textContent = '';
     document.querySelectorAll('#plan-viewer details').forEach((item) => { item.open = false; });
     if (session) load();
@@ -207,6 +214,12 @@ export function initializePlan() {
   return {
     /** Reload the active program and drafts, for example after an assistant answer. */
     refresh() { return load(); },
+    /** Open one workout of the active program (used by Today). */
+    openWorkout(weekNumber, workoutIndex) {
+      if (!currentPlan) return;
+      meta.replaceChildren(); render(currentPlan, false, [weekNumber, workoutIndex]);
+      showViewer();
+    },
     /** Show any saved plan in the viewer; non-active plans stay read-only. */
     open(record) {
       if (record.status === 'active') { meta.replaceChildren(); render(record); }

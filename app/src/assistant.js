@@ -29,7 +29,7 @@ export function initializeAssistant(plans) {
   const stopButton = document.getElementById('assistant-stop');
   const newButton = document.getElementById('assistant-new');
   const share = document.getElementById('assistant-share-location');
-  const place = document.getElementById('assistant-place');
+  const place = document.getElementById('assistant-near-place');
   // A message uses either the shared position or a typed place, never both.
   share.addEventListener('change', () => { place.disabled = share.checked || busy; });
   place.addEventListener('input', () => { share.disabled = Boolean(place.value.trim()) || busy; });
@@ -76,6 +76,8 @@ export function initializeAssistant(plans) {
   function renderQueue() {
     const now = Date.now();
     actions = actions.filter((action) => action.expiresAt > now);
+    // Today and the Coach tab badge show how many actions wait.
+    document.dispatchEvent(new CustomEvent('repwise:pending', { detail: actions.length }));
     queueList.replaceChildren();
     actions.forEach((action) => {
       const item = element('li', null, 'assistant-queue-item');

@@ -63,7 +63,19 @@ export function initializeGeneration(plans) {
   count.addEventListener('input', () => { countEdited = true; });
   form.addEventListener('input', () => { showError(''); if (!busy) { status.hidden = true; status.textContent = ''; } });
   setup.addEventListener('click', () => document.getElementById('open-profile').click());
-  document.getElementById('start-plan').addEventListener('click', () => {
+  // The form lives in Program and stays folded until the student asks for it.
+  const startPlan = document.getElementById('start-plan');
+  function setOpen(open) {
+    panel.classList.toggle('collapsed', !open);
+    startPlan.setAttribute('aria-expanded', String(open));
+    startPlan.firstChild.textContent = open ? 'Hide the plan form ' : 'Create a new plan ';
+  }
+  startPlan.setAttribute('aria-controls', 'generation-panel');
+  startPlan.addEventListener('click', () => {
+    const opening = panel.classList.contains('collapsed');
+    setOpen(opening);
+    if (!opening) return;
+    document.dispatchEvent(new CustomEvent('repwise:navigate', { detail: 'program' }));
     panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     if (!fields.disabled) focus.focus({ preventScroll: true });
     else if (!setup.hidden) setup.focus({ preventScroll: true });
@@ -111,6 +123,6 @@ export function initializeGeneration(plans) {
     if (!session) { profile = null; profileState = 'signed-out'; }
     form.reset(); countEdited = false; form.querySelector('details').open = false;
     error.textContent = ''; error.hidden = true; status.textContent = ''; status.hidden = true;
-    panel.hidden = !session; setBusy(false);
+    panel.hidden = !session; setBusy(false); setOpen(false);
   });
 }

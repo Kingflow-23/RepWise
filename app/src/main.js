@@ -1,4 +1,5 @@
 import './styles.css';
+import './views.css';
 import { icon, mountIcons } from './icons.js';
 import { initializeLogin } from './login.js';
 import { initializeProfile } from './profile.js';
@@ -10,10 +11,15 @@ import { initializePlace } from './place.js';
 import { initializeTrainingLog } from './performance.js';
 import { initializeCalendar } from './calendar.js';
 import { initializeDictation } from './speech.js';
+import { initializeRouter } from './router.js';
+import { initializeToday } from './today.js';
 
 mountIcons();
+// The router registers first so views are set before the session is restored.
+initializeRouter();
 initializeProfile();
 const plans = initializePlan();
+initializeToday(plans);
 initializeGeneration(plans);
 initializePlanHistory(plans);
 initializeAssistant(plans);

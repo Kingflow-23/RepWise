@@ -13,14 +13,23 @@
     <div class="app-shell">
       <aside class="rail" aria-label="Studio navigation">
         <a class="brand-mark" href="#studio" aria-label="RepWise studio"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 5h17c9 0 13 12 6 18l-5 3 8 10H24L13 22h12c4 0 5-8 0-8H5zM9 22h10L9 36H0z" fill="currentColor"/></svg></a>
-        <a href="#studio" class="rail-item active" aria-label="Studio" aria-current="page"><span data-icon="home"></span><span class="rail-tooltip">Studio</span></a>
-        <button class="rail-item" type="button" data-open="preview-dialog" aria-label="About this preview"><span data-icon="layers"></span><span class="rail-tooltip">Preview guide</span></button>
-        <div class="rail-bottom"><button class="rail-item" type="button" data-open="settings-dialog" aria-label="Studio settings"><span data-icon="sliders"></span><span class="rail-tooltip">Studio settings</span></button></div>
+        <nav class="app-nav" id="app-nav" aria-label="Main" hidden>
+          <a href="#/today" class="rail-item" data-nav="today"><span data-icon="home"></span><span class="rail-label">Today</span></a>
+          <a href="#/program" class="rail-item" data-nav="program"><span data-icon="dumbbell"></span><span class="rail-label">Program</span></a>
+          <a href="#/coach" class="rail-item" data-nav="coach"><span data-icon="chat"></span><span class="rail-label">Coach</span><span class="nav-badge" id="nav-pending-badge" hidden></span></a>
+          <a href="#/progress" class="rail-item" data-nav="progress"><span data-icon="spark"></span><span class="rail-label">Progress</span></a>
+          <a href="#/settings" class="rail-item" data-nav="settings"><span data-icon="settings"></span><span class="rail-label">Settings</span></a>
+        </nav>
+        <div class="rail-landing" id="rail-landing">
+          <button class="rail-item" type="button" data-open="preview-dialog" aria-label="About this preview"><span data-icon="layers"></span><span class="rail-tooltip">Preview guide</span></button>
+          <div class="rail-bottom"><button class="rail-item" type="button" data-open="settings-dialog" aria-label="Studio settings"><span data-icon="sliders"></span><span class="rail-tooltip">Studio settings</span></button></div>
+        </div>
       </aside>
 
       <header class="topbar">
         <a class="wordmark" href="#studio">RepWise<span>YOUR TRAINING STUDIO</span></a>
-        <nav class="top-nav" aria-label="Primary"><a class="selected" href="#studio" aria-current="page">Studio</a><button type="button" data-open="preview-dialog">What’s next <span data-icon="arrow-up-right"></span></button></nav>
+        <nav class="top-nav" id="landing-nav" aria-label="Primary"><a class="selected" href="#studio" aria-current="page">Studio</a><button type="button" data-open="preview-dialog">What’s next <span data-icon="arrow-up-right"></span></button></nav>
+        <p class="view-title" id="view-title" aria-live="polite"></p>
         <div class="topbar-actions">
           <span class="preview-badge"><i></i> Studio preview</span>
           <button class="header-signin" id="show-login" type="button">Sign in <span data-icon="arrow-up-right"></span></button>
@@ -63,115 +72,145 @@
               </form>
               <p class="auth-footnote"><span data-icon="lock"></span>Your session stays in this browser tab.</p>
             </section>
-            <section class="session-card latest-plan" id="latest-plan" hidden aria-labelledby="latest-plan-title">
-              <div class="card-topline"><p class="eyebrow">YOUR ACTIVE PROGRAM</p><span data-icon="dumbbell" class="corner-symbol"></span></div>
-              <h2 id="latest-plan-title">Loading your plan</h2>
-              <p class="card-description" id="latest-plan-description" role="status">Getting your saved workouts.</p>
-              <div id="latest-plan-meta" class="plan-meta" hidden></div>
-              <button class="primary-button" id="view-latest-plan" type="button" hidden>View your plan <span data-icon="arrow-right"></span></button>
-              <button class="plan-create-link" id="start-plan" type="button">Create a new plan <span data-icon="arrow-right"></span></button>
-              <button class="text-button" id="reload-plan" type="button">Refresh programs</button>
-            </section>
-            <section class="session-card profile-card" id="training-placeholder" hidden>
-              <div class="card-topline"><p class="eyebrow">YOUR SPACE TO TRAIN</p><span class="corner-symbol" data-icon="spark"></span></div>
-              <h2>Your training profile.</h2>
-              <p class="card-description">Start with your goal, your schedule, and what you have to train with.</p>
-              <details class="profile-overview"><summary>View profile details</summary><dl class="profile-summary" id="profile-summary" hidden></dl></details>
-              <div class="connection-note"><span class="tiny-ring"></span><div><strong id="profile-state">Loading your profile</strong><p id="profile-description">Getting your saved training details.</p></div></div>
-              <button class="primary-button" id="open-profile" type="button" disabled>Loading profile…</button>
-              <p class="profile-notice" id="profile-notice" role="status" hidden></p>
-              <button class="primary-button" id="explore-studio" type="button" disabled>Explore the 3D studio <span data-icon="arrow-up-right"></span></button>
-              <button class="text-button" type="button" data-open="preview-dialog"><span data-icon="info"></span> What’s available in this preview?</button>
-            </section>
 
             <section class="detail-card" aria-labelledby="details-title"><div class="detail-icon" data-icon="orbit"></div><div><p class="eyebrow" id="details-title">BUILT AROUND YOU</p><p>Turn the view.<br />Find your focus.</p></div><span class="detail-number">01</span></section>
             <div class="studio-caption"><span class="small-cross">+</span><p>Space to move.<br /><strong>Clarity to keep going.</strong></p></div>
           </aside>
         </div>
 
-        <section class="generation-panel" id="generation-panel" aria-labelledby="generation-title" hidden>
+
+        <section class="app-view" id="view-today" data-view="today" aria-labelledby="today-title" hidden>
+          <div class="view-heading"><p class="eyebrow">TODAY</p><h1 id="today-title">Your training today.</h1><p id="today-date"></p></div>
+          <div class="today-grid">
+            <section class="today-card today-next" aria-labelledby="today-next-title"><p class="eyebrow">NEXT WORKOUT</p><h2 id="today-next-title">Loading your program…</h2><p id="today-next-detail"></p><div class="today-actions"><button class="primary-button" id="today-open-workout" type="button" hidden>Open this workout <span data-icon="arrow-right"></span></button><a class="plan-create-link" id="today-create-plan" href="#/program" hidden>Create a plan <span data-icon="arrow-right"></span></a></div></section>
+            <section class="today-card today-week" aria-labelledby="today-week-title"><p class="eyebrow">THIS PROGRAM</p><h2 id="today-week-title">Your week</h2><ol class="today-week-list" id="today-week-list"></ol><p class="today-week-summary" id="today-week-summary"></p></section>
+            <section class="today-card today-pending" aria-labelledby="today-pending-title"><p class="eyebrow">WAITING FOR YOU</p><h2 id="today-pending-title">No actions to approve</h2><p id="today-pending-detail">When RepWise proposes a change, it waits here for your approval.</p><a class="plan-create-link" id="today-pending-link" href="#/coach" hidden>Review in Coach <span data-icon="arrow-right"></span></a></section>
+            <section class="today-card today-ask" aria-labelledby="today-ask-title"><p class="eyebrow">ASK REPWISE</p><h2 id="today-ask-title">Need a change?</h2><form id="today-ask-form"><label class="visually-hidden" for="today-ask-input">Your question</label><input id="today-ask-input" type="text" maxlength="1000" placeholder="I missed Monday. Can you reorganise my week?" /><button class="primary-button" type="submit">Ask <span data-icon="arrow-right"></span></button></form><p class="today-profile-notice" id="today-profile-notice" hidden>Save your training profile so RepWise can plan for you. <a href="#/settings">Open Settings</a></p></section>
+          </div>
+        </section>
+        <section class="app-view" id="view-program" data-view="program" aria-label="Program" hidden>
+          <section class="session-card latest-plan" id="latest-plan" hidden aria-labelledby="latest-plan-title">
+          <div class="card-topline"><p class="eyebrow">YOUR ACTIVE PROGRAM</p><span data-icon="dumbbell" class="corner-symbol"></span></div>
+          <h2 id="latest-plan-title">Loading your plan</h2>
+          <p class="card-description" id="latest-plan-description" role="status">Getting your saved workouts.</p>
+          <div id="latest-plan-meta" class="plan-meta" hidden></div>
+          <button class="primary-button" id="view-latest-plan" type="button" hidden>View your plan <span data-icon="arrow-right"></span></button>
+          <button class="plan-create-link" id="start-plan" type="button">Create a new plan <span data-icon="arrow-right"></span></button>
+          <button class="text-button" id="reload-plan" type="button">Refresh programs</button>
+          </section>
+          <section class="generation-panel" id="generation-panel" aria-labelledby="generation-title" hidden>
           <div class="generation-heading"><div><p class="eyebrow">BUILD YOUR NEXT WEEK</p><h2 id="generation-title">What are we training for?</h2><p>Tell RepWise what you want to work on. Your saved profile shapes the plan.</p></div><span data-icon="dumbbell" aria-hidden="true"></span></div>
           <div class="generation-profile"><p id="generation-profile-status" role="status">Loading your training profile.</p><button class="text-button" id="generation-setup" type="button" hidden>Set up your profile</button></div>
           <form id="generation-form" method="post" action="/api/v1/students/me/plans">
-            <fieldset id="generation-fields" disabled>
-              <div class="auth-field"><label for="generation-focus">What would you like to work on?</label><textarea id="generation-focus" name="focus" minlength="3" maxlength="300" rows="3" required placeholder="Build stronger legs with two beginner workouts this week." aria-describedby="generation-focus-hint"></textarea><span class="field-hint" id="generation-focus-hint">Describe your training focus in 3–300 characters.</span><div class="generation-dictation"><button class="text-button" id="generation-dictate" type="button" aria-pressed="false" hidden>Dictate</button><p class="generation-status" id="generation-dictation-status" role="status"></p></div></div>
-              <div class="generation-options"><div class="auth-field"><label for="generation-count">Workouts this week</label><input id="generation-count" name="workouts_per_week" type="number" min="1" max="7" step="1" required value="1" /><span class="field-hint" id="generation-count-hint">Limited to your available days.</span></div><div class="auth-field"><label for="generation-constraints">Additional constraints (optional)</label><textarea id="generation-constraints" name="extra_constraints" rows="2" placeholder="No jumping&#10;Keep warm-ups short" aria-describedby="generation-constraints-hint"></textarea><span class="field-hint" id="generation-constraints-hint">One constraint per line, up to 10.</span></div></div>
-              <details class="generation-refinement"><summary>Changes from your latest plan (optional)</summary><div class="auth-field"><label for="generation-refinement">What should change?</label><textarea id="generation-refinement" name="refinement_instructions" maxlength="500" rows="2" placeholder="For example, make it easier or add more variety."></textarea></div></details>
-            </fieldset>
-            <p class="auth-error" id="generation-error" role="alert" tabindex="-1" hidden></p>
-            <p class="generation-status" id="generation-status" role="status" hidden></p>
-            <div class="generation-submit"><p>One week of workouts, saved to your account.</p><button class="primary-button" id="generate-plan" type="submit" disabled><span>Generate my plan</span><span data-icon="arrow-right"></span></button></div>
+          <fieldset id="generation-fields" disabled>
+          <div class="auth-field"><label for="generation-focus">What would you like to work on?</label><textarea id="generation-focus" name="focus" minlength="3" maxlength="300" rows="3" required placeholder="Build stronger legs with two beginner workouts this week." aria-describedby="generation-focus-hint"></textarea><span class="field-hint" id="generation-focus-hint">Describe your training focus in 3–300 characters.</span><div class="generation-dictation"><button class="text-button" id="generation-dictate" type="button" aria-pressed="false" hidden>Dictate</button><p class="generation-status" id="generation-dictation-status" role="status"></p></div></div>
+          <div class="generation-options"><div class="auth-field"><label for="generation-count">Workouts this week</label><input id="generation-count" name="workouts_per_week" type="number" min="1" max="7" step="1" required value="1" /><span class="field-hint" id="generation-count-hint">Limited to your available days.</span></div><div class="auth-field"><label for="generation-constraints">Additional constraints (optional)</label><textarea id="generation-constraints" name="extra_constraints" rows="2" placeholder="No jumping&#10;Keep warm-ups short" aria-describedby="generation-constraints-hint"></textarea><span class="field-hint" id="generation-constraints-hint">One constraint per line, up to 10.</span></div></div>
+          <details class="generation-refinement"><summary>Changes from your latest plan (optional)</summary><div class="auth-field"><label for="generation-refinement">What should change?</label><textarea id="generation-refinement" name="refinement_instructions" maxlength="500" rows="2" placeholder="For example, make it easier or add more variety."></textarea></div></details>
+          </fieldset>
+          <p class="auth-error" id="generation-error" role="alert" tabindex="-1" hidden></p>
+          <p class="generation-status" id="generation-status" role="status" hidden></p>
+          <div class="generation-submit"><p>One week of workouts, saved to your account.</p><button class="primary-button" id="generate-plan" type="submit" disabled><span>Generate my plan</span><span data-icon="arrow-right"></span></button></div>
           </form>
-        </section>
-        <section class="assistant-panel" id="assistant-panel" aria-labelledby="assistant-title" hidden>
-          <div class="generation-heading"><div><p class="eyebrow">ASK REPWISE</p><h2 id="assistant-title">Your training assistant.</h2><p>Ask about your plan, your week or a nearby gym. RepWise asks before changing anything you follow.</p></div><span data-icon="chat" aria-hidden="true"></span></div>
-          <section class="assistant-queue" id="assistant-queue" aria-labelledby="assistant-queue-title" hidden>
-            <div class="assistant-queue-heading"><h3 id="assistant-queue-title">Waiting for your approval</h3><button class="text-button" id="assistant-queue-refresh" type="button">Refresh</button></div>
-            <p id="assistant-queue-status" role="status"></p>
-            <p id="assistant-queue-result" role="status" hidden></p>
-            <ul id="assistant-queue-list"></ul>
-            <details class="assistant-decisions" id="assistant-decisions"><summary>Past decisions</summary><p id="assistant-decisions-status" role="status"></p><ul id="assistant-decisions-list"></ul></details>
           </section>
-          <ol class="assistant-log" id="assistant-log" aria-live="polite" aria-label="Conversation"></ol>
-          <form id="assistant-form" method="post" action="/api/v1/students/me/agent/requests">
-            <div class="auth-field"><label for="assistant-message">Your message</label><textarea id="assistant-message" name="message" maxlength="1000" rows="3" required placeholder="I missed Monday’s workout. Can you reorganise the rest of my week?" aria-describedby="assistant-message-hint"></textarea><span class="field-hint" id="assistant-message-hint">Up to 1000 characters. Answers can take one to two minutes.</span></div>
-            <label class="assistant-share"><input type="checkbox" id="assistant-share-location" /> <span>Share my current location with this message <small>(for nearby gyms and shops; used once, not stored)</small></span></label>
-            <div class="auth-field assistant-near"><label for="assistant-place">Or search near a place (optional)</label><input id="assistant-place" type="text" maxlength="120" autocomplete="address-level2" placeholder="Lyon 69003" aria-describedby="assistant-place-hint" /><span class="field-hint" id="assistant-place-hint">Used for this message only, not saved. Looked up with the Photon map service.</span></div>
-            <p class="auth-error" id="assistant-error" role="alert" tabindex="-1" hidden></p>
-            <p class="generation-status" id="assistant-dictation-status" role="status"></p>
-            <p class="generation-status" id="assistant-status" role="status" hidden></p>
-            <div class="assistant-actions">
-              <button class="text-button" id="assistant-new" type="button" hidden>New conversation</button>
-              <button class="text-button" id="assistant-stop" type="button" hidden>Stop waiting</button>
-              <button class="text-button" id="assistant-dictate" type="button" aria-pressed="false" hidden>Dictate</button>
-              <button class="primary-button" id="assistant-send" type="submit"><span>Send</span><span data-icon="arrow-right"></span></button>
-            </div>
-          </form>
-          <details class="assistant-place" id="assistant-place">
-            <summary>Your saved location <span id="assistant-place-summary">Not saved</span></summary>
-            <p class="assistant-place-intro">Optional. When you save a place, RepWise keeps it to search for gyms and shops near you until you forget it. Place names are looked up with the Photon map service. Only places in metropolitan France are supported.</p>
-            <p class="assistant-place-current" id="assistant-place-current" hidden></p>
-            <form id="assistant-place-form">
-              <div class="auth-field"><label for="assistant-place-label">Town, postcode or address</label><input id="assistant-place-label" type="text" minlength="2" maxlength="120" autocomplete="address-level2" placeholder="Lyon 69003" /></div>
-              <div class="assistant-place-actions">
-                <button class="text-button" id="assistant-place-forget" type="button" hidden>Forget my location</button>
-                <button class="text-button" id="assistant-place-here" type="button">Save my current position instead</button>
-                <button class="assistant-approve" id="assistant-place-save" type="submit">Save this place</button>
-              </div>
-              <p class="auth-error" id="assistant-place-error" role="alert" tabindex="-1" hidden></p>
-              <p id="assistant-place-status" role="status"></p>
-            </form>
-          </details>
-          <details class="assistant-place" id="assistant-calendar">
-            <summary>Google Calendar <span id="assistant-calendar-summary"></span></summary>
-            <p class="assistant-place-intro" id="assistant-calendar-text"></p>
-            <pre class="assistant-command" id="assistant-calendar-command" hidden><code></code></pre>
-            <p class="auth-error" id="assistant-calendar-error" role="alert" tabindex="-1" hidden></p>
-            <div class="assistant-place-actions"><button class="text-button" id="assistant-calendar-refresh" type="button">Refresh status</button><button class="assistant-approve" id="assistant-calendar-connect" type="button" hidden>Connect Google Calendar</button></div>
-          </details>
-        </section>
-        <section class="draft-plans training-log" id="training-log" aria-labelledby="training-log-title" hidden>
-          <p class="eyebrow">WHAT YOU DID</p><h2 id="training-log-title">Your training log</h2>
-          <p id="training-log-status" role="status"></p><ul id="training-log-list"></ul>
-        </section>
-        <section class="draft-plans plan-history" id="plan-history" aria-labelledby="plan-history-title" hidden>
-          <p class="eyebrow">EVERYTHING YOU SAVED</p><h2 id="plan-history-title">All your programs</h2>
-          <div class="plan-history-filters" role="group" aria-label="Show programs">
-            <button type="button" data-history-filter="all" aria-pressed="true">All</button><button type="button" data-history-filter="active" aria-pressed="false">Active</button><button type="button" data-history-filter="draft" aria-pressed="false">Drafts</button><button type="button" data-history-filter="archived" aria-pressed="false">Archived</button>
-          </div>
-          <p id="plan-history-status" role="status"></p><ul id="plan-history-list"></ul>
-        </section>
-        <section class="draft-plans" id="draft-plans" aria-labelledby="draft-plans-title" hidden>
-          <p class="eyebrow">PROPOSALS TO REVIEW</p><h2 id="draft-plans-title">Recent draft plans</h2>
-          <p id="draft-plan-status" role="status"></p><div id="draft-plan-list"></div>
-        </section>
-        <section class="plan-viewer" id="plan-viewer" aria-labelledby="plan-title" hidden>
+          <section class="plan-viewer" id="plan-viewer" aria-labelledby="plan-title" hidden>
           <div class="plan-heading"><div><p class="eyebrow" id="plan-viewer-status">YOUR ACTIVE PROGRAM</p><h2 id="plan-title" tabindex="-1"></h2></div><p id="plan-saved-at"></p></div>
           <p class="plan-introduction" id="plan-summary"></p>
           <div class="plan-browser"><nav id="plan-workouts" aria-label="Plan workouts"></nav><article id="workout-detail" aria-labelledby="workout-title" aria-live="polite"></article></div>
           <details class="plan-notes" id="plan-assumptions"><summary>Plan assumptions</summary><ul></ul></details>
           <section class="plan-safety" aria-label="Training safety"><h3>Training safety</h3><p id="plan-safety-note"></p></section>
           <details class="plan-notes" id="plan-sources"><summary>Plan sources</summary><div id="plan-source-list"></div></details>
+          </section>
+          <section class="draft-plans plan-history" id="plan-history" aria-labelledby="plan-history-title" hidden>
+          <p class="eyebrow">EVERYTHING YOU SAVED</p><h2 id="plan-history-title">All your programs</h2>
+          <div class="plan-history-filters" role="group" aria-label="Show programs">
+          <button type="button" data-history-filter="all" aria-pressed="true">All</button><button type="button" data-history-filter="active" aria-pressed="false">Active</button><button type="button" data-history-filter="draft" aria-pressed="false">Drafts</button><button type="button" data-history-filter="archived" aria-pressed="false">Archived</button>
+          </div>
+          <p id="plan-history-status" role="status"></p><ul id="plan-history-list"></ul>
+          </section>
+          <section class="draft-plans" id="draft-plans" aria-labelledby="draft-plans-title" hidden>
+          <p class="eyebrow">PROPOSALS TO REVIEW</p><h2 id="draft-plans-title">Recent draft plans</h2>
+          <p id="draft-plan-status" role="status"></p><div id="draft-plan-list"></div>
+          </section>
+        </section>
+        <section class="app-view" id="view-coach" data-view="coach" aria-label="Coach" hidden>
+          <section class="assistant-panel" id="assistant-panel" aria-labelledby="assistant-title" hidden>
+          <div class="generation-heading"><div><p class="eyebrow">ASK REPWISE</p><h2 id="assistant-title">Your training assistant.</h2><p>Ask about your plan, your week or a nearby gym. RepWise asks before changing anything you follow.</p></div><span data-icon="chat" aria-hidden="true"></span></div>
+          <div class="coach-layout">
+            <div class="coach-main">
+              <ol class="assistant-log" id="assistant-log" aria-live="polite" aria-label="Conversation"></ol>
+              <form id="assistant-form" method="post" action="/api/v1/students/me/agent/requests">
+              <div class="auth-field"><label for="assistant-message">Your message</label><textarea id="assistant-message" name="message" maxlength="1000" rows="3" required placeholder="I missed Monday’s workout. Can you reorganise the rest of my week?" aria-describedby="assistant-message-hint"></textarea><span class="field-hint" id="assistant-message-hint">Up to 1000 characters. Answers can take one to two minutes.</span></div>
+              <label class="assistant-share"><input type="checkbox" id="assistant-share-location" /> <span>Share my current location with this message <small>(for nearby gyms and shops; used once, not stored)</small></span></label>
+              <div class="auth-field assistant-near"><label for="assistant-near-place">Or search near a place (optional)</label><input id="assistant-near-place" type="text" maxlength="120" autocomplete="address-level2" placeholder="Lyon 69003" aria-describedby="assistant-place-hint" /><span class="field-hint" id="assistant-place-hint">Used for this message only, not saved. Looked up with the Photon map service.</span></div>
+              <p class="auth-error" id="assistant-error" role="alert" tabindex="-1" hidden></p>
+              <p class="generation-status" id="assistant-dictation-status" role="status"></p>
+              <p class="generation-status" id="assistant-status" role="status" hidden></p>
+              <div class="assistant-actions">
+              <button class="text-button" id="assistant-new" type="button" hidden>New conversation</button>
+              <button class="text-button" id="assistant-stop" type="button" hidden>Stop waiting</button>
+              <button class="text-button" id="assistant-dictate" type="button" aria-pressed="false" hidden>Dictate</button>
+              <button class="primary-button" id="assistant-send" type="submit"><span>Send</span><span data-icon="arrow-right"></span></button>
+              </div>
+              </form>
+            </div>
+            <aside class="coach-side" aria-label="Approvals">
+              <section class="assistant-queue" id="assistant-queue" aria-labelledby="assistant-queue-title" hidden>
+              <div class="assistant-queue-heading"><h3 id="assistant-queue-title">Waiting for your approval</h3><button class="text-button" id="assistant-queue-refresh" type="button">Refresh</button></div>
+              <p id="assistant-queue-status" role="status"></p>
+              <p id="assistant-queue-result" role="status" hidden></p>
+              <ul id="assistant-queue-list"></ul>
+              <details class="assistant-decisions" id="assistant-decisions"><summary>Past decisions</summary><p id="assistant-decisions-status" role="status"></p><ul id="assistant-decisions-list"></ul></details>
+              </section>
+            </aside>
+          </div>
+        </section>
+        </section>
+        <section class="app-view" id="view-progress" data-view="progress" aria-label="Progress" hidden>
+          <section class="draft-plans training-log" id="training-log" aria-labelledby="training-log-title" hidden>
+          <p class="eyebrow">WHAT YOU DID</p><h2 id="training-log-title">Your training log</h2>
+          <p id="training-log-status" role="status"></p><ul id="training-log-list"></ul>
+          </section>
+        </section>
+        <section class="app-view" id="view-settings" data-view="settings" aria-labelledby="settings-view-title" hidden>
+          <div class="view-heading"><p class="eyebrow">SETTINGS</p><h1 id="settings-view-title">Your account and connections.</h1></div>
+          <div class="settings-grid">
+            <section class="session-card profile-card" id="training-placeholder" hidden>
+            <div class="card-topline"><p class="eyebrow">YOUR SPACE TO TRAIN</p><span class="corner-symbol" data-icon="spark"></span></div>
+            <h2>Your training profile.</h2>
+            <p class="card-description">Start with your goal, your schedule, and what you have to train with.</p>
+            <details class="profile-overview"><summary>View profile details</summary><dl class="profile-summary" id="profile-summary" hidden></dl></details>
+            <div class="connection-note"><span class="tiny-ring"></span><div><strong id="profile-state">Loading your profile</strong><p id="profile-description">Getting your saved training details.</p></div></div>
+            <button class="primary-button" id="open-profile" type="button" disabled>Loading profile…</button>
+            <p class="profile-notice" id="profile-notice" role="status" hidden></p>
+            <button class="primary-button" id="explore-studio" type="button" disabled>Explore the 3D studio <span data-icon="arrow-up-right"></span></button>
+            <button class="text-button" type="button" data-open="preview-dialog"><span data-icon="info"></span> What’s available in this preview?</button>
+            </section>
+            <section class="session-card settings-card" aria-labelledby="settings-places-title"><p class="eyebrow">LOCATION &amp; CALENDAR</p><h2 id="settings-places-title">Places and calendar.</h2>
+              <details class="assistant-place" id="assistant-place">
+              <summary>Your saved location <span id="assistant-place-summary">Not saved</span></summary>
+              <p class="assistant-place-intro">Optional. When you save a place, RepWise keeps it to search for gyms and shops near you until you forget it. Place names are looked up with the Photon map service. Only places in metropolitan France are supported.</p>
+              <p class="assistant-place-current" id="assistant-place-current" hidden></p>
+              <form id="assistant-place-form">
+              <div class="auth-field"><label for="assistant-place-label">Town, postcode or address</label><input id="assistant-place-label" type="text" minlength="2" maxlength="120" autocomplete="address-level2" placeholder="Lyon 69003" /></div>
+              <div class="assistant-place-actions">
+              <button class="text-button" id="assistant-place-forget" type="button" hidden>Forget my location</button>
+              <button class="text-button" id="assistant-place-here" type="button">Save my current position instead</button>
+              <button class="assistant-approve" id="assistant-place-save" type="submit">Save this place</button>
+              </div>
+              <p class="auth-error" id="assistant-place-error" role="alert" tabindex="-1" hidden></p>
+              <p id="assistant-place-status" role="status"></p>
+              </form>
+              </details>
+              <details class="assistant-place" id="assistant-calendar">
+              <summary>Google Calendar <span id="assistant-calendar-summary"></span></summary>
+              <p class="assistant-place-intro" id="assistant-calendar-text"></p>
+              <pre class="assistant-command" id="assistant-calendar-command" hidden><code></code></pre>
+              <p class="auth-error" id="assistant-calendar-error" role="alert" tabindex="-1" hidden></p>
+              <div class="assistant-place-actions"><button class="text-button" id="assistant-calendar-refresh" type="button">Refresh status</button><button class="assistant-approve" id="assistant-calendar-connect" type="button" hidden>Connect Google Calendar</button></div>
+              </details>
+            </section>
+            <section class="session-card settings-card" aria-labelledby="settings-account-title"><p class="eyebrow">YOUR ACCOUNT</p><h2 id="settings-account-title">Account.</h2><p class="card-description">Signed in as <strong id="settings-account-name"></strong>.</p><button class="plan-create-link" type="button" data-open="settings-dialog">Studio atmosphere <span data-icon="sliders"></span></button><button class="plan-create-link" type="button" id="settings-sign-out">Sign out <span data-icon="log-out"></span></button><button class="text-button settings-danger" type="button" data-open="delete-account-dialog">Delete account…</button></section>
+          </div>
         </section>
 
         <footer class="studio-footer"><span>DESIGNED FOR THE WAY YOU MOVE</span><span id="render-status" role="status">Loading the studio</span></footer>
@@ -189,7 +228,7 @@
         <div class="dialog-actions"><button class="text-button" type="button" data-close>Keep my account</button><button class="danger-button" id="delete-account-submit" type="submit">Delete permanently</button></div>
       </form>
     </dialog>
-    <dialog id="preview-dialog" aria-labelledby="preview-title"><div class="dialog-top"><p class="eyebrow">YOUR STUDIO / TAKING SHAPE</p><button class="icon-button" data-close type="button" aria-label="Close preview guide"><span data-icon="close"></span></button></div><h2 id="preview-title">The studio is taking shape.</h2><p>Sign in with your existing account, explore the figure and adjust the atmosphere.</p><ul class="preview-list"><li><span data-icon="check"></span>Account sign-in and sign-out</li><li><span data-icon="check"></span>Training profile setup and editing</li><li><span data-icon="check"></span>Latest saved plan, workouts and sources</li><li><span data-icon="check"></span>Generate a plan from your saved profile</li><li><span data-icon="check"></span>Interactive 3D figure and camera controls</li><li><span data-icon="check"></span>Studio lighting and motion preferences</li></ul><div class="dialog-next"><strong>Next, your training.</strong><p>The agent assistant will follow. This figure does not show exercise-specific muscle targets.</p></div><button class="primary-button" type="button" data-close>Take a look around <span data-icon="arrow-right"></span></button></dialog>
+    <dialog id="preview-dialog" aria-labelledby="preview-title"><div class="dialog-top"><p class="eyebrow">YOUR STUDIO / TAKING SHAPE</p><button class="icon-button" data-close type="button" aria-label="Close preview guide"><span data-icon="close"></span></button></div><h2 id="preview-title">The studio is taking shape.</h2><p>Sign in with your existing account, explore the figure and adjust the atmosphere.</p><ul class="preview-list"><li><span data-icon="check"></span>Account sign-in and sign-out</li><li><span data-icon="check"></span>Training profile setup and editing</li><li><span data-icon="check"></span>Latest saved plan, workouts and sources</li><li><span data-icon="check"></span>Generate a plan from your saved profile</li><li><span data-icon="check"></span>Interactive 3D figure and camera controls</li><li><span data-icon="check"></span>Studio lighting and motion preferences</li></ul><div class="dialog-next"><strong>Once you sign in.</strong><p>Today, Program, Coach, Progress and Settings tabs: your next workout, logging, the training assistant with maps and routes, and approvals. This figure does not show exercise-specific muscle targets.</p></div><button class="primary-button" type="button" data-close>Take a look around <span data-icon="arrow-right"></span></button></dialog>
     <dialog id="profile-dialog" aria-labelledby="profile-title">
       <div class="dialog-top"><p class="eyebrow">YOUR TRAINING PROFILE</p><button class="icon-button" data-close type="button" aria-label="Close profile setup"><span data-icon="close"></span></button></div>
       <h2 id="profile-title">Make it your own.</h2>

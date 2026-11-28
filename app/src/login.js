@@ -73,9 +73,10 @@ export function initializeLogin() {
       document.getElementById('account-initials').textContent = initials;
       document.getElementById('account-short-name').textContent = words[0];
       document.getElementById('account-full-name').textContent = session.full_name;
+      document.getElementById('settings-account-name').textContent = session.full_name;
       menu.querySelector('summary').focus({ preventScroll: true });
     } else {
-      ['account-initials', 'account-short-name', 'account-full-name'].forEach((id) => { document.getElementById(id).textContent = ''; });
+      ['account-initials', 'account-short-name', 'account-full-name', 'settings-account-name'].forEach((id) => { document.getElementById(id).textContent = ''; });
       if (!message) name.focus({ preventScroll: true });
     }
   });
@@ -108,6 +109,7 @@ export function initializeLogin() {
     name.focus({ preventScroll: true });
   });
   document.getElementById('sign-out').addEventListener('click', () => signOut());
+  document.getElementById('settings-sign-out').addEventListener('click', () => signOut());
 
   // Account deletion: typed confirmation, then the server deletes everything and we sign out.
   const deleteDialog = document.getElementById('delete-account-dialog');
