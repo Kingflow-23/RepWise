@@ -1,7 +1,9 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
 import { performanceBody, performanceErrorMessage, performancePath, readHistory, readPerformance } from './performance-data.js';
 
-const SAVED_EVENT = 'repwise:performance-saved';
+/** Fired after performance or feedback is saved, so the training log reloads. */
+export const PERFORMANCE_SAVED_EVENT = 'repwise:performance-saved';
+const SAVED_EVENT = PERFORMANCE_SAVED_EVENT;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);

@@ -1,6 +1,7 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
 import { activePlan, draftPlans, savedDate, sourceLink } from './plan-data.js';
 import { performancePanel } from './performance.js';
+import { feedbackPanel } from './feedback.js';
 import './plan.css';
 
 function element(tag, text, className) {
@@ -87,13 +88,24 @@ export function initializePlan() {
     detail.append(exercises);
     // Only the active program can be logged; draft previews stay read-only.
     if (record.status === 'active' && account) {
+      detail.append(feedbackPanel({
+        userId: account.user_id, planId: record.id, weekNumber: week.number, workoutIndex: index, existing: feedback,
+        dayOf: (weekNumber, workoutIndex) => record.plan.weeks.find((item) => item.number === weekNumber)?.workouts[workoutIndex]?.day || null,
+        onSaved: (payload, outcome) => {
+          // Show the saved feedback and any adapted workout, staying on this workout.
+          const updated = { ...record, plan: payload.plan, workout_feedback: payload.workout_feedback };
+          meta.replaceChildren(); render(updated, false, [week.number, index]);
+          const status = detail.querySelector('.feedback-panel .performance-status');
+          if (status) { status.textContent = outcome.message; status.dataset.tone = outcome.tone; }
+        },
+      }));
       detail.append(performancePanel({
         userId: account.user_id, planId: record.id, weekNumber: week.number, workoutIndex: index, exercises: entry.exercises,
       }));
     }
   }
 
-  function render(record, preview = false) {
+  function render(record, preview = false, selected = null) {
     clearViewer();
     const { plan } = record;
     if (!preview) {
@@ -121,13 +133,15 @@ export function initializePlan() {
       group.append(element('h3', 'Week'), element('p', week.objective, 'week-objective'));
       week.workouts.forEach((entry, index) => {
         const button = element('button'); button.type = 'button';
+        button.dataset.week = String(week.number); button.dataset.index = String(index);
         button.append(element('span', entry.day, 'workout-day'), element('strong', entry.focus), element('span', `${entry.estimated_minutes} min`));
         button.addEventListener('click', () => workout(record, week, entry, index, button));
         group.append(button);
       });
       navigation.append(group);
     });
-    navigation.querySelector('button').click();
+    const chosen = selected && navigation.querySelector(`button[data-week="${selected[0]}"][data-index="${selected[1]}"]`);
+    (chosen || navigation.querySelector('button')).click();
   }
 
   function showViewer() {
