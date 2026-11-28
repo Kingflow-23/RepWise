@@ -88,6 +88,27 @@ export async function restoreSession() {
   }
 }
 
+/** The exact word a student types to confirm deleting their account. */
+export const DELETE_CONFIRMATION = 'DELETE';
+
+/**
+ * Permanently delete the signed-in account and everything RepWise stores for it,
+ * then sign out. Requires the typed confirmation word.
+ */
+export async function deleteAccount(confirmation) {
+  if (confirmation !== DELETE_CONFIRMATION) throw new Error(`Type ${DELETE_CONFIRMATION} exactly to confirm.`);
+  await authenticatedRequest('/auth/me', { method: 'DELETE', timeout: 30000 });
+  signOut('Your account and all its data were deleted.');
+}
+
+/** Explain why deleting the account failed. */
+export function deletionErrorMessage(failure) {
+  if (failure?.name !== 'ApiError') return failure?.message || 'Your account couldn’t be deleted.';
+  if (failure.status === 401) return 'Your session has expired. Sign in again; your account was not deleted.';
+  if (!failure.status) return 'The connection was interrupted, so your account may or may not have been deleted. Sign in again to check.';
+  return 'Your account couldn’t be deleted. Nothing was removed. Please try again in a moment.';
+}
+
 export async function authenticatedRequest(path, options = {}) {
   if (!session) throw new ApiError('Please sign in to continue.', 401);
   const token = session.access_token;

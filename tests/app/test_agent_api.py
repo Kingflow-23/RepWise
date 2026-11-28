@@ -219,3 +219,45 @@ def test_half_a_coordinate_is_rejected(api):
     )
 
     assert response.status_code == 422
+
+
+# --- A place name shared for one request ------------------------------------------
+
+
+def test_a_place_name_is_resolved_for_this_request_only(api, monkeypatch):
+    import src.api.agent_routes as routes
+
+    client, model, headers, alice, _plan, _bob = api
+    seen = []
+    real_build = routes.build_orchestrator
+
+    def spy(context, llm, checkpointer):
+        seen.append(context.session_location)
+        return real_build(context, llm, checkpointer)
+
+    monkeypatch.setattr(routes, "build_orchestrator", spy)
+    model.plans.append(OrchestratorPlan(request_kind="greeting", steps=[]))
+
+    response = client.post(
+        f"/api/v1/students/{alice}/agent/requests",
+        json={"message": "Find a gym", "place": "Lyon 69003"},
+        headers=headers(alice),
+    )
+
+    assert response.status_code == 200, response.text
+    assert seen[0] is not None
+    assert (round(seen[0].latitude, 2), round(seen[0].longitude, 2)) == (45.76, 4.83)
+    # Nothing is saved: the account still has no saved location.
+    assert client.get(f"/api/v1/students/{alice}/location", headers=headers(alice)).status_code == 404
+
+
+def test_a_position_and_a_place_cannot_both_be_sent(api):
+    client, _model, headers, alice, _plan, _bob = api
+
+    response = client.post(
+        f"/api/v1/students/{alice}/agent/requests",
+        json={"message": "Find a gym", "place": "Lyon", "location": {"latitude": 45.7, "longitude": 4.8}},
+        headers=headers(alice),
+    )
+
+    assert response.status_code == 422

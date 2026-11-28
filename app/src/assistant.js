@@ -1,7 +1,7 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
 import {
   agentRequestBody, answerParagraphs, decisionErrorMessage, decisionPath, expiryText,
-  readAgentResponse, readDecision, readPendingActions,
+  readAgentResponse, readDecision, readDecisionHistory, readPendingActions,
 } from './agent-data.js';
 import { browserPosition, geolocationErrorMessage, sharedLocation } from './location-data.js';
 import './assistant.css';
@@ -27,6 +27,10 @@ export function initializeAssistant(plans) {
   const stopButton = document.getElementById('assistant-stop');
   const newButton = document.getElementById('assistant-new');
   const share = document.getElementById('assistant-share-location');
+  const place = document.getElementById('assistant-place');
+  // A message uses either the shared position or a typed place, never both.
+  share.addEventListener('change', () => { place.disabled = share.checked || busy; });
+  place.addEventListener('input', () => { share.disabled = Boolean(place.value.trim()) || busy; });
   const queue = document.getElementById('assistant-queue');
   const queueList = document.getElementById('assistant-queue-list');
   const queueStatus = document.getElementById('assistant-queue-status');
@@ -51,7 +55,8 @@ export function initializeAssistant(plans) {
   function setBusy(value) {
     busy = value;
     form.setAttribute('aria-busy', String(value));
-    input.disabled = value; send.disabled = value; share.disabled = value;
+    input.disabled = value; send.disabled = value;
+    share.disabled = value || Boolean(place.value.trim()); place.disabled = value || share.checked;
     send.querySelector('span').textContent = value ? 'Working on it…' : 'Send';
     stopButton.hidden = !value;
     newButton.hidden = value || !log.childElementCount;
@@ -146,16 +151,45 @@ export function initializeAssistant(plans) {
         // Keep the buttons disabled until the refreshed list replaces the old one.
         await loadQueue();
         deciding = null; renderQueue();
+        if (decisions.open) loadDecisions();
       }
     }
   }
   function clearQueue() {
     deciding = null; showResult('', true);
+    decisionsRevision += 1; decisions.open = false; decisionsList.replaceChildren(); decisionsStatus.textContent = '';
     queueRevision += 1; clearInterval(queueTimer);
     actions = []; queueList.replaceChildren();
     queueStatus.textContent = ''; delete queueStatus.dataset.error; queue.hidden = true;
   }
-  queueRefresh.addEventListener('click', loadQueue);
+  queueRefresh.addEventListener('click', () => { loadQueue(); if (decisions.open) loadDecisions(); });
+
+  // --- Past decisions (approved, declined, expired), loaded when opened.
+  const decisions = document.getElementById('assistant-decisions');
+  const decisionsList = document.getElementById('assistant-decisions-list');
+  const decisionsStatus = document.getElementById('assistant-decisions-status');
+  let decisionsRevision = 0;
+  async function loadDecisions() {
+    if (!account) return;
+    const current = ++decisionsRevision;
+    decisionsStatus.textContent = 'Loading past decisions…';
+    try {
+      const items = readDecisionHistory(await authenticatedRequest(`/students/${encodeURIComponent(account.user_id)}/agent/actions?status=all`));
+      if (current !== decisionsRevision) return;
+      decisionsList.replaceChildren();
+      items.forEach((item) => {
+        const row = element('li', null, `assistant-decision ${item.status}`);
+        row.append(element('strong', item.label), element('span', item.outcome, 'assistant-decision-outcome'), element('p', item.reason));
+        if (item.detail) row.append(element('p', item.detail, 'assistant-decision-detail'));
+        if (item.decidedAt) row.append(element('span', new Date(item.decidedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }), 'assistant-queue-expiry'));
+        decisionsList.append(row);
+      });
+      decisionsStatus.textContent = items.length ? '' : 'No decisions yet.';
+    } catch {
+      if (current === decisionsRevision) decisionsStatus.textContent = 'Past decisions couldn’t load. Use Refresh to try again.';
+    }
+  }
+  decisions.addEventListener('toggle', () => { if (decisions.open) loadDecisions(); });
 
   function addStudentMessage(text) {
     const item = element('li', null, 'assistant-turn student');
@@ -194,7 +228,7 @@ export function initializeAssistant(plans) {
     event.preventDefault();
     if (!account || busy) return;
     let body;
-    try { body = agentRequestBody(input.value, conversationId); }
+    try { body = agentRequestBody(input.value, conversationId, undefined, share.checked ? '' : place.value); }
     catch (failure) { showError(failure.message); return; }
     const current = ++revision;
     const userId = account.user_id;
@@ -230,7 +264,7 @@ export function initializeAssistant(plans) {
       conversationId = result.conversationId || conversationId;
       addAnswer(result);
       input.value = '';
-      share.checked = false; // sharing is per message, never sticky
+      share.checked = false; place.value = ''; place.disabled = false; // per message, never sticky
       if (result.changedPlans) plans.refresh();
       loadQueue();
     } catch (failure) {

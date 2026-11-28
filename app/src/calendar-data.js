@@ -8,6 +8,16 @@ export function connectCommand(fullName) {
   return `python -m scripts.connect_google_calendar connect "${safe}"`;
 }
 
+/** Explain why connecting from the page failed, from the HTTP status. */
+export function connectErrorMessage(status) {
+  if (status === 403) return 'The calendar can only be connected from the computer that runs RepWise. Use the command below on that computer.';
+  if (status === 409) return 'A connection is already waiting for consent, or Google Calendar isn’t set up on this installation.';
+  if (status === 504) return 'The Google consent page wasn’t completed within 3 minutes. Try again.';
+  if (status === 401) return 'Your session has expired. Please sign in again.';
+  if (!status) return 'The connection was interrupted. Refresh the status to see whether the calendar was connected.';
+  return 'Google couldn’t complete the connection. Try again, or use the command below.';
+}
+
 /** Read GET /calendar; anything unexpected counts as "not connected". */
 export function readCalendarStatus(payload) {
   return { clientConfigured: payload?.client_configured === true, connected: payload?.connected === true };
@@ -34,7 +44,8 @@ export function calendarGuidance(status, fullName) {
   }
   return {
     summary: 'Not connected',
-    text: 'To connect your Google Calendar, run this command once from the project folder, on the computer that runs RepWise. It opens Google’s consent page in your browser. Then refresh this status.',
+    text: 'Connect your Google Calendar with the button: Google’s consent page opens in a browser on the computer that runs RepWise. You can also run this command once from the project folder on that computer, then refresh this status:',
     command: connectCommand(fullName),
+    canConnect: true,
   };
 }

@@ -29,11 +29,16 @@ export function browserTimezone() {
  * Build the body of POST /agent/requests.
  * Throws a readable error when the message is empty or too long.
  */
-export function agentRequestBody(message, conversationId = null, timezone = browserTimezone()) {
+export function agentRequestBody(message, conversationId = null, timezone = browserTimezone(), place = '') {
   const text = typeof message === 'string' ? message.trim() : '';
   if (!text) throw new Error('Write a message for RepWise first.');
   if (text.length > AGENT_MESSAGE_LIMIT) throw new Error(`Keep your message within ${AGENT_MESSAGE_LIMIT} characters.`);
   const body = { message: text };
+  const near = typeof place === 'string' ? place.trim().replace(/\s+/g, ' ') : '';
+  if (near) {
+    if (near.length < 2 || near.length > 120) throw new Error('Use a place name of 2–120 characters, or leave it empty.');
+    body.place = near;
+  }
   if (typeof conversationId === 'string' && conversationId && conversationId.length <= 100) body.conversation_id = conversationId;
   if (typeof timezone === 'string' && timezone) body.timezone = timezone;
   return body;
@@ -100,6 +105,37 @@ export function readPendingActions(payload, now = Date.now()) {
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
+const DECISION_LABELS = {
+  executed: 'Approved · applied',
+  failed: 'Approved · could not be applied',
+  declined: 'Declined',
+  expired: 'Expired',
+  approved: 'Approved · applying',
+};
+
+/**
+ * Past decisions from GET /agent/actions?status=all (everything but pending),
+ * newest decision first. Malformed rows are dropped.
+ */
+export function readDecisionHistory(payload) {
+  if (!Array.isArray(payload)) throw new Error('RepWise returned an unexpected list of actions.');
+  return payload
+    .filter((action) => action && typeof action.id === 'string' && typeof action.reason === 'string' && Object.hasOwn(DECISION_LABELS, action.status))
+    .map((action) => {
+      const failure = action.status === 'failed' && typeof action.result?.error === 'string' && action.result.error.length <= 200 ? action.result.error : null;
+      return {
+        id: action.id,
+        label: actionLabel(action.tool_name),
+        reason: action.reason,
+        status: action.status,
+        outcome: DECISION_LABELS[action.status],
+        detail: failure,
+        decidedAt: Date.parse(action.decided_at || action.expires_at) || 0,
+      };
+    })
+    .sort((a, b) => b.decidedAt - a.decidedAt);
+}
+
 /** Path of the approve or decline route for one action. */
 export function decisionPath(userId, actionId, decision) {
   if (decision !== 'approve' && decision !== 'decline') throw new Error('Unknown decision.');
@@ -116,7 +152,9 @@ export function readDecision(payload, decision, label = 'this change') {
     return { ok: true, message: `Done: ${label}.${extra}` };
   }
   // The tool ran but refused (for example, the draft no longer exists).
-  const reason = typeof action.result?.message === 'string' && action.result.message.length <= 200 ? ` ${action.result.message}` : '';
+  // Tool failures carry their explanation in `error` (ToolFailure).
+  const text = action.result?.error ?? action.result?.message;
+  const reason = typeof text === 'string' && text.length <= 200 ? ` ${text}` : '';
   return { ok: false, message: `RepWise couldn’t apply this change.${reason}` };
 }
 

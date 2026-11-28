@@ -1,5 +1,5 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
-import { activePlan, draftPlans, savedDate, sourceLink } from './plan-data.js';
+import { activePlan, draftPlans, savedDate, sourceLink, viewerStatusText } from './plan-data.js';
 import { performancePanel } from './performance.js';
 import { feedbackPanel } from './feedback.js';
 import './plan.css';
@@ -118,7 +118,7 @@ export function initializePlan() {
     }
     viewer.hidden = false;
     viewer.dataset.planStatus = record.status;
-    document.getElementById('plan-viewer-status').textContent = preview ? 'DRAFT PREVIEW · NOT ACTIVE' : 'YOUR ACTIVE PROGRAM';
+    document.getElementById('plan-viewer-status').textContent = viewerStatusText(record.status, preview);
     document.getElementById('plan-title').textContent = plan.title;
     document.getElementById('plan-summary').textContent = plan.summary;
     const date = savedDate(record.created_at);
@@ -207,6 +207,12 @@ export function initializePlan() {
   return {
     /** Reload the active program and drafts, for example after an assistant answer. */
     refresh() { return load(); },
+    /** Show any saved plan in the viewer; non-active plans stay read-only. */
+    open(record) {
+      if (record.status === 'active') { meta.replaceChildren(); render(record); }
+      else render(record, true);
+      showViewer();
+    },
     showSavedPlan(record) {
       if (!account) return;
       const validated = activePlan(record);

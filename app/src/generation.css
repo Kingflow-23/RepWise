@@ -19,6 +19,9 @@
 .generation-submit { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 24px; }
 .generation-submit > p { color: #8e997d; font-size: 11px; line-height: 1.7; }
 .generation-submit .primary-button { width: min(100%, 260px); flex-shrink: 0; }
+.generation-dictation { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+.generation-dictation .text-button { font-size: 12px; color: #e9b28d; padding: 4px 0; }
+.generation-dictation .generation-status { margin-top: 0; font-size: 11px; }
 .generation-status { margin-top: 16px; color: #d3c4a5; font-size: 12px; line-height: 1.8; }
 .plan-create-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 14px; padding: 13px 15px; border: 1px solid #c4ba9e30; border-radius: 7px; background: transparent; color: #d8c5ab; font-size: 12px; }
 .plan-create-link:hover { background: #ffffff07; }

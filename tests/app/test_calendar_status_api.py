@@ -85,3 +85,91 @@ def test_another_account_is_forbidden(api):
     client, _, (user, other) = api
 
     assert status(client, other, caller=user).status_code == 403
+
+
+# --- POST /calendar/connect -----------------------------------------------------
+
+
+@pytest.fixture
+def connect_api(tmp_path, monkeypatch):
+    """App with a stand-in consent flow; returns a factory for local/remote clients."""
+    monkeypatch.setattr(api_module, "OllamaQueryExpander", lambda *_a: InScopeAnalyzer())
+    monkeypatch.setattr(api_module, "read_access_token", lambda token, secret: token)
+    database = str(tmp_path / "connect.sqlite3")
+    repository = StudentRepository(database)
+    repository.initialize()
+    google = tmp_path / "google"
+    calls = []
+    behaviour = {"error": None}
+
+    def fake_connect(config, student_id, timeout_seconds=None):
+        calls.append((student_id, timeout_seconds))
+        if behaviour["error"] is not None:
+            raise behaviour["error"]
+        path = google / "tokens" / f"{student_id}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}", encoding="utf-8")
+        return path
+
+    app = create_app(
+        AppConfig(database_path=database, auth_secret="test-secret", google_directory=str(google)),
+        repository=repository,
+        retriever=MissingRetriever("Not needed"),
+        health_checker=FixedHealthChecker(("pain",)),
+        ollama_models=lambda: [],
+        calendar_connector=fake_connect,
+    )
+    user = repository.create_user("Alex Example", "test-hash")
+
+    def client(host="127.0.0.1"):
+        return TestClient(app, client=(host, 50000))
+
+    return client, google, user, calls, behaviour
+
+
+def connect(client, user):
+    return client.post(f"/api/v1/students/{user}/calendar/connect", headers={"Authorization": f"Bearer {user}"})
+
+
+def test_connect_runs_the_bounded_flow_and_reports_connected(connect_api):
+    client, google, user, calls, _ = connect_api
+    google.mkdir()
+    (google / "client_secret.json").write_text("{}", encoding="utf-8")
+
+    response = connect(client(), user)
+
+    assert response.status_code == 200
+    assert response.json() == {"client_configured": True, "connected": True}
+    assert calls == [(user, 180)]
+
+
+def test_connect_is_refused_from_another_machine(connect_api):
+    client, google, user, calls, _ = connect_api
+    google.mkdir()
+    (google / "client_secret.json").write_text("{}", encoding="utf-8")
+
+    assert connect(client("203.0.113.7"), user).status_code == 403
+    assert calls == []
+
+
+def test_connect_needs_the_oauth_client(connect_api):
+    client, _, user, calls, _ = connect_api
+
+    assert connect(client(), user).status_code == 409
+    assert calls == []
+
+
+def test_connect_timeout_and_failure_are_reported(connect_api):
+    client, google, user, _, behaviour = connect_api
+    google.mkdir()
+    (google / "client_secret.json").write_text("{}", encoding="utf-8")
+
+    class WSGITimeoutError(Exception):
+        pass
+
+    behaviour["error"] = WSGITimeoutError("timed out")
+    assert connect(client(), user).status_code == 504
+    behaviour["error"] = RuntimeError("token exchange failed: secret details")
+    response = connect(client(), user)
+    assert response.status_code == 502
+    assert "secret details" not in response.text

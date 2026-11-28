@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { authenticatedRequest, onSessionChange, restoreSession, signIn, signOut, register } from '../src/auth.js';
+import { authenticatedRequest, deleteAccount, deletionErrorMessage, onSessionChange, restoreSession, signIn, signOut, register } from '../src/auth.js';
 
 const originalFetch = globalThis.fetch;
 function token(expires = Date.now() / 1000 + 3600) {
@@ -118,4 +118,37 @@ test('storage restrictions still allow an in-memory sign-in', async () => {
     return Response.json(identity);
   };
   assert.deepEqual(await authenticatedRequest('/auth/me'), identity);
+});
+
+test('deleting the account needs the typed word, calls DELETE /auth/me and signs out', async (context) => {
+  let current;
+  let message;
+  context.after(onSessionChange((value, text) => { current = value; message = text; }));
+  const calls = [];
+  globalThis.fetch = async (url, options) => {
+    calls.push([url, options.method]);
+    if (url === '/api/v1/auth/login') return Response.json({ ...identity, access_token: token() });
+    return new Response(null, { status: 204 });
+  };
+  await signIn('Alex Test', 'secret password');
+  await assert.rejects(deleteAccount('delete'), /Type DELETE exactly/);
+  assert.equal(calls.length, 1);
+  assert.notEqual(current, null);
+  await deleteAccount('DELETE');
+  assert.deepEqual(calls.at(-1), ['/api/v1/auth/me', 'DELETE']);
+  assert.equal(current, null);
+  assert.match(message, /were deleted/);
+  assert.equal(store.size, 0);
+});
+
+test('a failed deletion keeps the session and explains it', async () => {
+  globalThis.fetch = async (url) => (url === '/api/v1/auth/login' ? Response.json({ ...identity, access_token: token() }) : Response.json({ detail: 'x' }, { status: 500 }));
+  await signIn('Alex Test', 'secret password');
+  await assert.rejects(deleteAccount('DELETE'), (error) => {
+    assert.match(deletionErrorMessage(error), /Nothing was removed/);
+    return true;
+  });
+  assert.ok(store.get('repwise.session'));
+  assert.match(deletionErrorMessage({ name: 'ApiError', status: 0 }), /may or may not have been deleted/);
+  assert.match(deletionErrorMessage({ name: 'ApiError', status: 401 }), /was not deleted/);
 });

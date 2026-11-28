@@ -33,11 +33,17 @@ async function startRecording() {
 }
 
 /** The "Dictate" button: record, transcribe, and put the text in the message box to edit. */
-export function initializeDictation() {
-  const button = document.getElementById('assistant-dictate');
-  const input = document.getElementById('assistant-message');
-  const status = document.getElementById('assistant-dictation-status');
-  const error = document.getElementById('assistant-error');
+// Only one dictation can use the microphone at a time across the page.
+let microphoneInUse = false;
+
+export function initializeDictation({
+  buttonId = 'assistant-dictate', inputId = 'assistant-message', statusId = 'assistant-dictation-status',
+  errorId = 'assistant-error', nextStep = 'Check the text, edit it if needed, then press Send.',
+} = {}) {
+  const button = document.getElementById(buttonId);
+  const input = document.getElementById(inputId);
+  const status = document.getElementById(statusId);
+  const error = document.getElementById(errorId);
   let account = null;
   let recording = null;
   let state = 'idle';
@@ -63,7 +69,7 @@ export function initializeDictation() {
   async function finish() {
     clearInterval(timer);
     const current = revision;
-    const wav = recording.stop(); recording = null;
+    const wav = recording.stop(); recording = null; microphoneInUse = false;
     setState('transcribing'); status.textContent = 'Transcribing your recording… It is not saved.';
     try {
       const result = await authenticatedRequest('/speech/transcribe', { method: 'POST', rawBody: new Blob([wav], { type: 'audio/wav' }), contentType: 'audio/wav', timeout: 120000 });
@@ -72,7 +78,7 @@ export function initializeDictation() {
       input.value = mergeTranscript(input.value, result.text).slice(0, Number(input.maxLength) || 1000);
       input.dispatchEvent(new Event('input', { bubbles: true }));
       setState('idle');
-      status.textContent = 'Check the text, edit it if needed, then press Send.';
+      status.textContent = nextStep;
       input.focus();
     } catch (failure) {
       if (current !== revision) return;
@@ -85,12 +91,14 @@ export function initializeDictation() {
     if (!account) return;
     if (state === 'recording') { finish(); return; }
     // Not while a message is being sent: the box is locked then.
-    if (state !== 'idle' || input.disabled) return;
+    if (state !== 'idle' || input.matches(':disabled')) return;
     showError(''); status.textContent = '';
+    if (microphoneInUse) { showError('Another dictation is already recording. Stop it first.'); return; }
     const current = revision;
+    microphoneInUse = true;
     try { recording = await startRecording(); }
-    catch (failure) { if (current === revision) showError(microphoneErrorMessage(failure)); return; }
-    if (current !== revision) { recording.cancel(); recording = null; return; }
+    catch (failure) { microphoneInUse = false; if (current === revision) showError(microphoneErrorMessage(failure)); return; }
+    if (current !== revision) { recording.cancel(); recording = null; microphoneInUse = false; return; }
     setState('recording'); started = Date.now();
     const tick = () => {
       const seconds = Math.floor((Date.now() - started) / 1000);
@@ -103,7 +111,7 @@ export function initializeDictation() {
   onSessionChange((session) => {
     // Never keep the microphone open across accounts or after signing out.
     revision += 1; account = session;
-    if (recording) { recording.cancel(); recording = null; }
+    if (recording) { recording.cancel(); recording = null; microphoneInUse = false; }
     setState('idle');
   });
 }

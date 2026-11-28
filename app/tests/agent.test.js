@@ -2,8 +2,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   actionLabel, agentRequestBody, answerParagraphs, decisionErrorMessage, decisionPath, expiryText,
-  readAgentResponse, readDecision, readPendingActions,
+  readAgentResponse, readDecision, readDecisionHistory, readPendingActions,
 } from '../src/agent-data.js';
+
+test('past decisions exclude pending actions, explain failures and come newest first', () => {
+  const items = readDecisionHistory([
+    { id: 'p', status: 'pending', reason: 'Waiting', tool_name: 'activate_plan' },
+    { id: 'd', status: 'declined', reason: 'Move Monday', tool_name: 'organize_schedule', decided_at: '2026-11-23T09:00:00Z' },
+    { id: 'f', status: 'failed', reason: 'Activate', tool_name: 'activate_plan', decided_at: '2026-11-23T10:00:00Z', result: { ok: false, code: 'plan_not_found', error: 'Saved plan not found.' } },
+    { id: 'x', status: 'expired', reason: 'Book', tool_name: 'add_workouts_to_calendar', expires_at: '2026-11-22T10:00:00Z' },
+    { status: 'executed', reason: 'no id' },
+  ]);
+  assert.deepEqual(items.map((item) => [item.id, item.outcome]), [['f', 'Approved · could not be applied'], ['d', 'Declined'], ['x', 'Expired']]);
+  assert.equal(items[0].detail, 'Saved plan not found.');
+  assert.equal(items[1].label, 'Move workouts in your week');
+  assert.throws(() => readDecisionHistory({}), /unexpected list/);
+});
 
 test('decision paths are encoded and limited to approve or decline', () => {
   assert.equal(decisionPath('user 1', 'a/b', 'approve'), '/students/user%201/agent/actions/a%2Fb/approve');
@@ -14,7 +28,7 @@ test('decision paths are encoded and limited to approve or decline', () => {
 test('decisions are explained, including a change that could not be applied', () => {
   assert.deepEqual(readDecision({ executed: true, action: { status: 'executed', tool_name: 'activate_plan' } }, 'approve', 'Make a draft plan your active program'),
     { ok: true, message: 'Done: Make a draft plan your active program. Your active program was updated.' });
-  assert.deepEqual(readDecision({ executed: false, action: { status: 'failed', result: { ok: false, message: 'Saved plan not found.' } } }, 'approve'),
+  assert.deepEqual(readDecision({ executed: false, action: { status: 'failed', result: { ok: false, code: 'plan_not_found', error: 'Saved plan not found.' } } }, 'approve'),
     { ok: false, message: 'RepWise couldn’t apply this change. Saved plan not found.' });
   assert.equal(readDecision({ executed: false, action: { status: 'failed', result: { message: 'x'.repeat(300) } } }, 'approve').message, 'RepWise couldn’t apply this change.');
   assert.match(readDecision({ executed: false, action: { status: 'declined' } }, 'decline', 'Move workouts').message, /^Declined: Move workouts\. Nothing was changed\.$/);
@@ -66,6 +80,12 @@ test('a request body trims the message and only sends accepted fields', () => {
   assert.equal(agentRequestBody('Hi', 'x'.repeat(101), null).conversation_id, undefined);
 });
 
+test('a place name is cleaned and sent for this message only', () => {
+  assert.deepEqual(agentRequestBody('Gym?', null, null, '  Lyon   69003 '), { message: 'Gym?', place: 'Lyon 69003' });
+  assert.equal(agentRequestBody('Gym?', null, null, '   ').place, undefined);
+  assert.throws(() => agentRequestBody('Gym?', null, null, 'L'), /2–120/);
+});
+
 test('empty or overlong messages are refused before any request', () => {
   assert.throws(() => agentRequestBody('   '), /Write a message/);
   assert.throws(() => agentRequestBody(undefined), /Write a message/);
@@ -112,6 +132,8 @@ test('approval notes are not repeated next to the approval box', () => {
 test('assistant failures get assistant messages, not profile messages', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ detail: [] }, { status: 422 }));
   await assert.rejects(request('/students/a/agent/requests', { method: 'POST', body: {} }), /1 and 1000 characters/);
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ detail: 'No place called ...' }, { status: 404 }));
+  await assert.rejects(request('/students/a/agent/requests', { method: 'POST', body: {} }), /place wasn’t found/);
   t.mock.method(globalThis, 'fetch', async () => Response.json({ detail: 'boom' }, { status: 500 }));
   await assert.rejects(request('/students/a/agent/requests', { method: 'POST', body: {} }), /assistant is unavailable/);
   t.mock.method(globalThis, 'fetch', async () => { throw new DOMException('timeout', 'TimeoutError'); });

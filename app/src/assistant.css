@@ -37,6 +37,10 @@
 .assistant-share { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; color: #c9cdb8; font-size: 12px; line-height: 1.6; cursor: pointer; }
 .assistant-share input { margin-top: 3px; accent-color: #e9b28d; }
 .assistant-share small { color: #8e997d; font-size: 11px; }
+.assistant-near { margin-top: 12px; }
+.assistant-near input { width: 100%; padding: 10px 13px; border: 1px solid #b9c3aa26; border-radius: 8px; color: #eeeee4; background: #11140f60; font: inherit; font-size: 13px; }
+.assistant-near input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.assistant-near input:disabled { opacity: .5; }
 .assistant-place { margin-top: 24px; padding-top: 16px; border-top: 1px solid #ffffff0b; color: #c9cdb8; font-size: 12px; }
 .assistant-place summary { cursor: pointer; padding: 4px 0; }
 .assistant-place summary span { margin-left: 8px; color: #8e997d; }
@@ -50,6 +54,17 @@
 .assistant-place-actions button:disabled { opacity: .5; }
 .assistant-command { margin: 10px 0 0; padding: 10px 12px; border-radius: 7px; background: #0d0f0b; color: #e6e6da; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 #assistant-calendar { margin-top: 12px; }
+.assistant-decisions { margin-top: 12px; font-size: 12px; color: #c9cdb8; }
+.assistant-decisions summary { cursor: pointer; padding: 4px 0; color: #e9b28d; }
+#assistant-decisions-status { color: #9aa58a; font-size: 11px; margin-top: 6px; }
+#assistant-decisions-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.assistant-decision { padding: 10px 12px; border-radius: 8px; background: #11140f60; line-height: 1.6; overflow-wrap: anywhere; }
+.assistant-decision strong { font-weight: 500; color: #e6e6da; margin-right: 8px; }
+.assistant-decision-outcome { font-size: 11px; color: #9aa58a; }
+.assistant-decision.executed .assistant-decision-outcome { color: #b9dca6; }
+.assistant-decision.failed .assistant-decision-outcome { color: #f0b9a0; }
+.assistant-decision p { color: #b3bea0; margin-top: 2px; }
+.assistant-decision-detail { color: #f0b9a0 !important; }
 #assistant-form { margin-top: 22px; }
 #assistant-form textarea { width: 100%; padding: 13px; border: 1px solid #b9c3aa26; border-radius: 8px; color: #eeeee4; background: #11140f60; font: inherit; font-size: 13px; line-height: 1.7; resize: vertical; }
 #assistant-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

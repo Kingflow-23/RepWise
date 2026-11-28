@@ -4,6 +4,7 @@ import { initializeLogin } from './login.js';
 import { initializeProfile } from './profile.js';
 import { initializePlan } from './plan.js';
 import { initializeGeneration } from './generation.js';
+import { initializePlanHistory } from './history.js';
 import { initializeAssistant } from './assistant.js';
 import { initializePlace } from './place.js';
 import { initializeTrainingLog } from './performance.js';
@@ -14,11 +15,16 @@ mountIcons();
 initializeProfile();
 const plans = initializePlan();
 initializeGeneration(plans);
+initializePlanHistory(plans);
 initializeAssistant(plans);
 initializePlace();
 initializeTrainingLog();
 initializeCalendar();
 initializeDictation();
+initializeDictation({
+  buttonId: 'generation-dictate', inputId: 'generation-focus', statusId: 'generation-dictation-status',
+  errorId: 'generation-error', nextStep: 'Check your training focus, edit it if needed, then generate your plan.',
+});
 initializeLogin();
 const lastDialogTrigger = new Map();
 document.querySelectorAll('[data-open]').forEach((button) => {

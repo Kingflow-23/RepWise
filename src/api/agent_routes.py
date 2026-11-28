@@ -80,13 +80,30 @@ class AgentRequest(Model):
         message: The student's request.
         conversation_id: Returned by a previous answer, to continue it.
         location: Optional location shared for this request only.
+        place: Optional place name (town, postcode, address) to search around
+            for this request only; looked up with the map service, never stored.
         timezone: Optional IANA time zone, such as ``Europe/Paris``.
     """
 
     message: str = Field(min_length=1, max_length=1000)
     conversation_id: str | None = Field(default=None, max_length=100)
     location: SharedLocation | None = None
+    place: str | None = Field(default=None, min_length=2, max_length=120)
     timezone: str | None = Field(default=None, max_length=60)
+
+    @model_validator(mode="after")
+    def one_location(self) -> "AgentRequest":
+        """Accept a shared position or a place name for this request, not both.
+
+        Returns:
+            The validated request.
+
+        Raises:
+            ValueError: If both ``location`` and ``place`` are given.
+        """
+        if self.location is not None and self.place is not None:
+            raise ValueError("Share a position or name a place, not both.")
+        return self
 
     @field_validator("timezone")
     @classmethod
@@ -187,6 +204,12 @@ def build_agent_router(
             if request.location is not None
             else None
         )
+        if request.place is not None:
+            # A place name for this request only: looked up once, never stored.
+            found = resolve_place(make_context(student_id).places, request.place)
+            if isinstance(found, ToolFailure):
+                raise HTTPException(LOCATION_ERROR_STATUS[found.code], found.error)
+            location = found
         context = make_context(
             student_id, session_location=location, timezone=request.timezone
         )

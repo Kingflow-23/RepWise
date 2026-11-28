@@ -200,12 +200,16 @@ def load_google_calendar(config: AppConfig, student_id: str) -> GoogleCalendar |
     return GoogleCalendar(access_token)
 
 
-def connect(config: AppConfig, student_id: str) -> Path:
+def connect(
+    config: AppConfig, student_id: str, timeout_seconds: float | None = None
+) -> Path:
     """Open Google's consent screen in a browser and save the account's token.
 
     Args:
         config: Application settings.
         student_id: Account to connect.
+        timeout_seconds: Give up when consent is not completed in time
+            (``None`` waits forever, as the command-line script does).
 
     Returns:
         Where the token was saved.
@@ -219,7 +223,7 @@ def connect(config: AppConfig, student_id: str) -> Path:
     if not client_file.exists():
         raise FileNotFoundError(f"Save your Google OAuth client file as {client_file}")
     flow = InstalledAppFlow.from_client_secrets_file(str(client_file), SCOPES)
-    credentials = flow.run_local_server(port=0)
+    credentials = flow.run_local_server(port=0, timeout_seconds=timeout_seconds)
     path = token_path(config, student_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(credentials.to_json(), encoding="utf-8")

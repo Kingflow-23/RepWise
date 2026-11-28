@@ -76,9 +76,11 @@ export async function request(path, { method = 'GET', body, rawBody, contentType
       throw new ApiError(message, response.status, outcome);
     }
     if (agent) {
+      // 404 and 422 can also come from the optional place name, looked up before the request runs.
       const message = response.status === 401 ? 'Your session has expired. Please sign in again.'
-        : response.status === 422 ? `Keep your message between 1 and 1000 characters, then try again.`
-          : 'The assistant is unavailable right now. Refresh your programs, then try again in a moment.';
+        : response.status === 404 ? 'That place wasn’t found. Try a town, a postcode with the town, or an address in metropolitan France.'
+          : response.status === 422 ? 'Keep your message between 1 and 1000 characters. A place must be a town, a postcode with the town, or an address in metropolitan France.'
+            : 'The assistant is unavailable right now. Refresh your programs, then try again in a moment.';
       throw new ApiError(message, response.status);
     }
     const login = path === '/auth/login';

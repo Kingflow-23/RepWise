@@ -1,4 +1,4 @@
-import { onSessionChange, restoreSession, signIn, signOut, register } from './auth.js';
+import { deleteAccount, deletionErrorMessage, onSessionChange, restoreSession, signIn, signOut, register } from './auth.js';
 import { icon } from './icons.js';
 import './login.css';
 
@@ -59,6 +59,9 @@ export function initializeLogin() {
     document.getElementById('training-placeholder').hidden = !signedIn;
     menu.hidden = !signedIn;
     menu.open = false;
+    // A dialog about the previous account never stays open.
+    const deleting = document.getElementById('delete-account-dialog');
+    if (deleting.open) deleting.close();
     document.getElementById('show-login').hidden = signedIn;
     form.reset();
     mode(false);
@@ -105,6 +108,27 @@ export function initializeLogin() {
     name.focus({ preventScroll: true });
   });
   document.getElementById('sign-out').addEventListener('click', () => signOut());
+
+  // Account deletion: typed confirmation, then the server deletes everything and we sign out.
+  const deleteDialog = document.getElementById('delete-account-dialog');
+  const deleteForm = document.getElementById('delete-account-form');
+  const deleteInput = document.getElementById('delete-account-confirm');
+  const deleteError = document.getElementById('delete-account-error');
+  const deleteSubmit = document.getElementById('delete-account-submit');
+  const showDeleteError = (text) => { deleteError.textContent = text; deleteError.hidden = !text; if (text) deleteError.focus({ preventScroll: true }); };
+  document.getElementById('open-delete-account').addEventListener('click', () => { menu.open = false; deleteForm.reset(); showDeleteError(''); setTimeout(() => deleteInput.focus(), 0); });
+  deleteInput.addEventListener('input', () => showDeleteError(''));
+  deleteForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (deleteSubmit.disabled) return;
+    deleteSubmit.disabled = true; deleteSubmit.textContent = 'Deleting…';
+    try {
+      await deleteAccount(deleteInput.value.trim());
+      deleteDialog.close();
+    } catch (failure) {
+      showDeleteError(deletionErrorMessage(failure));
+    } finally { deleteSubmit.disabled = false; deleteSubmit.textContent = 'Delete permanently'; }
+  });
   document.addEventListener('click', (event) => { if (!menu.contains(event.target)) menu.open = false; });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }

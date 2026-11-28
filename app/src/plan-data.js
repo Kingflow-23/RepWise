@@ -25,6 +25,28 @@ export function draftPlans(records) {
   });
 }
 
+const PLAN_STATUSES = { active: 'Active', draft: 'Draft · not active', archived: 'Archived' };
+
+/** Read GET /plans (all statuses): readable records only, newest first as sent. */
+export function planHistory(records) {
+  if (!Array.isArray(records)) throw new Error('The plan history response is invalid. Please try again.');
+  return records.filter((record) => {
+    try { savedPlan(record); } catch { return false; }
+    return Object.hasOwn(PLAN_STATUSES, record.status);
+  });
+}
+
+/** Short label for a plan status. */
+export function planStatusLabel(status) {
+  return PLAN_STATUSES[status] || 'Saved';
+}
+
+/** The banner above a plan shown in the viewer. */
+export function viewerStatusText(status, preview) {
+  if (!preview) return 'YOUR ACTIVE PROGRAM';
+  return status === 'archived' ? 'ARCHIVED PROGRAM · NOT ACTIVE' : 'DRAFT PREVIEW · NOT ACTIVE';
+}
+
 export function sourceLink(value) {
   try {
     const url = new URL(value);

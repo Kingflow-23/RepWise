@@ -79,6 +79,17 @@
 .account-popover strong { display: block; margin: 10px 0 16px; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
 .account-popover button { display: flex; align-items: center; gap: 9px; width: 100%; background: #ffffff04; border: 1px solid #ffffff0a; padding: 10px; border-radius: 5px; text-align: left; font-size: 12px; }
 .account-popover button:hover { background: #ffffff0a; }
+.account-popover button + button { margin-top: 6px; }
+#open-delete-account { color: #f0b9a0; }
+#delete-account-form { margin-top: 20px; }
+#delete-account-form input { width: 100%; padding: 11px 13px; border: 1px solid #b9c3aa26; border-radius: 8px; color: #eeeee4; background: #11140f60; font: inherit; font-size: 14px; letter-spacing: 1px; }
+#delete-account-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dialog-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 20px; }
+.dialog-actions .text-button { font-size: 12px; color: #d8c5ab; padding: 6px 0; }
+.danger-button { padding: 11px 18px; border: 0; border-radius: 8px; background: #c8553d; color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.danger-button:hover:not(:disabled) { background: #d8644b; }
+.danger-button:disabled { opacity: .5; cursor: default; }
+.danger-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .account-popover button svg { width: 16px; height: 16px; }
 
 @media(max-width:1100px) {

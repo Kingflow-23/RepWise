@@ -105,6 +105,7 @@ def create_app(
     places_client: PhotonClient | None = None,
     calendar_loader: Callable[[str], CalendarProvider | None] | None = None,
     ollama_models: Callable[[], list[str]] | None = None,
+    calendar_connector: Callable[..., object] | None = None,
 ) -> FastAPI:
     """Build the API, persistence layer, retriever, generator, and routes.
 
@@ -130,6 +131,8 @@ def create_app(
             defaults to the saved Google Calendar token.
         ollama_models: Lists the models installed in Ollama for ``/health``;
             defaults to a short ``GET /api/tags`` that never runs a model.
+        calendar_connector: Runs Google's consent flow for
+            ``POST .../calendar/connect``; defaults to the Google implementation.
 
     Returns:
         A configured FastAPI application. If default retriever initialization
@@ -830,6 +833,7 @@ def create_app(
             require_account=require_account,
             check_owner=check_owner,
             config=config,
+            connect_calendar=calendar_connector,
         )
     )
     return app
