@@ -8,6 +8,7 @@ import { initializeAssistant } from './assistant.js';
 import { initializePlace } from './place.js';
 import { initializeTrainingLog } from './performance.js';
 import { initializeCalendar } from './calendar.js';
+import { initializeDictation } from './speech.js';
 
 mountIcons();
 initializeProfile();
@@ -17,6 +18,7 @@ initializeAssistant(plans);
 initializePlace();
 initializeTrainingLog();
 initializeCalendar();
+initializeDictation();
 initializeLogin();
 const lastDialogTrigger = new Map();
 document.querySelectorAll('[data-open]').forEach((button) => {

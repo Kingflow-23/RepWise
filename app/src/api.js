@@ -42,18 +42,20 @@ export function generationFailureMessage(outcome, serverMessage = '') {
   }
 }
 
-export async function request(path, { method = 'GET', body, token, signal, timeout = 15000 } = {}) {
+export async function request(path, { method = 'GET', body, rawBody, contentType, token, signal, timeout = 15000 } = {}) {
   const generation = method === 'POST' && /^\/students\/[^/]+\/plans$/.test(path);
   const agent = method === 'POST' && /^\/students\/[^/]+\/agent\/requests$/.test(path);
+  // rawBody (with contentType) sends bytes as they are, for example a WAV recording.
+  const raw = rawBody !== undefined;
   let response;
   try {
     response = await fetch(`/api/v1${path}`, {
       method, signal: signal || AbortSignal.timeout(timeout), credentials: 'omit', cache: 'no-store',
       headers: {
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(raw ? { 'Content-Type': contentType } : body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(raw ? { body: rawBody } : body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
@@ -98,7 +100,8 @@ export async function request(path, { method = 'GET', body, token, signal, timeo
       : response.status === 422
         ? 'Check your account name and password, then try again.'
         : 'Sign-in is unavailable right now. Please try again in a moment.';
-    const detail = payload?.detail && typeof payload.detail === 'object' && !Array.isArray(payload.detail) ? payload.detail : null;
+    // Objects (structured errors) and short strings (for example the speech route's own messages).
+    const detail = payload?.detail && ((typeof payload.detail === 'object' && !Array.isArray(payload.detail)) || typeof payload.detail === 'string') ? payload.detail : null;
     throw new ApiError(message, response.status, null, detail);
   }
   // 204 No Content (for example DELETE /location) is a success without a body.
