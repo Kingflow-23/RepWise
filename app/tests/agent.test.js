@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  actionLabel, agentRequestBody, answerParagraphs, decisionErrorMessage, decisionPath, expiryText,
+  actionLabel, agentRequestBody, answerParagraphs, decisionErrorMessage, decisionPath, expiryText, needsLocation, placeSearches,
   readAgentResponse, readDecision, readDecisionHistory, readPendingActions,
 } from '../src/agent-data.js';
 
@@ -78,6 +78,31 @@ test('a request body trims the message and only sends accepted fields', () => {
   assert.deepEqual(agentRequestBody('  Find a gym near me  ', null, 'Europe/Paris'), { message: 'Find a gym near me', timezone: 'Europe/Paris' });
   assert.deepEqual(agentRequestBody('Continue', 'conv-1', null), { message: 'Continue', conversation_id: 'conv-1' });
   assert.equal(agentRequestBody('Hi', 'x'.repeat(101), null).conversation_id, undefined);
+});
+
+test('nearby searches become map data, nearest place first; bad entries are dropped', () => {
+  const reports = [{ all_results: [
+    { name: 'get_location', data: { ok: true } },
+    { name: 'search_nearby_places', data: { ok: true, category: 'gym', near: { label: 'Lyon', latitude: 45.76, longitude: 4.83 }, places: [
+      { name: 'Far Gym', category: 'gym', distance_km: 2.4, latitude: 45.77, longitude: 4.85, map_url: 'https://www.openstreetmap.org/node/1' },
+      { name: 'Near Gym', category: 'gym', distance_km: 0.4, latitude: 45.761, longitude: 4.831, map_url: 'javascript:alert(1)' },
+      { name: 'No coords', category: 'gym', distance_km: 1 },
+    ] } },
+    { name: 'search_nearby_places', data: { ok: false, code: 'places_unavailable' } },
+  ] }];
+  const [search] = placeSearches(reports);
+  assert.equal(placeSearches(reports).length, 1);
+  assert.deepEqual(search.near, { latitude: 45.76, longitude: 4.83, label: 'Lyon' });
+  assert.deepEqual(search.places.map((place) => place.name), ['Near Gym', 'Far Gym']);
+  assert.equal(search.places[0].mapUrl, null);
+  assert.equal(search.places[1].mapUrl, 'https://www.openstreetmap.org/node/1');
+  assert.deepEqual(placeSearches(null), []);
+});
+
+test('a missing location is detected from the tool failure code', () => {
+  assert.equal(needsLocation([{ tools_used: [{ name: 'get_location', ok: false, code: 'location_unknown' }] }]), true);
+  assert.equal(needsLocation([{ tools_used: [{ name: 'search_nearby_places', ok: false, code: 'places_unavailable' }] }]), false);
+  assert.equal(readAgentResponse({ answer: 'Where are you?', reports: [{ tools_used: [{ code: 'location_unknown' }] }] }).needsLocation, true);
 });
 
 test('a place name is cleaned and sent for this message only', () => {

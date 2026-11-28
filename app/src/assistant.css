@@ -37,6 +37,9 @@
 .assistant-share { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; color: #c9cdb8; font-size: 12px; line-height: 1.6; cursor: pointer; }
 .assistant-share input { margin-top: 3px; accent-color: #e9b28d; }
 .assistant-share small { color: #8e997d; font-size: 11px; }
+.assistant-retry-note { margin-top: 12px; color: #f0c49a; font-size: 12px; }
+.assistant-retry { margin-top: 8px; }
+.assistant-retry:disabled { opacity: .5; }
 .assistant-near { margin-top: 12px; }
 .assistant-near input { width: 100%; padding: 10px 13px; border: 1px solid #b9c3aa26; border-radius: 8px; color: #eeeee4; background: #11140f60; font: inherit; font-size: 13px; }
 .assistant-near input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

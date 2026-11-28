@@ -4,6 +4,7 @@ import {
   readAgentResponse, readDecision, readDecisionHistory, readPendingActions,
 } from './agent-data.js';
 import { browserPosition, geolocationErrorMessage, sharedLocation } from './location-data.js';
+import { placesMapBlock } from './places-map.js';
 import './assistant.css';
 
 // Longer than the server's 420 s request budget, so the server always answers first.
@@ -37,6 +38,9 @@ export function initializeAssistant(plans) {
   const queueRefresh = document.getElementById('assistant-queue-refresh');
   let account = null;
   let conversationId = null;
+  // Maps shown in answers; removed with the conversation so Leaflet frees them.
+  const maps = new Set();
+  const clearMaps = () => { maps.forEach((handle) => handle.remove()); maps.clear(); };
   let actions = [];
   let queueRevision = 0;
   let queueTimer;
@@ -196,7 +200,7 @@ export function initializeAssistant(plans) {
     item.append(element('span', 'You', 'assistant-author'), element('p', text));
     log.append(item);
   }
-  function addAnswer(result) {
+  function addAnswer(result, sentMessage) {
     const item = element('li', null, 'assistant-turn repwise');
     item.append(element('span', 'RepWise', 'assistant-author'));
     // Plain text only: the answer is never inserted as HTML.
@@ -215,6 +219,23 @@ export function initializeAssistant(plans) {
       result.pending.forEach((action) => list.append(element('li', action.reason)));
       box.append(list);
       item.append(box);
+    }
+    result.searches.forEach((search) => {
+      const handle = placesMapBlock(search);
+      maps.add(handle);
+      item.append(handle.block);
+    });
+    if (result.needsLocation && sentMessage && navigator.geolocation) {
+      // Fallback: the agent had no location; ask the browser only when the student chooses to.
+      const retry = element('button', 'Use my current position and ask again', 'assistant-approve assistant-retry');
+      retry.type = 'button';
+      retry.addEventListener('click', () => {
+        if (busy) return;
+        retry.disabled = true;
+        input.value = sentMessage; place.value = ''; share.checked = true;
+        form.requestSubmit();
+      });
+      item.append(element('p', 'RepWise didn’t know where to search.', 'assistant-retry-note'), retry);
     }
     log.append(item);
   }
@@ -262,7 +283,7 @@ export function initializeAssistant(plans) {
       if (current !== revision) return;
       const result = readAgentResponse(payload);
       conversationId = result.conversationId || conversationId;
-      addAnswer(result);
+      addAnswer(result, body.message);
       input.value = '';
       share.checked = false; place.value = ''; place.disabled = false; // per message, never sticky
       if (result.changedPlans) plans.refresh();
@@ -283,7 +304,7 @@ export function initializeAssistant(plans) {
   stopButton.addEventListener('click', () => { pending?.abort(); });
   newButton.addEventListener('click', () => {
     if (busy) return;
-    conversationId = null; log.replaceChildren(); showError('');
+    conversationId = null; clearMaps(); log.replaceChildren(); showError('');
     newButton.hidden = true; input.focus();
   });
   input.addEventListener('input', () => showError(''));
@@ -291,7 +312,7 @@ export function initializeAssistant(plans) {
   onSessionChange((session) => {
     // Never carry a conversation or a pending request across accounts.
     revision += 1; stop(); account = session;
-    conversationId = null; log.replaceChildren(); form.reset();
+    conversationId = null; clearMaps(); log.replaceChildren(); form.reset();
     showError(''); setBusy(false);
     clearQueue();
     panel.hidden = !session;

@@ -67,9 +67,44 @@ export function readAgentResponse(payload) {
     steps,
     pending,
     healthConcern: payload.health_concern === true,
+    searches: placeSearches(payload.reports),
+    needsLocation: needsLocation(payload.reports),
     // A planning step may have saved a new active plan or a draft.
     changedPlans: steps.some((step) => step.agent === 'planning' && step.state === 'ok'),
   };
+}
+
+function point(value) {
+  const latitude = Number(value?.latitude);
+  const longitude = Number(value?.longitude);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+    ? { latitude, longitude } : null;
+}
+
+/**
+ * Nearby-place searches the agent ran (search_nearby_places), ready for a map:
+ * the search centre and the places, nearest first. Malformed entries are dropped.
+ */
+export function placeSearches(reports) {
+  if (!Array.isArray(reports)) return [];
+  const searches = [];
+  reports.forEach((report) => (report?.all_results || []).forEach((entry) => {
+    const data = entry?.data;
+    if (entry?.name !== 'search_nearby_places' || data?.ok !== true) return;
+    const near = point(data.near);
+    if (!near) return;
+    const places = (Array.isArray(data.places) ? data.places : [])
+      .map((place) => ({ ...point(place), name: String(place?.name || ''), category: String(place?.category || ''), distanceKm: Number(place?.distance_km), address: typeof place?.address === 'string' ? place.address : null, mapUrl: typeof place?.map_url === 'string' && /^https:\/\//.test(place.map_url) ? place.map_url : null }))
+      .filter((place) => place.name && Number.isFinite(place.latitude))
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+    searches.push({ category: String(data.category || ''), near: { ...near, label: String(data.near.label || 'Search centre') }, places });
+  }));
+  return searches;
+}
+
+/** Whether a location tool failed only because no location was known. */
+export function needsLocation(reports) {
+  return Array.isArray(reports) && reports.some((report) => (report?.tools_used || []).some((tool) => tool?.code === 'location_unknown'));
 }
 
 const ACTION_LABELS = {
