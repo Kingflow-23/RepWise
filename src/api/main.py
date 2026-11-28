@@ -73,6 +73,7 @@ from ..tools.context import Location, ToolContext
 from ..tools.planning import generate_workout_plan
 from .agent_routes import build_agent_router
 from .training_routes import build_training_router
+from .calendar_routes import build_calendar_router
 from .diagnostics import health_report, list_ollama_models
 
 logger = logging.getLogger(__name__)
@@ -822,6 +823,13 @@ def create_app(
             require_account=require_account,
             check_owner=check_owner,
             make_context=make_context,
+        )
+    )
+    app.include_router(
+        build_calendar_router(
+            require_account=require_account,
+            check_owner=check_owner,
+            config=config,
         )
     )
     return app

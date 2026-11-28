@@ -48,6 +48,8 @@
 .assistant-place-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
 .assistant-place-actions .text-button { font-size: 12px; color: #e9b28d; padding: 4px 0; }
 .assistant-place-actions button:disabled { opacity: .5; }
+.assistant-command { margin: 10px 0 0; padding: 10px 12px; border-radius: 7px; background: #0d0f0b; color: #e6e6da; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+#assistant-calendar { margin-top: 12px; }
 #assistant-form { margin-top: 22px; }
 #assistant-form textarea { width: 100%; padding: 13px; border: 1px solid #b9c3aa26; border-radius: 8px; color: #eeeee4; background: #11140f60; font: inherit; font-size: 13px; line-height: 1.7; resize: vertical; }
 #assistant-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

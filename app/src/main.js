@@ -7,6 +7,7 @@ import { initializeGeneration } from './generation.js';
 import { initializeAssistant } from './assistant.js';
 import { initializePlace } from './place.js';
 import { initializeTrainingLog } from './performance.js';
+import { initializeCalendar } from './calendar.js';
 
 mountIcons();
 initializeProfile();
@@ -15,6 +16,7 @@ initializeGeneration(plans);
 initializeAssistant(plans);
 initializePlace();
 initializeTrainingLog();
+initializeCalendar();
 initializeLogin();
 const lastDialogTrigger = new Map();
 document.querySelectorAll('[data-open]').forEach((button) => {
