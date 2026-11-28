@@ -5,6 +5,7 @@ import {
 } from './agent-data.js';
 import { browserPosition, geolocationErrorMessage, sharedLocation } from './location-data.js';
 import { placesMapBlock } from './places-map.js';
+import { routePath } from './map-data.js';
 import './assistant.css';
 
 // Longer than the server's 420 s request budget, so the server always answers first.
@@ -221,7 +222,11 @@ export function initializeAssistant(plans) {
       item.append(box);
     }
     result.searches.forEach((search) => {
-      const handle = placesMapBlock(search);
+      const userId = account.user_id;
+      const handle = placesMapBlock(search, {
+        // The API relays to the routing service; coordinates are not stored.
+        fetchRoute: (mode, from, to) => authenticatedRequest(routePath(userId, from, to, mode), { timeout: 20000 }),
+      });
       maps.add(handle);
       item.append(handle.block);
     });

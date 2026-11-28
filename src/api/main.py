@@ -74,6 +74,8 @@ from ..tools.planning import generate_workout_plan
 from .agent_routes import build_agent_router
 from .training_routes import build_training_router
 from .calendar_routes import build_calendar_router
+from .routing_routes import build_routing_router
+from ..integrations.routing import OsrmRouter
 from .diagnostics import health_report, list_ollama_models
 
 logger = logging.getLogger(__name__)
@@ -106,6 +108,7 @@ def create_app(
     calendar_loader: Callable[[str], CalendarProvider | None] | None = None,
     ollama_models: Callable[[], list[str]] | None = None,
     calendar_connector: Callable[..., object] | None = None,
+    router_client: OsrmRouter | None = None,
 ) -> FastAPI:
     """Build the API, persistence layer, retriever, generator, and routes.
 
@@ -133,6 +136,8 @@ def create_app(
             defaults to a short ``GET /api/tags`` that never runs a model.
         calendar_connector: Runs Google's consent flow for
             ``POST .../calendar/connect``; defaults to the Google implementation.
+        router_client: Route planner for ``GET .../route``; defaults to OSRM
+            at ``REPWISE_ROUTING_URL``.
 
     Returns:
         A configured FastAPI application. If default retriever initialization
@@ -204,6 +209,9 @@ def create_app(
     )
     places_client = places_client or PhotonClient(
         config.photon_url, config.http_user_agent
+    )
+    router_client = router_client or OsrmRouter(
+        config.routing_url, config.http_user_agent
     )
     if calendar_loader is None:
 
@@ -834,6 +842,13 @@ def create_app(
             check_owner=check_owner,
             config=config,
             connect_calendar=calendar_connector,
+        )
+    )
+    app.include_router(
+        build_routing_router(
+            require_account=require_account,
+            check_owner=check_owner,
+            router_client=router_client,
         )
     )
     return app

@@ -41,6 +41,8 @@ All paths start with `/api/v1`, and `{student}` stands for `students/{student_id
 | `POST` | `/{student}/plans/{plan_id}/weeks/{week_number}/workouts/{workout_index}/feedback` | Yes | Log feedback; may adapt the next workout. |
 | `GET`, `POST` | `/{student}/plans/{plan_id}/weeks/{week_number}/workouts/{workout_index}/performance` | Yes | Read or save sets, reps and weights per exercise (same rules as the agents' `log_workout_performance`: an unknown exercise is 422 and saves nothing; saving an exercise again replaces it). |
 | `GET` | `/{student}/calendar` | Yes | `{client_configured, connected}`: whether the Google OAuth client is installed and this account has connected its calendar. Only checks that the files exist; never returns tokens or paths. Connecting stays a local command (`python -m scripts.connect_google_calendar connect "Name"`). |
+| `GET` | `/{student}/route?from_lat&from_lon&to_lat&to_lon&mode=foot\|bike\|car` | Yes | Route for the web map, relayed to OSRM (`REPWISE_ROUTING_URL`, routing.openstreetmap.de by default). Both points must be in the service area; trips longer than 25/60/150 km (foot/bike/car, straight line) give 422. 404 when no route, 503 when the service is down. Nothing is stored. |
+| `POST` | `/{student}/calendar/connect` | Yes | Run Google's consent flow on the machine that runs the API (loopback requests only, one at a time, 180 s). |
 | `GET` | `/{student}/history?max_plans=5` | Yes | Logged workouts with feedback and performance, and summary counts (as `get_workout_history`). |
 | `POST` | `/speech/transcribe` | Yes | Turn a recording into text. Never creates a plan. |
 | `POST` | `/{student}/agent/requests` | Yes | Ask the multi-agent assistant. Returns the answer, the executed plan and pending actions. |

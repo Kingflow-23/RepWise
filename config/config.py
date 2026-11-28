@@ -112,6 +112,7 @@ class AppConfig:
         approval_minutes: How long a pending action can still be approved.
         photon_url: Base URL of the Photon (OpenStreetMap) geocoding service.
         http_user_agent: User-Agent sent to public map services.
+        routing_url: Base URL of the OSRM routing service (foot, bike, car).
         google_directory: Folder holding the Google OAuth client and tokens.
         agent_limits: Step and time limits for agent runs.
     """
@@ -137,6 +138,7 @@ class AppConfig:
     approval_minutes: int = 30
     photon_url: str = "https://photon.komoot.io"
     http_user_agent: str = "RepWise-course-project"
+    routing_url: str = "https://routing.openstreetmap.de"
     google_directory: str = "data/google"
     agent_limits: AgentLimits = field(default_factory=AgentLimits)
 
@@ -204,6 +206,7 @@ class AppConfig:
             ),
             photon_url=os.getenv("REPWISE_PHOTON_URL", cls.photon_url).rstrip("/"),
             http_user_agent=os.getenv("REPWISE_HTTP_USER_AGENT", cls.http_user_agent),
+            routing_url=os.getenv("REPWISE_ROUTING_URL", cls.routing_url).rstrip("/"),
             google_directory=os.getenv("REPWISE_GOOGLE_DIR", cls.google_directory),
             agent_limits=AgentLimits(
                 max_delegations=_read_int(

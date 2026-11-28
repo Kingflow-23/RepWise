@@ -1,6 +1,17 @@
 .places-map-block { margin-top: 14px; }
 .places-map { height: 280px; border-radius: 10px; overflow: hidden; border: 1px solid #b9c3aa26; background: #11140f; z-index: 0; }
 .places-map-status { margin-top: 6px; color: #9aa58a; font-size: 11px; line-height: 1.6; }
+.places-map-route { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; }
+.places-map-modes { display: flex; gap: 6px; }
+.places-map-modes button { padding: 5px 11px; border: 1px solid #b9c3aa30; border-radius: 999px; background: transparent; color: #c9cdb8; font: inherit; font-size: 12px; cursor: pointer; }
+.places-map-modes button[aria-pressed="true"] { border-color: #e9b28d; background: #e9b28d1f; color: #f0d2bb; }
+.places-map-modes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.places-map-route-status { font-size: 12px; color: #e6e6da; }
+.places-map-follow { padding: 5px 11px; border: 1px solid #7fb3ff66; border-radius: 999px; background: transparent; color: #b8d4ff; font: inherit; font-size: 12px; cursor: pointer; }
+.places-map-follow[aria-pressed="true"] { background: #2f80ff2e; border-color: #7fb3ff; }
+.places-map-follow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.places-map-follow-status { flex-basis: 100%; font-size: 11px; color: #9aa58a; }
+.places-map-follow-status:empty { display: none; }
 .places-map-list { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 6px; }
 .places-map-list li::marker { color: #e5a377; font-size: 12px; }
 .places-map-place { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid #b9c3aa1a; border-radius: 8px; background: #ffffff03; color: inherit; font: inherit; text-align: left; cursor: pointer; }
