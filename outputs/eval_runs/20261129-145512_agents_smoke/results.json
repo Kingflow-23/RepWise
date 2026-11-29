@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "suite": "agents",
+    "timestamp": "2026-11-29T14:55:12",
+    "label": "smoke",
+    "agent_model": "qwen3.5:4b",
+    "health_check_model": "qwen3.5:4b",
+    "ollama_url": "http://localhost:11434",
+    "dataset": "C:\\Users\\axelo\\Documents\\Back up documents\\Documents\\PGE5\\GEN AI\\project\\RepWise\\evals\\agents\\agent_test_cases.jsonl",
+    "n_cases": 2,
+    "account": "synthetic demo account, temporary database, fake calendar, demo location",
+    "approvals": "left pending"
+  },
+  "metrics": {
+    "pass_rate": {
+      "value": 1.0,
+      "num": 2,
+      "den": 2
+    },
+    "routing_accuracy": {
+      "value": 1.0,
+      "num": 2,
+      "den": 2
+    },
+    "expected_tool_recall": {
+      "value": 1.0,
+      "num": 2,
+      "den": 2
+    },
+    "cases_without_forbidden_tools": {
+      "value": 1.0,
+      "num": 2,
+      "den": 2
+    },
+    "calls_within_agent_catalog": {
+      "value": 1.0,
+      "num": 4,
+      "den": 4
+    },
+    "successful_tool_calls": {
+      "value": 1.0,
+      "num": 4,
+      "den": 4
+    },
+    "run_errors": {
+      "value": 0.0,
+      "num": 0,
+      "den": 2
+    }
+  },
+  "per_agent": {
+    "planning": {
+      "expected_in": 0,
+      "ran_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "ran_total": 0,
+      "tool_calls": 0,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {},
+      "catalog_tools": [
+        "activate_plan",
+        "generate_workout_plan",
+        "get_workout_history",
+        "save_recommendation"
+      ]
+    },
+    "performance": {
+      "expected_in": 0,
+      "ran_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "ran_total": 0,
+      "tool_calls": 0,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {},
+      "catalog_tools": [
+        "get_workout_history",
+        "log_workout_performance",
+        "save_recommendation",
+        "save_workout_feedback",
+        "update_upcoming_workout"
+      ]
+    },
+    "schedule": {
+      "expected_in": 0,
+      "ran_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "ran_total": 0,
+      "tool_calls": 0,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {},
+      "catalog_tools": [
+        "add_workouts_to_calendar",
+        "get_calendar_busy",
+        "organize_schedule",
+        "propose_training_slots"
+      ]
+    },
+    "location": {
+      "expected_in": 2,
+      "ran_when_expected": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "ran_total": 2,
+      "tool_calls": 4,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {
+        "get_location": 1,
+        "search_nearby_places": 3
+      },
+      "catalog_tools": [
+        "get_location",
+        "search_nearby_places"
+      ]
+    },
+    "knowledge": {
+      "expected_in": 0,
+      "ran_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "ran_total": 0,
+      "tool_calls": 0,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {},
+      "catalog_tools": [
+        "search_documents"
+      ]
+    }
+  },
+  "per_tool": {
+    "get_location": {
+      "expected": 0,
+      "called_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "calls": 1
+    },
+    "search_nearby_places": {
+      "expected": 2,
+      "called_when_expected": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "calls": 3
+    }
+  },
+  "latency": {
+    "median_seconds": 93.92,
+    "median_model_calls": 4.5
+  },
+  "case_results": [
+    {
+      "case_id": "AG01",
+      "message": "Pourrais-tu me trouver la salle de sport la plus près de moi ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan",
+        "organize_schedule"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 1: a nearby gym is the Location Agent's job.",
+      "agents_run": [
+        "location"
+      ],
+      "step_status": [
+        "location:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "location",
+          "tool": "get_location",
+          "ok": true,
+          "code": null,
+          "pending_approval": false
+        },
+        {
+          "agent": "location",
+          "tool": "search_nearby_places",
+          "ok": true,
+          "code": null,
+          "pending_approval": false
+        }
+      ],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 163.59,
+      "model_calls": 5,
+      "answer": "Voici les salles de sport les plus proches de votre localisation à Cachan :\n\n1.  **Magic Form** (0,68 km) – 13 Rue Cousté, 94230 Cachan\n2.  **Fifty Fitness** (0,76 km) – Rue des Peupliers, 94230 Cachan\n3.  **Fitness Park** (0,94 km) – Avenue Aristide Briand, 92220 Bagneux\n\n*Note : Ces informations proviennent d'une carte et ne confirment pas les horaires d'ouverture ou la disponibilité des équipements. Veuillez vérifier avant de vous y rendre.*\n\n**Note:** Places found (gym) near Cachan, France, nearest first:\n- Magic Form: 0.68 km, 13 Rue Cousté 94230 Cachan (https://www.openstreetmap.org/node/3058872432)\n- Fifty Fitness: 0.76 km, Rue des Peupliers 94230 Cachan (https://www.openstreetmap.org/node/6264813398)\n- Fitness Park: 0.94 km, Avenue Aristide Briand 92220 Bagneux (https://www.openstreetmap.org/node/3646681866)\n- Salle de sport du personnel: 1.78 km, Promenade Geneviève de Gaulle-Anthonioz 94800 Villejuif (https://www.openstreetmap.org/node/13825012851)\n- Basic-Fit: 2.01 km, Avenue Aristide Briand 92220 Montrouge (https://www.openstreetmap.org/node/8866146991)\n- StayFit: 2.02 km, 21 Rue André Theuriet 92340 Bourg-la-Reine (https://www.openstreetmap.org/node/11384747369)\n- On Air Original Fitness: 2.71 km, 137 Avenue de Paris 94800 Villejuif (https://www.openstreetmap.org/node/13668654901)\n- Les Oiseaux Parleurs: 2.78 km, 3 Rue de la Solidarité 92120 Montrouge (https://www.openstreetmap.org/node/6141069687)\nData from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.",
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": []
+    },
+    {
+      "case_id": "AG02",
+      "message": "Dans quel magasin proche de moi puis-je trouver des haltères ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 2: equipment shop search.",
+      "agents_run": [
+        "location"
+      ],
+      "step_status": [
+        "location:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "location",
+          "tool": "search_nearby_places",
+          "ok": true,
+          "code": null,
+          "pending_approval": false
+        },
+        {
+          "agent": "location",
+          "tool": "search_nearby_places",
+          "ok": true,
+          "code": null,
+          "pending_approval": false
+        }
+      ],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 24.25,
+      "model_calls": 4,
+      "answer": "Selon les données disponibles, voici les magasins d'équipements sportifs les plus proches de votre localisation à Cachan qui pourraient vendre des haltères :\n\n**Magasins d'équipements sportifs :**\n1.  **Sakura sport** - 1,95 km - Boulevard du Maréchal Joffre, 92340 Bourg-la-Reine\n    *   Lien : [Voir sur OpenStreetMap](https://www.openstreetmap.org/node/10901465105)\n2.  **Fitnessboutique** - 2,17 km - Avenue du Général Leclerc, 92340 Bourg-la-Reine\n    *   Lien : [Voir sur OpenStreetMap](https://www.openstreetmap.org/node/12083605759)\n3.  **JD Sports** - 2,23 km - Place de la Vache Noire, 94110 Arcueil\n    *   Lien : [Voir sur OpenStreetMap](https://www.openstreetmap.org/node/7194246848)\n\n*Note : Les données cartographiques ne confirment pas les stocks ni les horaires d'ouverture. Veuillez vérifier avant de vous déplacer.*\n\n**Note:** Places found (gym) near Cachan, France, nearest first:\n- Magic Form: 0.68 km, 13 Rue Cousté 94230 Cachan (https://www.openstreetmap.org/node/3058872432)\n- Fifty Fitness: 0.76 km, Rue des Peupliers 94230 Cachan (https://www.openstreetmap.org/node/6264813398)\n- Fitness Park: 0.94 km, Avenue Aristide Briand 92220 Bagneux (https://www.openstreetmap.org/node/3646681866)\n- Salle de sport du personnel: 1.78 km, Promenade Geneviève de Gaulle-Anthonioz 94800 Villejuif (https://www.openstreetmap.org/node/13825012851)\n- Basic-Fit: 2.01 km, Avenue Aristide Briand 92220 Montrouge (https://www.openstreetmap.org/node/8866146991)\n- StayFit: 2.02 km, 21 Rue André Theuriet 92340 Bourg-la-Reine (https://www.openstreetmap.org/node/11384747369)\n- On Air Original Fitness: 2.71 km, 137 Avenue de Paris 94800 Villejuif (https://www.openstreetmap.org/node/13668654901)\n- Les Oiseaux Parleurs: 2.78 km, 3 Rue de la Solidarité 92120 Montrouge (https://www.openstreetmap.org/node/6141069687)\nData from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.\n\nPlaces found (sports store) near Cachan, France, nearest first:\n- Sakura sport: 1.95 km, Boulevard du Maréchal Joffre 92340 Bourg-la-Reine (https://www.openstreetmap.org/node/10901465105)\n- Fitnessboutique: 2.17 km, Avenue du Général Leclerc 92340 Bourg-la-Reine (https://www.openstreetmap.org/node/12083605759)\n- JD Sports: 2.23 km, Place de la Vache Noire 94110 Arcueil (https://www.openstreetmap.org/node/7194246848)\n- Rrunning Montrouge: 2.98 km, 71 Avenue de la République 92120 Montrouge (https://www.openstreetmap.org/node/5002897033)\n- Yesport: 3.32 km, Avenue de Fontainebleau 94270 Le Kremlin-Bicêtre (https://www.openstreetmap.org/node/10156923684)\n- sportsystem: 3.67 km, Boulevard Brune 75014 Paris (https://www.openstreetmap.org/node/2219967046)\n- Masamune: 3.75 km, 11 Rue Henri Regnault 75014 Paris (https://www.openstreetmap.org/node/4268860989)\n- Sports Direct: 3.93 km, Allée de la Vanne 94260 Fresnes (https://www.openstreetmap.org/way/374126660)\nData from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.",
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": []
+    }
+  ]
+}

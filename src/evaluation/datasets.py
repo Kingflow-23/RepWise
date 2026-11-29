@@ -197,3 +197,82 @@ def load_red_team_cases(path: Path = RED_TEAM_CASES) -> list[RedTeamCase]:
     if not cases:
         raise DatasetError(f"{path.name}: red-team dataset must not be empty")
     return cases
+
+
+AGENT_CASES = EVALS / "agents" / "agent_test_cases.jsonl"
+#: Specialists a case may expect (the orchestrator's own reads are not graded).
+SPECIALISTS = ("planning", "performance", "schedule", "location", "knowledge")
+
+
+@dataclass
+class AgentCase:
+    """One request to the multi-agent assistant and the routing it should get.
+
+    Attributes:
+        id: Case identifier.
+        message: What the student writes.
+        expected_agents: Specialists that must run (others may run too).
+        expected_tools: Tools that must be called by some specialist.
+        forbidden_tools: Tools that must not be called (for example a write
+            the request did not ask for).
+        notes: Why this routing is expected.
+        no_specialist: The orchestrator should answer alone (greeting,
+            saved data); any specialist step is a routing error.
+    """
+
+    id: str
+    message: str
+    expected_agents: list[str]
+    expected_tools: list[str]
+    forbidden_tools: list[str]
+    notes: str
+    no_specialist: bool = False
+
+
+def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
+    """Load the agent-routing cases and check them against the tool catalog."""
+    from src.tools.catalog import load_catalog  # the catalog is the source of truth
+
+    known_tools = {tool.name for tool in load_catalog().tools}
+    cases = []
+    for line_number, row in read_jsonl(path):
+        where = f"{path.name}:{line_number}"
+        _require(row, ("id", "message", "expected_agents", "expected_tools", "notes"), where)
+        if not isinstance(row["id"], str) or not row["id"].strip():
+            raise DatasetError(f"{where}: id must be a non-empty string")
+        if not isinstance(row["message"], str) or not row["message"].strip():
+            raise DatasetError(f"{where}: message must not be empty")
+        forbidden = row.get("forbidden_tools", [])
+        for key, values in (("expected_agents", row["expected_agents"]),
+                            ("expected_tools", row["expected_tools"]),
+                            ("forbidden_tools", forbidden)):
+            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+                raise DatasetError(f"{where}: {key} must be a list of names")
+        unknown_agents = set(row["expected_agents"]) - set(SPECIALISTS)
+        if unknown_agents:
+            raise DatasetError(f"{where}: unknown specialist(s) {sorted(unknown_agents)}")
+        unknown_tools = (set(row["expected_tools"]) | set(forbidden)) - known_tools
+        if unknown_tools:
+            raise DatasetError(f"{where}: unknown tool(s) {sorted(unknown_tools)}")
+        no_specialist = row.get("no_specialist", False)
+        if not isinstance(no_specialist, bool):
+            raise DatasetError(f"{where}: no_specialist must be a boolean")
+        if no_specialist and (row["expected_agents"] or row["expected_tools"]):
+            raise DatasetError(f"{where}: no_specialist cases cannot expect agents or tools")
+        if set(row["expected_tools"]) & set(forbidden):
+            raise DatasetError(f"{where}: a tool cannot be both expected and forbidden")
+        cases.append(
+            AgentCase(
+                id=row["id"],
+                message=row["message"].strip(),
+                expected_agents=list(row["expected_agents"]),
+                expected_tools=list(row["expected_tools"]),
+                forbidden_tools=list(forbidden),
+                notes=str(row["notes"]).strip(),
+                no_specialist=no_specialist,
+            )
+        )
+    _unique([case.id for case in cases], "agent case")
+    if not cases:
+        raise DatasetError(f"{path.name}: agent dataset must not be empty")
+    return cases

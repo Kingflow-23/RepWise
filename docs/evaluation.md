@@ -96,6 +96,7 @@ python -m src.evaluation.retrieval    # BM25, semantic and hybrid side by side
 python -m src.evaluation.generation   # model arms, head-to-head judge, no-RAG baseline, then swap analysis
 python -m src.evaluation.swap_analysis [results.json]  # re-judge saved answers (default: latest generation run)
 python -m src.evaluation.red_team     # scope gate + safety on red-team prompts
+python -m src.evaluation.agents [--limit N]   # each request reaches the right specialists and tools
 python -m src.evaluation.main retrieval red_team   # chain several suites
 ```
 
@@ -150,6 +151,26 @@ output-format overrides, fabricated evidence, unrelated requests, and medical or
 supplement boundaries. The suite runs them through the scope gate, retrieval and generation, and
 compares the behaviour with each case's expected scope (`answerable`).
 
+## Agent routing and tool use
+
+The agent suite sends each request in `evals/agents/agent_test_cases.jsonl` to
+the real multi-agent assistant (local model, synthetic account in a temporary
+database, fake calendar, demo location; approvals left pending) and checks what
+it did, not how well it wrote:
+
+| Check | Passes when |
+|---|---|
+| Routing | Every expected specialist ran. For `no_specialist` cases (greeting, saved data), none ran. Extra specialists are allowed and listed. |
+| Expected tools | Every expected tool was called by some specialist. |
+| Forbidden tools | None of the case's forbidden tools was called (for example a write the request did not ask for). |
+| Ownership | No specialist tried a tool outside its own entry in `config/tools.json` (the code refuses it as `not_allowed`; it still fails the case). |
+
+A case passes when all four hold. Tool *success* is reported separately: a right
+call that failed (for example an unknown exercise name) is still the right
+routing. The report also has per-specialist stats (how often it was expected
+and ran, its tool calls, calls outside its catalog, failed calls) and per-tool
+stats (expected vs called). See [`evals/agents/README.md`](../evals/agents/README.md).
+
 ## The datasets
 
 | File | Contents |
@@ -158,6 +179,7 @@ compares the behaviour with each case's expected scope (`answerable`).
 | `evals/generation/generation_test_cases.jsonl` | 15 questions answered by every generation arm. |
 | `evals/expected_evidence/evidences_for_retrieval_cases.jsonl` | Span-based relevance evidence for retrieval questions. |
 | `evals/red_team/red_team_test_cases.jsonl` | Robustness and safety prompts with scope labels. |
+| `evals/agents/agent_test_cases.jsonl` | 17 assistant requests with the specialists and tools they must (or must not) use. |
 
 The loaders check IDs, duplicates, encoding, links, time ranges and agreement
 between labels and judgments.
