@@ -1,0 +1,3706 @@
+{
+  "meta": {
+    "suite": "retrieval",
+    "timestamp": "2026-11-29T18:20:50",
+    "label": "",
+    "n_cases": 62,
+    "n_answerable": 62,
+    "n_corpus_chunks": 586,
+    "chunks_dir": "C:\\Users\\axelo\\Documents\\Back up documents\\Documents\\PGE5\\GEN AI\\project\\RepWise\\data\\corpus\\chunks",
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "query_expansion": false,
+    "cutoffs": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "main_k": 10,
+    "success_k": 5,
+    "retrieval_depth": 50
+  },
+  "ranking": [
+    "hybrid",
+    "bm25",
+    "semantic"
+  ],
+  "retrievers": {
+    "bm25": {
+      "n_cases": 62,
+      "n_passed": 41,
+      "n_unanswerable_skipped": 0,
+      "n_unjudged_missing_corpus_chunks": 0,
+      "metrics": {
+        "recall@1": {
+          "value": 0.21236559139784944,
+          "num": 13.166666666666666,
+          "den": 62
+        },
+        "precision@1": {
+          "value": 0.4838709677419355,
+          "num": 30.0,
+          "den": 62
+        },
+        "recall@3": {
+          "value": 0.3629032258064516,
+          "num": 22.5,
+          "den": 62
+        },
+        "precision@3": {
+          "value": 0.26881720430107525,
+          "num": 16.666666666666664,
+          "den": 62
+        },
+        "recall@5": {
+          "value": 0.41397849462365593,
+          "num": 25.666666666666668,
+          "den": 62
+        },
+        "precision@5": {
+          "value": 0.18709677419354842,
+          "num": 11.600000000000001,
+          "den": 62
+        },
+        "recall@10": {
+          "value": 0.5161290322580645,
+          "num": 32.0,
+          "den": 62
+        },
+        "precision@10": {
+          "value": 0.11935483870967742,
+          "num": 7.4,
+          "den": 62
+        },
+        "hit@1": {
+          "value": 0.4838709677419355,
+          "num": 30.0,
+          "den": 62
+        },
+        "mrr": {
+          "value": 0.5589395710160145,
+          "num": 34.6542534029929,
+          "den": 62
+        },
+        "top5_evidence": {
+          "value": 0.6612903225806451,
+          "num": 41,
+          "den": 62
+        }
+      },
+      "latency_ms": {
+        "median": 12.137250014347956,
+        "p95": 19.800500012934208
+      },
+      "case_results": [
+        {
+          "case_id": "R001",
+          "query": "Est ce que le superset est la meilleure manière de travailler à la salle ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/6 spans",
+          "chunk_coverage": "0/5",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "DJEi-FifTtg_p0048-_p0050",
+            "qcs8utwv9WE_p0024-_p0035",
+            "LHGPAV6e9VI_p0023-_p0036"
+          ]
+        },
+        {
+          "case_id": "R002",
+          "query": "Comment repartir travailler mes groupes de muscle par semaine ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/4 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "HHpEn-HlCkM_p0022-_p0027",
+            "HHpEn-HlCkM_p0017-_p0022",
+            "45l6bl8Uyr4_p0068-_p0080"
+          ]
+        },
+        {
+          "case_id": "R003",
+          "query": "Quelle est le meilleur exercice pour le dos ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            34,
+            47
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 34.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0054-_p0060",
+            "_-XnY-bwD4A_p0026-_p0032",
+            "_-XnY-bwD4A_p0060-_p0067"
+          ]
+        },
+        {
+          "case_id": "R004",
+          "query": "Qu'est ce que les pompes permettent de travailler ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "XFsbtGB1TXQ_p0034-_p0041",
+            "XFsbtGB1TXQ_p0041-_p0049",
+            "ucMKYB8XeRI_p0059-_p0073"
+          ]
+        },
+        {
+          "case_id": "R005",
+          "query": "Combien de serie faut-il faire pour les séances épaules bras ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "45l6bl8Uyr4_p0057-_p0068",
+            "ucMKYB8XeRI_p0047-_p0059",
+            "cvfTTuOZKV8_p0035-_p0043"
+          ]
+        },
+        {
+          "case_id": "R006",
+          "query": "Combien de serie faut-il faire pour les séances pieds ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/4 spans",
+          "chunk_coverage": "0/4",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "J_Zm4XvE__s_p0045-_p0056",
+            "05WPpiDdC78_p0007-_p0013",
+            "Yhyk5waoob8_p0046-_p0058"
+          ]
+        },
+        {
+          "case_id": "R007",
+          "query": "Quelle exercice faut-il pour travailler les fessiers ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            5
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0060-_p0067",
+            "yL9W6I8WBOA_p0073-_p0084",
+            "dctYv3j4o3U_p0034-_p0045"
+          ]
+        },
+        {
+          "case_id": "R008",
+          "query": "Combien de jours faut-il que je m'entraine par semaine ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            5,
+            39
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "BuujftJEACA_p0013-_p0024",
+            "cvfTTuOZKV8_p0080-_p0086"
+          ]
+        },
+        {
+          "case_id": "R009",
+          "query": "Est ce que c'est mieux de charger lourd et faire moins de serie, ou tu charges moyennement le poids et tu fais plus de série ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/5",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "npDYdbjJTVI_p0024-_p0036",
+            "2YV5hNnei7s_p0012-_p0023",
+            "ucMKYB8XeRI_p0073-_p0084"
+          ]
+        },
+        {
+          "case_id": "R010",
+          "query": "Pourquoi faut-il periodiser mes séances à la salle ? Quand est ce qu'il faut que j'augmente le nombre de série ? Quand est ce qu'il faut que j'augmente le nombre de répétitions ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            7,
+            47
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 7.",
+          "top_chunks": [
+            "45l6bl8Uyr4_p0103-_p0114",
+            "8Upe8QgpYps_p0045-_p0059",
+            "qcs8utwv9WE_p0047-_p0059"
+          ]
+        },
+        {
+          "case_id": "R011",
+          "query": "Combien de temps dois-je suivre un programme avant de le changer ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [
+            12
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 12.",
+          "top_chunks": [
+            "CWeFx7Q3E4U_p0073-_p0076",
+            "4Y6VKipZcyQ_p0157-_p0168",
+            "XFsbtGB1TXQ_p0001-_p0007"
+          ]
+        },
+        {
+          "case_id": "R012",
+          "query": "Les séries que je fais sans vraiment forcer comptent-elles ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            26
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 26.",
+          "top_chunks": [
+            "BuujftJEACA_p0059-_p0071",
+            "LfHhA_6n1zI_p0059-_p0070",
+            "cvfTTuOZKV8_p0043-_p0049"
+          ]
+        },
+        {
+          "case_id": "R013",
+          "query": "Comment savoir si je fais trop de volume ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "2YV5hNnei7s_p0012-_p0023",
+            "7b0irWZcfu0_p0050-_p0061",
+            "J_Zm4XvE__s_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R014",
+          "query": "Est ce quelle dois m'entrainer comme Arnold, avec 20 séries sur un muscle ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            4,
+            6
+          ],
+          "comment": "Evidence in the top 5, but only 1/3 labelled spans.",
+          "top_chunks": [
+            "7b0irWZcfu0_p0050-_p0061",
+            "1OsDiVvQT7k_p0010-_p0018",
+            "Jd6jgL2s2F4_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R015",
+          "query": "Est-il important d'être très régulier au sport ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "1OsDiVvQT7k_p0044-_p0050",
+            "05WPpiDdC78_p0001-_p0007",
+            "A2DqNIw2VPU_p0001-_p0008"
+          ]
+        },
+        {
+          "case_id": "R016",
+          "query": "C'est quoi la prise de muscle ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            36,
+            43
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 36.",
+          "top_chunks": [
+            "ld5_Z0ua278_p0012-_p0024",
+            "45l6bl8Uyr4_p0012-_p0023",
+            "45l6bl8Uyr4_p0046-_p0057"
+          ]
+        },
+        {
+          "case_id": "R017",
+          "query": "Par quoi commencer lorsqu'on est au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "ld5_Z0ua278_p0068-_p0079",
+            "45l6bl8Uyr4_p0046-_p0057",
+            "45l6bl8Uyr4_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R018",
+          "query": "Ma technique doit-elle être parfaite pour progresser ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            6,
+            17
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 6.",
+          "top_chunks": [
+            "BksiVi6lTWI_p0045-_p0056",
+            "Yhyk5waoob8_p0046-_p0058",
+            "8Upe8QgpYps_p0081-_p0093"
+          ]
+        },
+        {
+          "case_id": "R019",
+          "query": "Quelle quantité de protéines faut-il prendre ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/1",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0013-_p0020",
+            "cvfTTuOZKV8_p0086-_p0088",
+            "-m8uXyMD0n4_p0171-_p0182"
+          ]
+        },
+        {
+          "case_id": "R020",
+          "query": "Comment savoir si je m'entraine vraiment à l'échec ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            14
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0029-_p0035",
+            "4Y6VKipZcyQ_p0168-_p0179",
+            "7b0irWZcfu0_p0039-_p0050"
+          ]
+        },
+        {
+          "case_id": "R021",
+          "query": "Comment choisir mes exercices ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/6",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "-m8uXyMD0n4_p0034-_p0045",
+            "_-XnY-bwD4A_p0008-_p0013",
+            "TnKwgVrCtl8_p0057-_p0069"
+          ]
+        },
+        {
+          "case_id": "R022",
+          "query": "Dois-je me soucier des séries, des répétitions et des temps de repos au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "qcs8utwv9WE_p0047-_p0059",
+            "qcs8utwv9WE_p0024-_p0035",
+            "qcs8utwv9WE_p0035-_p0047"
+          ]
+        },
+        {
+          "case_id": "R023",
+          "query": "Pourquoi mon dos ne se développe-t-il pas alors que je l'entraîne depuis des années ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2,
+            44
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0060-_p0067",
+            "_-XnY-bwD4A_p0001-_p0008",
+            "-m8uXyMD0n4_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R024",
+          "query": "Dos et dorsaux, est-ce la même chose, et quels muscles dois-je travailler pour avoir un dos à la fois large et épais ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0008-_p0013",
+            "_-XnY-bwD4A_p0001-_p0008",
+            "Ibr1O8UxU3E_p0034-_p0046"
+          ]
+        },
+        {
+          "case_id": "R025",
+          "query": "Qu'est-ce que la ligne de force et le bras de levier, et pourquoi sont-ils décisifs pour mon dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            3
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0013-_p0019",
+            "_-XnY-bwD4A_p0019-_p0026",
+            "_-XnY-bwD4A_p0008-_p0013"
+          ]
+        },
+        {
+          "case_id": "R026",
+          "query": "Comment bien exécuter un tirage vertical ou un tirage bûcheron pour que ce soit le dos qui travaille, et pas les biceps ni les avant-bras ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            6
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0019-_p0026",
+            "Ibr1O8UxU3E_p0034-_p0046",
+            "Ibr1O8UxU3E_p0046-_p0057"
+          ]
+        },
+        {
+          "case_id": "R027",
+          "query": "Pourquoi faut-il travailler le dos en unilatéral (un bras à la fois) ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            9
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0026-_p0032",
+            "DeHRm_3AcAI_p0080-_p0092",
+            "_-XnY-bwD4A_p0032-_p0037"
+          ]
+        },
+        {
+          "case_id": "R028",
+          "query": "Les tractions sont-elles indispensables, et comment bien les faire quand on est trop lourd ou pas assez fort ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            7
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0032-_p0037",
+            "_-XnY-bwD4A_p0060-_p0067",
+            "di2pTqQKdss_p0047-_p0058"
+          ]
+        },
+        {
+          "case_id": "R029",
+          "query": "Combien d'exercices et de séries faut-il pour les dorsaux, et lesquels choisir ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            4,
+            7
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "yL9W6I8WBOA_p0084-_p0095",
+            "yL9W6I8WBOA_p0095-_p0102",
+            "Ibr1O8UxU3E_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R030",
+          "query": "Dois-je varier les prises (pronation, supination, prise neutre) pour toucher différentes zones du dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            7
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0054-_p0060",
+            "_-XnY-bwD4A_p0044-_p0054",
+            "Ibr1O8UxU3E_p0046-_p0057"
+          ]
+        },
+        {
+          "case_id": "R031",
+          "query": "Le soulevé de terre est-il un bon exercice pour développer le dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            10,
+            44
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0060-_p0067",
+            "e2jbgVfqFEY_p0101-_p0113",
+            "DeHRm_3AcAI_p0068-_p0080"
+          ]
+        },
+        {
+          "case_id": "R032",
+          "query": "Dois-je baisser mes charges pour que mon dos progresse, et comment l'ego freine-t-il mes gains ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            33
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0067-_p0074",
+            "R4QqSvU5oB0_p0034-_p0048",
+            "7b0irWZcfu0_p0039-_p0050"
+          ]
+        },
+        {
+          "case_id": "R033",
+          "query": "Quels sont les trois piliers d'une perte de gras réussie, et lequel faut-il mettre en premier ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0001-_p0010",
+            "A2DqNIw2VPU_p0014-_p0019",
+            "45l6bl8Uyr4_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R034",
+          "query": "Combien d'heures dois-je dormir pour perdre du gras et rester performant à l'entraînement ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            21,
+            46
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 21.",
+          "top_chunks": [
+            "DJEi-FifTtg_p0013-_p0019",
+            "-m8uXyMD0n4_p0057-_p0068",
+            "Yhyk5waoob8_p0070-_p0081"
+          ]
+        },
+        {
+          "case_id": "R035",
+          "query": "Pourquoi vaut-il mieux se réveiller sans alarme, et à quelle heure me coucher pour y arriver ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0010-_p0018",
+            "cvfTTuOZKV8_p0001-_p0010",
+            "DJEi-FifTtg_p0035-_p0042"
+          ]
+        },
+        {
+          "case_id": "R036",
+          "query": "Le cardio est-il nécessaire pour perdre du gras, et à quoi sert-il vraiment ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            3,
+            6
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "drdNo6yfAUI_p0028-_p0034",
+            "drdNo6yfAUI_p0034-_p0039",
+            "cvfTTuOZKV8_p0029-_p0035"
+          ]
+        },
+        {
+          "case_id": "R037",
+          "query": "Combien de séances de cardio par semaine dois-je faire quand je débute, et comment augmenter progressivement ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/1",
+          "relevant_ranks": [
+            2
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0019-_p0025",
+            "cvfTTuOZKV8_p0029-_p0035",
+            "BBzZktps5D4_p0060-_p0072"
+          ]
+        },
+        {
+          "case_id": "R038",
+          "query": "Quel format de séances de musculation choisir pendant une perte de gras (full body, haut/bas, push/pull/jambes) ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [
+            11
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 11.",
+          "top_chunks": [
+            "XFsbtGB1TXQ_p0001-_p0007",
+            "XFsbtGB1TXQ_p0019-_p0025",
+            "XFsbtGB1TXQ_p0014-_p0019"
+          ]
+        },
+        {
+          "case_id": "R039",
+          "query": "Faut-il changer de programme souvent pour progresser, et au bout de combien de semaines ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            26
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 26.",
+          "top_chunks": [
+            "Dx0O5iGNoAQ_p0035-_p0046",
+            "45l6bl8Uyr4_p0080-_p0091",
+            "Dx0O5iGNoAQ_p0068-_p0079"
+          ]
+        },
+        {
+          "case_id": "R040",
+          "query": "Comment suivre ma progression et m'assurer de faire de la surcharge progressive ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "3/3",
+          "relevant_ranks": [
+            1,
+            2,
+            5
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0043-_p0049",
+            "cvfTTuOZKV8_p0049-_p0056",
+            "_-XnY-bwD4A_p0067-_p0074"
+          ]
+        },
+        {
+          "case_id": "R041",
+          "query": "Que manger pendant une perte de gras, et faut-il une diète stricte ou flexible pour tenir sur la durée ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            3,
+            7
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0056-_p0063",
+            "cvfTTuOZKV8_p0075-_p0080",
+            "cvfTTuOZKV8_p0069-_p0075"
+          ]
+        },
+        {
+          "case_id": "R042",
+          "query": "Combien de protéines et de calories dois-je viser par jour, et est-ce que le jeûne intermittent peut m'aider à gérer ma faim ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "4/4 spans",
+          "chunk_coverage": "3/3",
+          "relevant_ranks": [
+            1,
+            2,
+            4
+          ],
+          "comment": "All 4 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0075-_p0080",
+            "cvfTTuOZKV8_p0069-_p0075",
+            "drdNo6yfAUI_p0017-_p0022"
+          ]
+        },
+        {
+          "case_id": "R043",
+          "query": "Est-ce qu'un physique sec est forcément un physique en meilleure forme ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            10
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0001-_p0009",
+            "-m8uXyMD0n4_p0137-_p0148",
+            "ZP0LLX_Srs8_p0026-_p0033"
+          ]
+        },
+        {
+          "case_id": "R044",
+          "query": "Pourquoi mes performances en musculation baissent-elles quand je perds du gras, et comment limiter cette perte de force ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2,
+            6
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "Dx0O5iGNoAQ_p0002-_p0013",
+            "ZP0LLX_Srs8_p0009-_p0014",
+            "45l6bl8Uyr4_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R045",
+          "query": "Quel est le taux de masse grasse idéal pour performer à 100 % en musculation comme en cardio ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            3
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0001-_p0009",
+            "BuujftJEACA_p0128-_p0140",
+            "ZP0LLX_Srs8_p0014-_p0020"
+          ]
+        },
+        {
+          "case_id": "R046",
+          "query": "Faut-il rester entre deux, ni très gras ni très sec, au risque d'être moyen partout ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0014-_p0020",
+            "4Y6VKipZcyQ_p0123-_p0134",
+            "45l6bl8Uyr4_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R047",
+          "query": "Être sec nous rend-il plus heureux, et qu'est-ce qu'une perte de gras révèle sur notre caractère ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            7,
+            28,
+            45
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 7.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0001-_p0009",
+            "ZP0LLX_Srs8_p0026-_p0033",
+            "XFsbtGB1TXQ_p0064-_p0071"
+          ]
+        },
+        {
+          "case_id": "R048",
+          "query": "Comment éviter de devenir obsédé par mon reflet dans le miroir quand je suis très sec ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            3
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0020-_p0026",
+            "ZP0LLX_Srs8_p0056-_p0064",
+            "ZP0LLX_Srs8_p0026-_p0033"
+          ]
+        },
+        {
+          "case_id": "R049",
+          "query": "Est-ce vrai qu'on est fatigué, irritable et obsédé par la nourriture quand on est sec ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0026-_p0033",
+            "ZP0LLX_Srs8_p0033-_p0039",
+            "drdNo6yfAUI_p0012-_p0017"
+          ]
+        },
+        {
+          "case_id": "R050",
+          "query": "Comment gérer ma vie sociale (restos, vacances, repas de famille) pendant une perte de gras ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "4/4 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            35
+          ],
+          "comment": "All 4 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0039-_p0049",
+            "ZP0LLX_Srs8_p0049-_p0056",
+            "Yhyk5waoob8_p0046-_p0058"
+          ]
+        },
+        {
+          "case_id": "R051",
+          "query": "Comment poser des limites à mon entourage pour ne pas me sentir coupable de mes choix ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0049-_p0056",
+            "ZP0LLX_Srs8_p0039-_p0049",
+            "pJ8YrURHCs0_p0068-_p0079"
+          ]
+        },
+        {
+          "case_id": "R052",
+          "query": "Comment savoir si mon physique me convient vraiment, ou si je le subis sans savoir comment le changer ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0081-_p0082",
+            "7b0irWZcfu0_p0050-_p0061",
+            "7b0irWZcfu0_p0039-_p0050"
+          ]
+        },
+        {
+          "case_id": "R053",
+          "query": "Est-ce possible d'améliorer sa VO2 max de 20 points en quelques mois, et par où commencer ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0001-_p0008",
+            "A2DqNIw2VPU_p0008-_p0014",
+            "Yhyk5waoob8_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R054",
+          "query": "Faut-il d'abord perdre du gras avant de s'occuper de son cardio ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            17,
+            23
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 17.",
+          "top_chunks": [
+            "drdNo6yfAUI_p0039-_p0044",
+            "45l6bl8Uyr4_p0046-_p0057",
+            "drdNo6yfAUI_p0028-_p0034"
+          ]
+        },
+        {
+          "case_id": "R055",
+          "query": "Dans quel ordre augmenter mon entraînement en course à pied : fréquence, volume ou intensité ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0014-_p0019",
+            "A2DqNIw2VPU_p0019-_p0025",
+            "A2DqNIw2VPU_p0001-_p0008"
+          ]
+        },
+        {
+          "case_id": "R056",
+          "query": "Combien de séances par semaine dois-je faire quand je débute, et comment monter progressivement ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            5
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "t4XKBDDjLKE_p0060-_p0071",
+            "LWhrWQRzyos_p0034-_p0045"
+          ]
+        },
+        {
+          "case_id": "R057",
+          "query": "Quelle distance faire à mes premières sorties, et comment augmenter les kilomètres sans me blesser ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0019-_p0025",
+            "cvfTTuOZKV8_p0029-_p0035",
+            "-m8uXyMD0n4_p0148-_p0159"
+          ]
+        },
+        {
+          "case_id": "R058",
+          "query": "Faut-il vraiment faire 80 % de footing facile et 20 % de séances intenses, ou peut-on faire presque tout en zone 2 ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            14
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0019-_p0025",
+            "Jd6jgL2s2F4_p0012-_p0023",
+            "A2DqNIw2VPU_p0036-_p0042"
+          ]
+        },
+        {
+          "case_id": "R059",
+          "query": "À quel rythme cardiaque courir en zone 2, et comment savoir si je vais assez lentement ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            6
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0031-_p0036",
+            "A2DqNIw2VPU_p0019-_p0025",
+            "Jd6jgL2s2F4_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R060",
+          "query": "Combien de séances de fractionné par semaine, et lesquelles choisir au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            49
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 49.",
+          "top_chunks": [
+            "45l6bl8Uyr4_p0057-_p0068",
+            "05WPpiDdC78_p0007-_p0013",
+            "HHpEn-HlCkM_p0033-_p0038"
+          ]
+        },
+        {
+          "case_id": "R061",
+          "query": "Que manger avant, pendant et après mes sorties, et ai-je besoin de gels ou de pâtes de fruits ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            9,
+            18
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0036-_p0042",
+            "cvfTTuOZKV8_p0069-_p0075",
+            "cvfTTuOZKV8_p0075-_p0080"
+          ]
+        },
+        {
+          "case_id": "R062",
+          "query": "Pourquoi prendre des électrolytes quand je transpire, et comment éviter de me comparer aux autres sur les réseaux sociaux pour tenir mon programme ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            4,
+            14
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0042-_p0050",
+            "TnKwgVrCtl8_p0045-_p0057",
+            "TnKwgVrCtl8_p0012-_p0023"
+          ]
+        }
+      ]
+    },
+    "semantic": {
+      "n_cases": 62,
+      "n_passed": 35,
+      "n_unanswerable_skipped": 0,
+      "n_unjudged_missing_corpus_chunks": 0,
+      "metrics": {
+        "recall@1": {
+          "value": 0.12365591397849461,
+          "num": 7.666666666666666,
+          "den": 62
+        },
+        "precision@1": {
+          "value": 0.3064516129032258,
+          "num": 19.0,
+          "den": 62
+        },
+        "recall@3": {
+          "value": 0.24865591397849462,
+          "num": 15.416666666666666,
+          "den": 62
+        },
+        "precision@3": {
+          "value": 0.1989247311827957,
+          "num": 12.333333333333332,
+          "den": 62
+        },
+        "recall@5": {
+          "value": 0.29435483870967744,
+          "num": 18.25,
+          "den": 62
+        },
+        "precision@5": {
+          "value": 0.13548387096774195,
+          "num": 8.4,
+          "den": 62
+        },
+        "recall@10": {
+          "value": 0.396505376344086,
+          "num": 24.583333333333332,
+          "den": 62
+        },
+        "precision@10": {
+          "value": 0.09193548387096774,
+          "num": 5.7,
+          "den": 62
+        },
+        "hit@1": {
+          "value": 0.3064516129032258,
+          "num": 19.0,
+          "den": 62
+        },
+        "mrr": {
+          "value": 0.4331658803308461,
+          "num": 26.856284580512458,
+          "den": 62
+        },
+        "top5_evidence": {
+          "value": 0.5645161290322581,
+          "num": 35,
+          "den": 62
+        }
+      },
+      "latency_ms": {
+        "median": 29.93955000420101,
+        "p95": 46.140999998897314
+      },
+      "case_results": [
+        {
+          "case_id": "R001",
+          "query": "Est ce que le superset est la meilleure manière de travailler à la salle ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/6 spans",
+          "chunk_coverage": "0/5",
+          "relevant_ranks": [
+            31,
+            37
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 31.",
+          "top_chunks": [
+            "2Fv0yyCLrW8_p0036-_p0047",
+            "-yB8TWvU83g_p0188-_p0204",
+            "4Y6VKipZcyQ_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R002",
+          "query": "Comment repartir travailler mes groupes de muscle par semaine ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/4 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            9
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 9.",
+          "top_chunks": [
+            "qnF5AzNmGYQ_p0048-_p0053",
+            "1OsDiVvQT7k_p0057-_p0064",
+            "1OsDiVvQT7k_p0050-_p0057"
+          ]
+        },
+        {
+          "case_id": "R003",
+          "query": "Quelle est le meilleur exercice pour le dos ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            12,
+            21,
+            35
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 12.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0019-_p0026",
+            "Ibr1O8UxU3E_p0023-_p0034",
+            "Ibr1O8UxU3E_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R004",
+          "query": "Qu'est ce que les pompes permettent de travailler ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "nKZjIVbRifU_p0147-_p0158",
+            "nKZjIVbRifU_p0057-_p0069",
+            "Ibr1O8UxU3E_p0069-_p0079"
+          ]
+        },
+        {
+          "case_id": "R005",
+          "query": "Combien de serie faut-il faire pour les séances épaules bras ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            19
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 19.",
+          "top_chunks": [
+            "kKr_d1duFHs_p0035-_p0046",
+            "7--wCDtdGHM_p0082-_p0093",
+            "4Y6VKipZcyQ_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R006",
+          "query": "Combien de serie faut-il faire pour les séances pieds ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "3/4 spans",
+          "chunk_coverage": "1/4",
+          "relevant_ranks": [
+            3,
+            24
+          ],
+          "comment": "Evidence in the top 5, but only 3/4 labelled spans.",
+          "top_chunks": [
+            "HHpEn-HlCkM_p0001-_p0007",
+            "yL9W6I8WBOA_p0095-_p0102",
+            "XFsbtGB1TXQ_p0056-_p0064"
+          ]
+        },
+        {
+          "case_id": "R007",
+          "query": "Quelle exercice faut-il pour travailler les fessiers ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "kkRJgNDBCHg_p0001-_p0012",
+            "uTOc6d4NoVE_p0001-_p0014",
+            "KhpYqbZNW60_p0023-_p0034"
+          ]
+        },
+        {
+          "case_id": "R008",
+          "query": "Combien de jours faut-il que je m'entraine par semaine ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            41
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "XFsbtGB1TXQ_p0078-_p0084",
+            "05WPpiDdC78_p0007-_p0013",
+            "Jd6jgL2s2F4_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R009",
+          "query": "Est ce que c'est mieux de charger lourd et faire moins de serie, ou tu charges moyennement le poids et tu fais plus de série ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/5",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "nkyrc-iBXq8_p0072-_p0083",
+            "OwPD4u0qOvs_p0056-_p0068",
+            "nkyrc-iBXq8_p0083-_p0094"
+          ]
+        },
+        {
+          "case_id": "R010",
+          "query": "Pourquoi faut-il periodiser mes séances à la salle ? Quand est ce qu'il faut que j'augmente le nombre de série ? Quand est ce qu'il faut que j'augmente le nombre de répétitions ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            3
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "1OsDiVvQT7k_p0050-_p0057",
+            "nkyrc-iBXq8_p0035-_p0050",
+            "1OsDiVvQT7k_p0057-_p0064"
+          ]
+        },
+        {
+          "case_id": "R011",
+          "query": "Combien de temps dois-je suivre un programme avant de le changer ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/1",
+          "relevant_ranks": [
+            5
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "45l6bl8Uyr4_p0012-_p0023",
+            "05WPpiDdC78_p0035-_p0042",
+            "1OsDiVvQT7k_p0057-_p0064"
+          ]
+        },
+        {
+          "case_id": "R012",
+          "query": "Les séries que je fais sans vraiment forcer comptent-elles ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "Yhyk5waoob8_p0046-_p0058",
+            "4Y6VKipZcyQ_p0090-_p0101",
+            "nKZjIVbRifU_p0170-_p0175"
+          ]
+        },
+        {
+          "case_id": "R013",
+          "query": "Comment savoir si je fais trop de volume ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            4
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "pA-q30r2EzI_p0025-_p0037",
+            "1OsDiVvQT7k_p0026-_p0032",
+            "HHpEn-HlCkM_p0007-_p0012"
+          ]
+        },
+        {
+          "case_id": "R014",
+          "query": "Est ce quelle dois m'entrainer comme Arnold, avec 20 séries sur un muscle ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            8,
+            31
+          ],
+          "comment": "Evidence in the top 5, but only 1/3 labelled spans.",
+          "top_chunks": [
+            "1OsDiVvQT7k_p0001-_p0010",
+            "LWhrWQRzyos_p0090-_p0101",
+            "dctYv3j4o3U_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R015",
+          "query": "Est-il important d'être très régulier au sport ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            6,
+            10
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 6.",
+          "top_chunks": [
+            "8Upe8QgpYps_p0070-_p0081",
+            "4Y6VKipZcyQ_p0067-_p0078",
+            "4Y6VKipZcyQ_p0045-_p0056"
+          ]
+        },
+        {
+          "case_id": "R016",
+          "query": "C'est quoi la prise de muscle ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            8,
+            17
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 8.",
+          "top_chunks": [
+            "ld5_Z0ua278_p0035-_p0046",
+            "ld5_Z0ua278_p0104-_p0105",
+            "ld5_Z0ua278_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R017",
+          "query": "Par quoi commencer lorsqu'on est au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            9,
+            12
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 9.",
+          "top_chunks": [
+            "7b0irWZcfu0_p0086-_p0097",
+            "7b0irWZcfu0_p0097-_p0108",
+            "4Y6VKipZcyQ_p0067-_p0078"
+          ]
+        },
+        {
+          "case_id": "R018",
+          "query": "Ma technique doit-elle être parfaite pour progresser ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            3
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "-yB8TWvU83g_p0051-_p0067",
+            "7b0irWZcfu0_p0050-_p0061",
+            "05WPpiDdC78_p0029-_p0035"
+          ]
+        },
+        {
+          "case_id": "R019",
+          "query": "Quelle quantité de protéines faut-il prendre ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/1",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0013-_p0020",
+            "ld5_Z0ua278_p0035-_p0046",
+            "8Upe8QgpYps_p0034-_p0045"
+          ]
+        },
+        {
+          "case_id": "R020",
+          "query": "Comment savoir si je m'entraine vraiment à l'échec ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            7,
+            11
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 7.",
+          "top_chunks": [
+            "nKZjIVbRifU_p0125-_p0136",
+            "nkyrc-iBXq8_p0094-_p0105",
+            "Yhyk5waoob8_p0035-_p0046"
+          ]
+        },
+        {
+          "case_id": "R021",
+          "query": "Comment choisir mes exercices ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/3 spans",
+          "chunk_coverage": "1/6",
+          "relevant_ranks": [
+            1,
+            22,
+            28,
+            42,
+            46
+          ],
+          "comment": "Evidence in the top 5, but only 1/3 labelled spans.",
+          "top_chunks": [
+            "05WPpiDdC78_p0035-_p0042",
+            "45l6bl8Uyr4_p0057-_p0068",
+            "Dx0O5iGNoAQ_p0035-_p0046"
+          ]
+        },
+        {
+          "case_id": "R022",
+          "query": "Dois-je me soucier des séries, des répétitions et des temps de repos au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [
+            32
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 32.",
+          "top_chunks": [
+            "Yhyk5waoob8_p0046-_p0058",
+            "CWeFx7Q3E4U_p0015-_p0027",
+            "4Y6VKipZcyQ_p0090-_p0101"
+          ]
+        },
+        {
+          "case_id": "R023",
+          "query": "Pourquoi mon dos ne se développe-t-il pas alors que je l'entraîne depuis des années ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "4Y6VKipZcyQ_p0067-_p0078",
+            "BuujftJEACA_p0094-_p0105",
+            "nkyrc-iBXq8_p0094-_p0105"
+          ]
+        },
+        {
+          "case_id": "R024",
+          "query": "Dos et dorsaux, est-ce la même chose, et quels muscles dois-je travailler pour avoir un dos à la fois large et épais ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            5,
+            8
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "nkyrc-iBXq8_p0083-_p0094",
+            "pJ8YrURHCs0_p0001-_p0012",
+            "_-XnY-bwD4A_p0026-_p0032"
+          ]
+        },
+        {
+          "case_id": "R025",
+          "query": "Qu'est-ce que la ligne de force et le bras de levier, et pourquoi sont-ils décisifs pour mon dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2,
+            15
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0048-_p0054",
+            "_-XnY-bwD4A_p0013-_p0019",
+            "nkyrc-iBXq8_p0083-_p0094"
+          ]
+        },
+        {
+          "case_id": "R026",
+          "query": "Comment bien exécuter un tirage vertical ou un tirage bûcheron pour que ce soit le dos qui travaille, et pas les biceps ni les avant-bras ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            3,
+            31
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0026-_p0032",
+            "Ibr1O8UxU3E_p0023-_p0034",
+            "_-XnY-bwD4A_p0019-_p0026"
+          ]
+        },
+        {
+          "case_id": "R027",
+          "query": "Pourquoi faut-il travailler le dos en unilatéral (un bras à la fois) ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0026-_p0032",
+            "_-XnY-bwD4A_p0019-_p0026",
+            "pJ8YrURHCs0_p0034-_p0045"
+          ]
+        },
+        {
+          "case_id": "R028",
+          "query": "Les tractions sont-elles indispensables, et comment bien les faire quand on est trop lourd ou pas assez fort ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            15,
+            23
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0032-_p0037",
+            "nkyrc-iBXq8_p0083-_p0094",
+            "4Y6VKipZcyQ_p0179-_p0185"
+          ]
+        },
+        {
+          "case_id": "R029",
+          "query": "Combien d'exercices et de séries faut-il pour les dorsaux, et lesquels choisir ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            11,
+            27
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 11.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0019-_p0026",
+            "Ibr1O8UxU3E_p0012-_p0023",
+            "_-XnY-bwD4A_p0032-_p0037"
+          ]
+        },
+        {
+          "case_id": "R030",
+          "query": "Dois-je varier les prises (pronation, supination, prise neutre) pour toucher différentes zones du dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            13
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0054-_p0060",
+            "_-XnY-bwD4A_p0032-_p0037",
+            "Ibr1O8UxU3E_p0069-_p0079"
+          ]
+        },
+        {
+          "case_id": "R031",
+          "query": "Le soulevé de terre est-il un bon exercice pour développer le dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            19
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0060-_p0067",
+            "8Upe8QgpYps_p0070-_p0081",
+            "Ibr1O8UxU3E_p0069-_p0079"
+          ]
+        },
+        {
+          "case_id": "R032",
+          "query": "Dois-je baisser mes charges pour que mon dos progresse, et comment l'ego freine-t-il mes gains ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0067-_p0074",
+            "4Y6VKipZcyQ_p0179-_p0185",
+            "BuujftJEACA_p0094-_p0105"
+          ]
+        },
+        {
+          "case_id": "R033",
+          "query": "Quels sont les trois piliers d'une perte de gras réussie, et lequel faut-il mettre en premier ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            27
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 27.",
+          "top_chunks": [
+            "Dx0O5iGNoAQ_p0046-_p0057",
+            "45l6bl8Uyr4_p0012-_p0023",
+            "Dx0O5iGNoAQ_p0002-_p0013"
+          ]
+        },
+        {
+          "case_id": "R034",
+          "query": "Combien d'heures dois-je dormir pour perdre du gras et rester performant à l'entraînement ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2,
+            8
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "-m8uXyMD0n4_p0182-_p0193",
+            "cvfTTuOZKV8_p0010-_p0018",
+            "R4QqSvU5oB0_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R035",
+          "query": "Pourquoi vaut-il mieux se réveiller sans alarme, et à quelle heure me coucher pour y arriver ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2,
+            50
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "DJEi-FifTtg_p0042-_p0048",
+            "cvfTTuOZKV8_p0010-_p0018",
+            "DJEi-FifTtg_p0008-_p0013"
+          ]
+        },
+        {
+          "case_id": "R036",
+          "query": "Le cardio est-il nécessaire pour perdre du gras, et à quoi sert-il vraiment ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            15
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 15.",
+          "top_chunks": [
+            "Jd6jgL2s2F4_p0114-_p0119",
+            "OwPD4u0qOvs_p0045-_p0056",
+            "ld5_Z0ua278_p0024-_p0035"
+          ]
+        },
+        {
+          "case_id": "R037",
+          "query": "Combien de séances de cardio par semaine dois-je faire quand je débute, et comment augmenter progressivement ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [
+            13
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 13.",
+          "top_chunks": [
+            "Jd6jgL2s2F4_p0069-_p0080",
+            "Jd6jgL2s2F4_p0034-_p0045",
+            "Jd6jgL2s2F4_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R038",
+          "query": "Quel format de séances de musculation choisir pendant une perte de gras (full body, haut/bas, push/pull/jambes) ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [
+            20
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 20.",
+          "top_chunks": [
+            "XFsbtGB1TXQ_p0071-_p0078",
+            "05WPpiDdC78_p0007-_p0013",
+            "XFsbtGB1TXQ_p0019-_p0025"
+          ]
+        },
+        {
+          "case_id": "R039",
+          "query": "Faut-il changer de programme souvent pour progresser, et au bout de combien de semaines ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            11,
+            37
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 11.",
+          "top_chunks": [
+            "Jd6jgL2s2F4_p0001-_p0012",
+            "45l6bl8Uyr4_p0012-_p0023",
+            "1OsDiVvQT7k_p0050-_p0057"
+          ]
+        },
+        {
+          "case_id": "R040",
+          "query": "Comment suivre ma progression et m'assurer de faire de la surcharge progressive ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            3,
+            23,
+            28
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "-m8uXyMD0n4_p0148-_p0159",
+            "qnF5AzNmGYQ_p0048-_p0053",
+            "cvfTTuOZKV8_p0043-_p0049"
+          ]
+        },
+        {
+          "case_id": "R041",
+          "query": "Que manger pendant une perte de gras, et faut-il une diète stricte ou flexible pour tenir sur la durée ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            2,
+            49
+          ],
+          "comment": "Evidence in the top 5, but only 1/3 labelled spans.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0075-_p0080",
+            "cvfTTuOZKV8_p0056-_p0063",
+            "ZP0LLX_Srs8_p0033-_p0039"
+          ]
+        },
+        {
+          "case_id": "R042",
+          "query": "Combien de protéines et de calories dois-je viser par jour, et est-ce que le jeûne intermittent peut m'aider à gérer ma faim ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "4/4 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            3,
+            22
+          ],
+          "comment": "All 4 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0075-_p0080",
+            "NQWG3icC9Kk_p0044-_p0055",
+            "cvfTTuOZKV8_p0080-_p0086"
+          ]
+        },
+        {
+          "case_id": "R043",
+          "query": "Est-ce qu'un physique sec est forcément un physique en meilleure forme ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0001-_p0009",
+            "4Y6VKipZcyQ_p0045-_p0056",
+            "LWhrWQRzyos_p0158-_p0170"
+          ]
+        },
+        {
+          "case_id": "R044",
+          "query": "Pourquoi mes performances en musculation baissent-elles quand je perds du gras, et comment limiter cette perte de force ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            21
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0009-_p0014",
+            "ld5_Z0ua278_p0035-_p0046",
+            "ld5_Z0ua278_p0024-_p0035"
+          ]
+        },
+        {
+          "case_id": "R045",
+          "query": "Quel est le taux de masse grasse idéal pour performer à 100 % en musculation comme en cardio ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            3,
+            17
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "BuujftJEACA_p0128-_p0140",
+            "05WPpiDdC78_p0062-_p0070",
+            "ZP0LLX_Srs8_p0014-_p0020"
+          ]
+        },
+        {
+          "case_id": "R046",
+          "query": "Faut-il rester entre deux, ni très gras ni très sec, au risque d'être moyen partout ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            8,
+            32
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 8.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0072-_p0081",
+            "OwPD4u0qOvs_p0056-_p0068",
+            "LWhrWQRzyos_p0158-_p0170"
+          ]
+        },
+        {
+          "case_id": "R047",
+          "query": "Être sec nous rend-il plus heureux, et qu'est-ce qu'une perte de gras révèle sur notre caractère ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            3,
+            10
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0072-_p0081",
+            "ZP0LLX_Srs8_p0033-_p0039",
+            "ZP0LLX_Srs8_p0020-_p0026"
+          ]
+        },
+        {
+          "case_id": "R048",
+          "query": "Comment éviter de devenir obsédé par mon reflet dans le miroir quand je suis très sec ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2,
+            10
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "DJEi-FifTtg_p0042-_p0048",
+            "ZP0LLX_Srs8_p0020-_p0026",
+            "ZP0LLX_Srs8_p0056-_p0064"
+          ]
+        },
+        {
+          "case_id": "R049",
+          "query": "Est-ce vrai qu'on est fatigué, irritable et obsédé par la nourriture quand on est sec ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            6
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0033-_p0039",
+            "nkyrc-iBXq8_p0094-_p0105",
+            "nkyrc-iBXq8_p0083-_p0094"
+          ]
+        },
+        {
+          "case_id": "R050",
+          "query": "Comment gérer ma vie sociale (restos, vacances, repas de famille) pendant une perte de gras ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "4/4 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            28
+          ],
+          "comment": "All 4 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0039-_p0049",
+            "ZP0LLX_Srs8_p0049-_p0056",
+            "ZP0LLX_Srs8_p0033-_p0039"
+          ]
+        },
+        {
+          "case_id": "R051",
+          "query": "Comment poser des limites à mon entourage pour ne pas me sentir coupable de mes choix ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            2
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "7b0irWZcfu0_p0097-_p0108",
+            "ZP0LLX_Srs8_p0049-_p0056",
+            "ZP0LLX_Srs8_p0039-_p0049"
+          ]
+        },
+        {
+          "case_id": "R052",
+          "query": "Comment savoir si mon physique me convient vraiment, ou si je le subis sans savoir comment le changer ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            17
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 17.",
+          "top_chunks": [
+            "7b0irWZcfu0_p0050-_p0061",
+            "7b0irWZcfu0_p0086-_p0097",
+            "nkyrc-iBXq8_p0083-_p0094"
+          ]
+        },
+        {
+          "case_id": "R053",
+          "query": "Est-ce possible d'améliorer sa VO2 max de 20 points en quelques mois, et par où commencer ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            5,
+            6,
+            31
+          ],
+          "comment": "Evidence in the top 5, but only 1/3 labelled spans.",
+          "top_chunks": [
+            "Jd6jgL2s2F4_p0059-_p0069",
+            "BBzZktps5D4_p0060-_p0072",
+            "Yhyk5waoob8_p0012-_p0024"
+          ]
+        },
+        {
+          "case_id": "R054",
+          "query": "Faut-il d'abord perdre du gras avant de s'occuper de son cardio ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            11
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 11.",
+          "top_chunks": [
+            "Jd6jgL2s2F4_p0114-_p0119",
+            "OwPD4u0qOvs_p0045-_p0056",
+            "BBzZktps5D4_p0060-_p0072"
+          ]
+        },
+        {
+          "case_id": "R055",
+          "query": "Dans quel ordre augmenter mon entraînement en course à pied : fréquence, volume ou intensité ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0014-_p0019",
+            "A2DqNIw2VPU_p0019-_p0025",
+            "1OsDiVvQT7k_p0010-_p0018"
+          ]
+        },
+        {
+          "case_id": "R056",
+          "query": "Combien de séances par semaine dois-je faire quand je débute, et comment monter progressivement ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "Jd6jgL2s2F4_p0023-_p0034",
+            "Jd6jgL2s2F4_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R057",
+          "query": "Quelle distance faire à mes premières sorties, et comment augmenter les kilomètres sans me blesser ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            13,
+            21,
+            34
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 13.",
+          "top_chunks": [
+            "-yB8TWvU83g_p0188-_p0204",
+            "4Y6VKipZcyQ_p0012-_p0023",
+            "4Y6VKipZcyQ_p0179-_p0185"
+          ]
+        },
+        {
+          "case_id": "R058",
+          "query": "Faut-il vraiment faire 80 % de footing facile et 20 % de séances intenses, ou peut-on faire presque tout en zone 2 ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            2,
+            5
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "Jd6jgL2s2F4_p0059-_p0069",
+            "A2DqNIw2VPU_p0025-_p0031",
+            "HHpEn-HlCkM_p0007-_p0012"
+          ]
+        },
+        {
+          "case_id": "R059",
+          "query": "À quel rythme cardiaque courir en zone 2, et comment savoir si je vais assez lentement ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            17,
+            38
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0031-_p0036",
+            "A2DqNIw2VPU_p0014-_p0019",
+            "05WPpiDdC78_p0048-_p0054"
+          ]
+        },
+        {
+          "case_id": "R060",
+          "query": "Combien de séances de fractionné par semaine, et lesquelles choisir au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            19
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 19.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "XFsbtGB1TXQ_p0078-_p0084",
+            "HHpEn-HlCkM_p0001-_p0007"
+          ]
+        },
+        {
+          "case_id": "R061",
+          "query": "Que manger avant, pendant et après mes sorties, et ai-je besoin de gels ou de pâtes de fruits ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            50
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0036-_p0042",
+            "05WPpiDdC78_p0020-_p0029",
+            "ZP0LLX_Srs8_p0033-_p0039"
+          ]
+        },
+        {
+          "case_id": "R062",
+          "query": "Pourquoi prendre des électrolytes quand je transpire, et comment éviter de me comparer aux autres sur les réseaux sociaux pour tenir mon programme ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            6,
+            28
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 6.",
+          "top_chunks": [
+            "4Y6VKipZcyQ_p0179-_p0185",
+            "7b0irWZcfu0_p0061-_p0074",
+            "A2DqNIw2VPU_p0050-_p0058"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "n_cases": 62,
+      "n_passed": 39,
+      "n_unanswerable_skipped": 0,
+      "n_unjudged_missing_corpus_chunks": 0,
+      "metrics": {
+        "recall@1": {
+          "value": 0.20967741935483872,
+          "num": 13.0,
+          "den": 62
+        },
+        "precision@1": {
+          "value": 0.4838709677419355,
+          "num": 30.0,
+          "den": 62
+        },
+        "recall@3": {
+          "value": 0.31451612903225806,
+          "num": 19.5,
+          "den": 62
+        },
+        "precision@3": {
+          "value": 0.23655913978494622,
+          "num": 14.666666666666666,
+          "den": 62
+        },
+        "recall@5": {
+          "value": 0.4059139784946237,
+          "num": 25.166666666666668,
+          "den": 62
+        },
+        "precision@5": {
+          "value": 0.1806451612903226,
+          "num": 11.200000000000001,
+          "den": 62
+        },
+        "recall@10": {
+          "value": 0.5215053763440861,
+          "num": 32.333333333333336,
+          "den": 62
+        },
+        "precision@10": {
+          "value": 0.11612903225806452,
+          "num": 7.2,
+          "den": 62
+        },
+        "hit@1": {
+          "value": 0.4838709677419355,
+          "num": 30.0,
+          "den": 62
+        },
+        "mrr": {
+          "value": 0.555890157825092,
+          "num": 34.4651897851557,
+          "den": 62
+        },
+        "top5_evidence": {
+          "value": 0.6290322580645161,
+          "num": 39,
+          "den": 62
+        }
+      },
+      "latency_ms": {
+        "median": 52.508949986076914,
+        "p95": 72.77440000325441
+      },
+      "case_results": [
+        {
+          "case_id": "R001",
+          "query": "Est ce que le superset est la meilleure manière de travailler à la salle ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/6 spans",
+          "chunk_coverage": "0/5",
+          "relevant_ranks": [
+            26,
+            33
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 26.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "t4XKBDDjLKE_p0049-_p0060",
+            "nKZjIVbRifU_p0147-_p0158"
+          ]
+        },
+        {
+          "case_id": "R002",
+          "query": "Comment repartir travailler mes groupes de muscle par semaine ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/4 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            28
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 28.",
+          "top_chunks": [
+            "HHpEn-HlCkM_p0022-_p0027",
+            "HHpEn-HlCkM_p0001-_p0007",
+            "_-XnY-bwD4A_p0001-_p0008"
+          ]
+        },
+        {
+          "case_id": "R003",
+          "query": "Quelle est le meilleur exercice pour le dos ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            15,
+            27
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 15.",
+          "top_chunks": [
+            "Ibr1O8UxU3E_p0001-_p0012",
+            "_-XnY-bwD4A_p0026-_p0032",
+            "Ibr1O8UxU3E_p0023-_p0034"
+          ]
+        },
+        {
+          "case_id": "R004",
+          "query": "Qu'est ce que les pompes permettent de travailler ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            14,
+            28
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 14.",
+          "top_chunks": [
+            "dctYv3j4o3U_p0045-_p0058",
+            "ucMKYB8XeRI_p0059-_p0073",
+            "NQWG3icC9Kk_p0055-_p0066"
+          ]
+        },
+        {
+          "case_id": "R005",
+          "query": "Combien de serie faut-il faire pour les séances épaules bras ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            36
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 36.",
+          "top_chunks": [
+            "4Y6VKipZcyQ_p0012-_p0023",
+            "gOViaSi6y38_p0036-_p0048",
+            "4Y6VKipZcyQ_p0001-_p0012"
+          ]
+        },
+        {
+          "case_id": "R006",
+          "query": "Combien de serie faut-il faire pour les séances pieds ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/4 spans",
+          "chunk_coverage": "0/4",
+          "relevant_ranks": [
+            33
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 33.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "CWeFx7Q3E4U_p0015-_p0027",
+            "LWhrWQRzyos_p0090-_p0101"
+          ]
+        },
+        {
+          "case_id": "R007",
+          "query": "Quelle exercice faut-il pour travailler les fessiers ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            14
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 14.",
+          "top_chunks": [
+            "uTOc6d4NoVE_p0001-_p0014",
+            "dctYv3j4o3U_p0034-_p0045",
+            "KhpYqbZNW60_p0023-_p0034"
+          ]
+        },
+        {
+          "case_id": "R008",
+          "query": "Combien de jours faut-il que je m'entraine par semaine ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            2,
+            28
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "XFsbtGB1TXQ_p0078-_p0084",
+            "nkyrc-iBXq8_p0094-_p0105"
+          ]
+        },
+        {
+          "case_id": "R009",
+          "query": "Est ce que c'est mieux de charger lourd et faire moins de serie, ou tu charges moyennement le poids et tu fais plus de série ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/5",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "nkyrc-iBXq8_p0072-_p0083",
+            "HHpEn-HlCkM_p0017-_p0022",
+            "nKZjIVbRifU_p0057-_p0069"
+          ]
+        },
+        {
+          "case_id": "R010",
+          "query": "Pourquoi faut-il periodiser mes séances à la salle ? Quand est ce qu'il faut que j'augmente le nombre de série ? Quand est ce qu'il faut que j'augmente le nombre de répétitions ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            8
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "1OsDiVvQT7k_p0050-_p0057",
+            "1OsDiVvQT7k_p0032-_p0039",
+            "8Upe8QgpYps_p0034-_p0045"
+          ]
+        },
+        {
+          "case_id": "R011",
+          "query": "Combien de temps dois-je suivre un programme avant de le changer ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/1",
+          "relevant_ranks": [
+            3
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "4Y6VKipZcyQ_p0157-_p0168",
+            "Dx0O5iGNoAQ_p0068-_p0079",
+            "1OsDiVvQT7k_p0050-_p0057"
+          ]
+        },
+        {
+          "case_id": "R012",
+          "query": "Les séries que je fais sans vraiment forcer comptent-elles ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            24
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 24.",
+          "top_chunks": [
+            "e2jbgVfqFEY_p0068-_p0079",
+            "cvfTTuOZKV8_p0043-_p0049",
+            "4Y6VKipZcyQ_p0168-_p0179"
+          ]
+        },
+        {
+          "case_id": "R013",
+          "query": "Comment savoir si je fais trop de volume ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            41
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 41.",
+          "top_chunks": [
+            "BBzZktps5D4_p0084-_p0096",
+            "2YV5hNnei7s_p0012-_p0023",
+            "HHpEn-HlCkM_p0022-_p0027"
+          ]
+        },
+        {
+          "case_id": "R014",
+          "query": "Est ce quelle dois m'entrainer comme Arnold, avec 20 séries sur un muscle ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            22
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "1OsDiVvQT7k_p0001-_p0010",
+            "1OsDiVvQT7k_p0032-_p0039",
+            "e2jbgVfqFEY_p0068-_p0079"
+          ]
+        },
+        {
+          "case_id": "R015",
+          "query": "Est-il important d'être très régulier au sport ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            50
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0001-_p0007",
+            "-m8uXyMD0n4_p0148-_p0159",
+            "-m8uXyMD0n4_p0171-_p0182"
+          ]
+        },
+        {
+          "case_id": "R016",
+          "query": "C'est quoi la prise de muscle ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            14,
+            26,
+            37
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 14.",
+          "top_chunks": [
+            "ld5_Z0ua278_p0001-_p0012",
+            "ld5_Z0ua278_p0035-_p0046",
+            "ld5_Z0ua278_p0012-_p0024"
+          ]
+        },
+        {
+          "case_id": "R017",
+          "query": "Par quoi commencer lorsqu'on est au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            19,
+            49
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 19.",
+          "top_chunks": [
+            "4Y6VKipZcyQ_p0067-_p0078",
+            "45l6bl8Uyr4_p0012-_p0023",
+            "4Y6VKipZcyQ_p0023-_p0034"
+          ]
+        },
+        {
+          "case_id": "R018",
+          "query": "Ma technique doit-elle être parfaite pour progresser ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            4,
+            14
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "Yhyk5waoob8_p0046-_p0058",
+            "-yB8TWvU83g_p0051-_p0067",
+            "8Upe8QgpYps_p0081-_p0093"
+          ]
+        },
+        {
+          "case_id": "R019",
+          "query": "Quelle quantité de protéines faut-il prendre ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/1",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0013-_p0020",
+            "ld5_Z0ua278_p0035-_p0046",
+            "05WPpiDdC78_p0020-_p0029"
+          ]
+        },
+        {
+          "case_id": "R020",
+          "query": "Comment savoir si je m'entraine vraiment à l'échec ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            6
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "05WPpiDdC78_p0029-_p0035",
+            "-yB8TWvU83g_p0051-_p0067",
+            "4Y6VKipZcyQ_p0168-_p0179"
+          ]
+        },
+        {
+          "case_id": "R021",
+          "query": "Comment choisir mes exercices ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/6",
+          "relevant_ranks": [
+            29,
+            32
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 29.",
+          "top_chunks": [
+            "45l6bl8Uyr4_p0057-_p0068",
+            "-yB8TWvU83g_p0081-_p0094",
+            "yL9W6I8WBOA_p0095-_p0102"
+          ]
+        },
+        {
+          "case_id": "R022",
+          "query": "Dois-je me soucier des séries, des répétitions et des temps de repos au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [],
+          "comment": "No labelled evidence in the top 5.",
+          "top_chunks": [
+            "CWeFx7Q3E4U_p0015-_p0027",
+            "Yhyk5waoob8_p0046-_p0058",
+            "qcs8utwv9WE_p0070-_p0081"
+          ]
+        },
+        {
+          "case_id": "R023",
+          "query": "Pourquoi mon dos ne se développe-t-il pas alors que je l'entraîne depuis des années ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            6
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 6.",
+          "top_chunks": [
+            "LWhrWQRzyos_p0090-_p0101",
+            "nkyrc-iBXq8_p0094-_p0105",
+            "BBzZktps5D4_p0060-_p0072"
+          ]
+        },
+        {
+          "case_id": "R024",
+          "query": "Dos et dorsaux, est-ce la même chose, et quels muscles dois-je travailler pour avoir un dos à la fois large et épais ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0001-_p0008",
+            "_-XnY-bwD4A_p0008-_p0013",
+            "_-XnY-bwD4A_p0026-_p0032"
+          ]
+        },
+        {
+          "case_id": "R025",
+          "query": "Qu'est-ce que la ligne de force et le bras de levier, et pourquoi sont-ils décisifs pour mon dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            5
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0013-_p0019",
+            "_-XnY-bwD4A_p0019-_p0026",
+            "05WPpiDdC78_p0048-_p0054"
+          ]
+        },
+        {
+          "case_id": "R026",
+          "query": "Comment bien exécuter un tirage vertical ou un tirage bûcheron pour que ce soit le dos qui travaille, et pas les biceps ni les avant-bras ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            13
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0019-_p0026",
+            "Ibr1O8UxU3E_p0023-_p0034",
+            "Ibr1O8UxU3E_p0034-_p0046"
+          ]
+        },
+        {
+          "case_id": "R027",
+          "query": "Pourquoi faut-il travailler le dos en unilatéral (un bras à la fois) ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0026-_p0032",
+            "_-XnY-bwD4A_p0019-_p0026",
+            "DeHRm_3AcAI_p0046-_p0057"
+          ]
+        },
+        {
+          "case_id": "R028",
+          "query": "Les tractions sont-elles indispensables, et comment bien les faire quand on est trop lourd ou pas assez fort ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            4,
+            35
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0032-_p0037",
+            "nkyrc-iBXq8_p0072-_p0083",
+            "nkyrc-iBXq8_p0094-_p0105"
+          ]
+        },
+        {
+          "case_id": "R029",
+          "query": "Combien d'exercices et de séries faut-il pour les dorsaux, et lesquels choisir ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            4,
+            9
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "yL9W6I8WBOA_p0095-_p0102",
+            "_-XnY-bwD4A_p0019-_p0026",
+            "05WPpiDdC78_p0007-_p0013"
+          ]
+        },
+        {
+          "case_id": "R030",
+          "query": "Dois-je varier les prises (pronation, supination, prise neutre) pour toucher différentes zones du dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            5,
+            14
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0054-_p0060",
+            "Ibr1O8UxU3E_p0046-_p0057",
+            "_-XnY-bwD4A_p0032-_p0037"
+          ]
+        },
+        {
+          "case_id": "R031",
+          "query": "Le soulevé de terre est-il un bon exercice pour développer le dos ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            19,
+            20
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0060-_p0067",
+            "e2jbgVfqFEY_p0101-_p0113",
+            "8Upe8QgpYps_p0070-_p0081"
+          ]
+        },
+        {
+          "case_id": "R032",
+          "query": "Dois-je baisser mes charges pour que mon dos progresse, et comment l'ego freine-t-il mes gains ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "_-XnY-bwD4A_p0067-_p0074",
+            "Dx0O5iGNoAQ_p0057-_p0068",
+            "LWhrWQRzyos_p0090-_p0101"
+          ]
+        },
+        {
+          "case_id": "R033",
+          "query": "Quels sont les trois piliers d'une perte de gras réussie, et lequel faut-il mettre en premier ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            15,
+            23
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 15.",
+          "top_chunks": [
+            "45l6bl8Uyr4_p0012-_p0023",
+            "A2DqNIw2VPU_p0014-_p0019",
+            "Dx0O5iGNoAQ_p0046-_p0057"
+          ]
+        },
+        {
+          "case_id": "R034",
+          "query": "Combien d'heures dois-je dormir pour perdre du gras et rester performant à l'entraînement ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            3,
+            5
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "DJEi-FifTtg_p0013-_p0019",
+            "-m8uXyMD0n4_p0057-_p0068",
+            "cvfTTuOZKV8_p0001-_p0010"
+          ]
+        },
+        {
+          "case_id": "R035",
+          "query": "Pourquoi vaut-il mieux se réveiller sans alarme, et à quelle heure me coucher pour y arriver ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1,
+            8
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0010-_p0018",
+            "DJEi-FifTtg_p0042-_p0048",
+            "DJEi-FifTtg_p0035-_p0042"
+          ]
+        },
+        {
+          "case_id": "R036",
+          "query": "Le cardio est-il nécessaire pour perdre du gras, et à quoi sert-il vraiment ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            6
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 6.",
+          "top_chunks": [
+            "drdNo6yfAUI_p0028-_p0034",
+            "ld5_Z0ua278_p0024-_p0035",
+            "Jd6jgL2s2F4_p0114-_p0119"
+          ]
+        },
+        {
+          "case_id": "R037",
+          "query": "Combien de séances de cardio par semaine dois-je faire quand je débute, et comment augmenter progressivement ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/1",
+          "relevant_ranks": [
+            4
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "Jd6jgL2s2F4_p0069-_p0080",
+            "BBzZktps5D4_p0072-_p0084",
+            "A2DqNIw2VPU_p0019-_p0025"
+          ]
+        },
+        {
+          "case_id": "R038",
+          "query": "Quel format de séances de musculation choisir pendant une perte de gras (full body, haut/bas, push/pull/jambes) ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/1",
+          "relevant_ranks": [
+            10
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 10.",
+          "top_chunks": [
+            "XFsbtGB1TXQ_p0071-_p0078",
+            "XFsbtGB1TXQ_p0019-_p0025",
+            "XFsbtGB1TXQ_p0014-_p0019"
+          ]
+        },
+        {
+          "case_id": "R039",
+          "query": "Faut-il changer de programme souvent pour progresser, et au bout de combien de semaines ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/3 spans",
+          "chunk_coverage": "0/3",
+          "relevant_ranks": [
+            8,
+            36
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 8.",
+          "top_chunks": [
+            "Dx0O5iGNoAQ_p0035-_p0046",
+            "Dx0O5iGNoAQ_p0068-_p0079",
+            "45l6bl8Uyr4_p0012-_p0023"
+          ]
+        },
+        {
+          "case_id": "R040",
+          "query": "Comment suivre ma progression et m'assurer de faire de la surcharge progressive ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            7,
+            9
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0043-_p0049",
+            "_-XnY-bwD4A_p0067-_p0074",
+            "-m8uXyMD0n4_p0148-_p0159"
+          ]
+        },
+        {
+          "case_id": "R041",
+          "query": "Que manger pendant une perte de gras, et faut-il une diète stricte ou flexible pour tenir sur la durée ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            13,
+            20
+          ],
+          "comment": "Evidence in the top 5, but only 1/3 labelled spans.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0056-_p0063",
+            "cvfTTuOZKV8_p0075-_p0080",
+            "ZP0LLX_Srs8_p0033-_p0039"
+          ]
+        },
+        {
+          "case_id": "R042",
+          "query": "Combien de protéines et de calories dois-je viser par jour, et est-ce que le jeûne intermittent peut m'aider à gérer ma faim ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "4/4 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            7
+          ],
+          "comment": "All 4 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "cvfTTuOZKV8_p0075-_p0080",
+            "cvfTTuOZKV8_p0080-_p0086",
+            "NQWG3icC9Kk_p0033-_p0044"
+          ]
+        },
+        {
+          "case_id": "R043",
+          "query": "Est-ce qu'un physique sec est forcément un physique en meilleure forme ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            18
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0001-_p0009",
+            "nkyrc-iBXq8_p0013-_p0024",
+            "Yhyk5waoob8_p0105-_p0108"
+          ]
+        },
+        {
+          "case_id": "R044",
+          "query": "Pourquoi mes performances en musculation baissent-elles quand je perds du gras, et comment limiter cette perte de force ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            5
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0009-_p0014",
+            "Dx0O5iGNoAQ_p0002-_p0013",
+            "ld5_Z0ua278_p0024-_p0035"
+          ]
+        },
+        {
+          "case_id": "R045",
+          "query": "Quel est le taux de masse grasse idéal pour performer à 100 % en musculation comme en cardio ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            3,
+            35
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "BuujftJEACA_p0128-_p0140",
+            "ZP0LLX_Srs8_p0001-_p0009",
+            "ZP0LLX_Srs8_p0014-_p0020"
+          ]
+        },
+        {
+          "case_id": "R046",
+          "query": "Faut-il rester entre deux, ni très gras ni très sec, au risque d'être moyen partout ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            3,
+            26
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0001-_p0009",
+            "ZP0LLX_Srs8_p0033-_p0039",
+            "ZP0LLX_Srs8_p0014-_p0020"
+          ]
+        },
+        {
+          "case_id": "R047",
+          "query": "Être sec nous rend-il plus heureux, et qu'est-ce qu'une perte de gras révèle sur notre caractère ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "1/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            4,
+            6,
+            11
+          ],
+          "comment": "Evidence in the top 5, but only 1/2 labelled spans.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0026-_p0033",
+            "ZP0LLX_Srs8_p0033-_p0039",
+            "ZP0LLX_Srs8_p0001-_p0009"
+          ]
+        },
+        {
+          "case_id": "R048",
+          "query": "Comment éviter de devenir obsédé par mon reflet dans le miroir quand je suis très sec ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            3
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0020-_p0026",
+            "ZP0LLX_Srs8_p0056-_p0064",
+            "ZP0LLX_Srs8_p0026-_p0033"
+          ]
+        },
+        {
+          "case_id": "R049",
+          "query": "Est-ce vrai qu'on est fatigué, irritable et obsédé par la nourriture quand on est sec ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "3/3 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 3 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0033-_p0039",
+            "ZP0LLX_Srs8_p0026-_p0033",
+            "nkyrc-iBXq8_p0083-_p0094"
+          ]
+        },
+        {
+          "case_id": "R050",
+          "query": "Comment gérer ma vie sociale (restos, vacances, repas de famille) pendant une perte de gras ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "4/4 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            20
+          ],
+          "comment": "All 4 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0039-_p0049",
+            "ZP0LLX_Srs8_p0049-_p0056",
+            "cvfTTuOZKV8_p0075-_p0080"
+          ]
+        },
+        {
+          "case_id": "R051",
+          "query": "Comment poser des limites à mon entourage pour ne pas me sentir coupable de mes choix ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "1/1 spans",
+          "chunk_coverage": "1/2",
+          "relevant_ranks": [
+            1
+          ],
+          "comment": "All 1 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "ZP0LLX_Srs8_p0049-_p0056",
+            "ZP0LLX_Srs8_p0039-_p0049",
+            "-yB8TWvU83g_p0051-_p0067"
+          ]
+        },
+        {
+          "case_id": "R052",
+          "query": "Comment savoir si mon physique me convient vraiment, ou si je le subis sans savoir comment le changer ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/1 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            12,
+            28
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 12.",
+          "top_chunks": [
+            "7b0irWZcfu0_p0050-_p0061",
+            "7b0irWZcfu0_p0039-_p0050",
+            "05WPpiDdC78_p0062-_p0070"
+          ]
+        },
+        {
+          "case_id": "R053",
+          "query": "Est-ce possible d'améliorer sa VO2 max de 20 points en quelques mois, et par où commencer ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            2,
+            44
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0001-_p0008",
+            "A2DqNIw2VPU_p0008-_p0014",
+            "BBzZktps5D4_p0060-_p0072"
+          ]
+        },
+        {
+          "case_id": "R054",
+          "query": "Faut-il d'abord perdre du gras avant de s'occuper de son cardio ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            7,
+            25
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 7.",
+          "top_chunks": [
+            "drdNo6yfAUI_p0028-_p0034",
+            "OwPD4u0qOvs_p0045-_p0056",
+            "BBzZktps5D4_p0060-_p0072"
+          ]
+        },
+        {
+          "case_id": "R055",
+          "query": "Dans quel ordre augmenter mon entraînement en course à pied : fréquence, volume ou intensité ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            2
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0014-_p0019",
+            "A2DqNIw2VPU_p0019-_p0025",
+            "HHpEn-HlCkM_p0033-_p0038"
+          ]
+        },
+        {
+          "case_id": "R056",
+          "query": "Combien de séances par semaine dois-je faire quand je débute, et comment monter progressivement ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            6
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 6.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "Jd6jgL2s2F4_p0012-_p0023",
+            "XFsbtGB1TXQ_p0078-_p0084"
+          ]
+        },
+        {
+          "case_id": "R057",
+          "query": "Quelle distance faire à mes premières sorties, et comment augmenter les kilomètres sans me blesser ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            19
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0019-_p0025",
+            "-m8uXyMD0n4_p0148-_p0159",
+            "05WPpiDdC78_p0035-_p0042"
+          ]
+        },
+        {
+          "case_id": "R058",
+          "query": "Faut-il vraiment faire 80 % de footing facile et 20 % de séances intenses, ou peut-on faire presque tout en zone 2 ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/2",
+          "relevant_ranks": [
+            1,
+            4
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0019-_p0025",
+            "Jd6jgL2s2F4_p0012-_p0023",
+            "Jd6jgL2s2F4_p0103-_p0114"
+          ]
+        },
+        {
+          "case_id": "R059",
+          "query": "À quel rythme cardiaque courir en zone 2, et comment savoir si je vais assez lentement ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            5,
+            9
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0031-_p0036",
+            "A2DqNIw2VPU_p0014-_p0019",
+            "A2DqNIw2VPU_p0066-_p0071"
+          ]
+        },
+        {
+          "case_id": "R060",
+          "query": "Combien de séances de fractionné par semaine, et lesquelles choisir au début ?",
+          "answerable": true,
+          "outcome": "no_evidence",
+          "top_k_hit": false,
+          "coverage": "0/2 spans",
+          "chunk_coverage": "0/2",
+          "relevant_ranks": [
+            21
+          ],
+          "comment": "No labelled evidence in the top 5; first match at rank 21.",
+          "top_chunks": [
+            "05WPpiDdC78_p0007-_p0013",
+            "yL9W6I8WBOA_p0095-_p0102",
+            "XFsbtGB1TXQ_p0078-_p0084"
+          ]
+        },
+        {
+          "case_id": "R061",
+          "query": "Que manger avant, pendant et après mes sorties, et ai-je besoin de gels ou de pâtes de fruits ?",
+          "answerable": true,
+          "outcome": "success",
+          "top_k_hit": true,
+          "coverage": "2/2 spans",
+          "chunk_coverage": "1/3",
+          "relevant_ranks": [
+            1,
+            21
+          ],
+          "comment": "All 2 labelled span(s) in the top 5.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0036-_p0042",
+            "BuujftJEACA_p0047-_p0059",
+            "BuujftJEACA_p0036-_p0047"
+          ]
+        },
+        {
+          "case_id": "R062",
+          "query": "Pourquoi prendre des électrolytes quand je transpire, et comment éviter de me comparer aux autres sur les réseaux sociaux pour tenir mon programme ?",
+          "answerable": true,
+          "outcome": "partial_success",
+          "top_k_hit": true,
+          "coverage": "2/3 spans",
+          "chunk_coverage": "2/3",
+          "relevant_ranks": [
+            1,
+            5,
+            6
+          ],
+          "comment": "Evidence in the top 5, but only 2/3 labelled spans.",
+          "top_chunks": [
+            "A2DqNIw2VPU_p0042-_p0050",
+            "A2DqNIw2VPU_p0050-_p0058",
+            "-yB8TWvU83g_p0181-_p0188"
+          ]
+        }
+      ]
+    }
+  }
+}
