@@ -598,6 +598,28 @@ def test_a_step_about_one_workout_receives_that_workout(demo):
 # --- memory and safety -----------------------------------------------------------
 
 
+def test_memory_request_never_delegates_to_a_specialist(demo):
+    model = ScriptedModel(
+        [AIMessage("Approved memory action.")],
+        [plan(("performance", "Record this preference"))],
+    )
+
+    response = ask(
+        agent_context(demo),
+        model,
+        "Remember that I prefer training in the morning.",
+    )
+
+    assert response.steps == []
+    assert len(response.pending_actions) == 1
+    assert response.pending_actions[0].tool_name == "remember_fact"
+    decision = approvals.approve(demo.context, response.pending_actions[0].action_id)
+    assert decision.executed
+    assert demo.repository.list_memory_facts(demo.student_id, 10) == [
+        "I prefer training in the morning."
+    ]
+
+
 def test_facts_the_student_asked_to_remember_are_stored_but_health_details_are_not(
     demo,
 ):

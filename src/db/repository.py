@@ -955,6 +955,33 @@ class StudentRepository:
             ).fetchall()
         return [row[0] for row in rows]
 
+    def list_memory_fact_records(
+        self, student_id: str, limit: int = 100
+    ) -> list[dict[str, str | int]]:
+        """Return remembered facts with display and deletion identifiers."""
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT rowid, fact, created_at
+                FROM memory_facts
+                WHERE student_id=?
+                ORDER BY rowid DESC LIMIT ?
+                """,
+                (student_id, limit),
+            ).fetchall()
+        return [
+            {"fact_id": row[0], "fact": row[1], "created_at": row[2]} for row in rows
+        ]
+
+    def delete_memory_fact(self, student_id: str, fact_id: int) -> bool:
+        """Delete one remembered fact belonging to the student."""
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "DELETE FROM memory_facts WHERE student_id=? AND rowid=?",
+                (student_id, fact_id),
+            )
+        return cursor.rowcount == 1
+
     def save_memory_episode(
         self, student_id: str, episode: str, keep_after: str | None = None
     ) -> None:
@@ -1004,6 +1031,28 @@ class StudentRepository:
                 (student_id, keep_after or "", limit),
             ).fetchall()
         return [row[0] for row in rows]
+
+    def list_memory_episode_records(
+        self,
+        student_id: str,
+        limit: int,
+        keep_after: str | None = None,
+    ) -> list[dict[str, str | int]]:
+        """Return recent episode summaries with their timestamps."""
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT rowid, episode, created_at
+                FROM memory_episodes
+                WHERE student_id=? AND created_at>=?
+                ORDER BY rowid DESC LIMIT ?
+                """,
+                (student_id, keep_after or "", limit),
+            ).fetchall()
+        return [
+            {"episode_id": row[0], "episode": row[1], "created_at": row[2]}
+            for row in rows
+        ]
 
     # Pending actions: consequential writes waiting for the student's decision.
 

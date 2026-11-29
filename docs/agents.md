@@ -76,7 +76,7 @@ Every loop is bounded, so a run cannot go on forever:
 
 | Limit | Default | Variable |
 |---|---|---|
-| Specialist steps per request | 4 | `REPWISE_AGENT_MAX_DELEGATIONS` |
+| Specialist steps per request | 5 | `REPWISE_AGENT_MAX_DELEGATIONS` |
 | Plan revisions per request | 1 | `REPWISE_AGENT_MAX_REPLANS` |
 | Tool calls per specialist task | 5 | `REPWISE_AGENT_MAX_TOOL_CALLS` |
 | Time per specialist task | 240 s | `REPWISE_AGENT_SPECIALIST_SECONDS` |

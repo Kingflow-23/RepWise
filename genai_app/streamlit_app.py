@@ -123,6 +123,8 @@ SESSION_KEYS_PER_ACCOUNT = (
     "saved_location",
     "request_log",
     "delete-account-confirmation",
+    "memory",
+    "memory_notice",
 )
 
 _CURRENT_LOCATION_COMPONENT = st.components.v2.component(
@@ -761,6 +763,39 @@ def delete_account() -> None:
     else:
         sign_out()
         st.session_state.account_deleted_notice = True
+
+
+def load_memory() -> None:
+    """Load the signed-in student's visible memory data."""
+    student_id = st.session_state.get("user_id")
+    try:
+        st.session_state.memory = api_request(
+            "GET", f"/api/v1/students/{student_id}/memory"
+        )
+        st.session_state.memory_notice = None
+    except ApiError as error:
+        st.session_state.memory_notice = ("error", f"Could not load memory: {error}")
+
+
+def delete_memory_fact(fact_id: int) -> None:
+    """Delete one remembered fact approved for the signed-in student."""
+    student_id = st.session_state.get("user_id")
+    try:
+        api_request(
+            "DELETE",
+            f"/api/v1/students/{student_id}/memory/facts/{fact_id}",
+        )
+    except ApiError as error:
+        st.session_state.memory_notice = (
+            "error",
+            f"The remembered fact could not be deleted: {error}",
+        )
+        return
+    st.session_state.memory_notice = (
+        "success",
+        "The remembered fact was deleted.",
+    )
+    load_memory()
 
 
 # --- Assistant and approvals ------------------------------------------------
@@ -2096,9 +2131,76 @@ with settings_tab:
             f"Signed in as **{st.session_state.get('full_name', 'RepWise user')}**."
         )
         st.caption(
-            "Your profile, plans, workout history, approvals, and saved location "
-            "belong to this account."
+            "Your profile, plans, workout history, approvals, memory, and saved "
+            "location belong to this account."
         )
+        st.subheader("Remembered memory")
+        st.caption(
+            "Stable facts are kept until you delete them. Short activity summaries "
+            "expire automatically."
+        )
+        st.button(
+            "Load memory",
+            icon=":material/psychology:",
+            on_click=load_memory,
+            width="stretch",
+        )
+        memory_notice = st.session_state.pop("memory_notice", None)
+        if memory_notice:
+            kind, message = memory_notice
+            getattr(st, kind)(message)
+
+        memory = st.session_state.get("memory")
+        if memory is not None:
+            facts = memory.get("facts", [])
+            episodes = memory.get("episodes", [])
+            st.markdown("**Remembered facts**")
+            if not facts:
+                st.info("RepWise has no remembered facts.")
+            for fact in facts:
+                with st.container(border=True):
+                    text_col, action_col = st.columns([5, 1])
+                    with text_col:
+                        st.markdown(fact["fact"])
+                        try:
+                            saved = datetime.fromisoformat(fact["created_at"]).strftime(
+                                "%d %b %Y at %H:%M"
+                            )
+                        except ValueError:
+                            saved = fact["created_at"]
+                        st.caption(f"Saved {saved} · kept until deleted")
+                    with action_col:
+                        st.button(
+                            "Delete",
+                            key=f"delete-memory-fact-{fact['fact_id']}",
+                            icon=":material/delete:",
+                            on_click=delete_memory_fact,
+                            args=(fact["fact_id"],),
+                            width="stretch",
+                        )
+
+            retention_days = memory.get("episode_retention_days", 90)
+            st.markdown("**Recent activity summaries**")
+            st.caption(
+                f"These summaries expire after {retention_days} days. "
+                "They help provide short-term context, but are not stable facts."
+            )
+            if not episodes:
+                st.info("No recent activity summaries are stored.")
+            for episode in episodes:
+                with st.expander("Activity summary", expanded=False):
+                    st.write(episode["episode"])
+                    try:
+                        created = datetime.fromisoformat(
+                            episode["created_at"]
+                        ).strftime("%d %b %Y at %H:%M")
+                        expires = datetime.fromisoformat(
+                            episode["expires_at"]
+                        ).strftime("%d %b %Y at %H:%M")
+                    except ValueError:
+                        created = episode["created_at"]
+                        expires = episode["expires_at"]
+                    st.caption(f"Stored {created} · deleted {expires}")
         with st.expander("Delete account permanently", icon=":material/delete:"):
             st.warning(
                 "This permanently deletes your RepWise account and saved data. "

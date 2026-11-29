@@ -40,7 +40,9 @@ TOOL_FAILURE_STATUS = {
     "storage_error": 503,
 }
 
-WORKOUT_PATH = "/plans/{plan_id}/weeks/{week_number}/workouts/{workout_index}/performance"
+WORKOUT_PATH = (
+    "/plans/{plan_id}/weeks/{week_number}/workouts/{workout_index}/performance"
+)
 
 
 class PerformanceRequest(Model):

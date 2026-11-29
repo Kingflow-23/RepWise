@@ -248,7 +248,12 @@ def test_a_place_name_is_resolved_for_this_request_only(api, monkeypatch):
     assert seen[0] is not None
     assert (round(seen[0].latitude, 2), round(seen[0].longitude, 2)) == (45.76, 4.83)
     # Nothing is saved: the account still has no saved location.
-    assert client.get(f"/api/v1/students/{alice}/location", headers=headers(alice)).status_code == 404
+    assert (
+        client.get(
+            f"/api/v1/students/{alice}/location", headers=headers(alice)
+        ).status_code
+        == 404
+    )
 
 
 def test_a_position_and_a_place_cannot_both_be_sent(api):
@@ -256,7 +261,11 @@ def test_a_position_and_a_place_cannot_both_be_sent(api):
 
     response = client.post(
         f"/api/v1/students/{alice}/agent/requests",
-        json={"message": "Find a gym", "place": "Lyon", "location": {"latitude": 45.7, "longitude": 4.8}},
+        json={
+            "message": "Find a gym",
+            "place": "Lyon",
+            "location": {"latitude": 45.7, "longitude": 4.8},
+        },
         headers=headers(alice),
     )
 

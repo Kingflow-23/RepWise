@@ -210,12 +210,12 @@ Settings are environment variables, loaded from `.env`.
 | `REPWISE_TIMEZONE` | `Europe/Paris` | Default time zone for dates and calendar slots. |
 | `REPWISE_EPISODE_RETENTION_DAYS` | `90` | How long episodic memory is kept. |
 | `REPWISE_APPROVAL_MINUTES` | `30` | How long a pending action can be approved. |
-| `REPWISE_AGENT_MAX_DELEGATIONS` | `4` | Specialist steps per request. |
+| `REPWISE_AGENT_MAX_DELEGATIONS` | `5` | Specialist steps per request. |
 | `REPWISE_AGENT_MAX_REPLANS` | `1` | Plan revisions per request. |
 | `REPWISE_AGENT_MAX_TOOL_CALLS` | `5` | Tool calls per specialist task. |
 | `REPWISE_AGENT_REQUEST_SECONDS` | `420` | Time budget of one request. |
 | `REPWISE_AGENT_SPECIALIST_SECONDS` | `240` | Time budget of one specialist task (also the model call timeout). |
-| `REPWISE_AGENT_CONTEXT_TOKENS` | `16384` | Ollama context window for agent calls. |
+| `REPWISE_AGENT_CONTEXT_TOKENS` | `32768` | Ollama context window for agent calls. |
 | `REPWISE_PHOTON_URL` | `https://photon.komoot.io` | Geocoding and nearby-place service (OpenStreetMap data, no key). |
 | `REPWISE_HTTP_USER_AGENT` | `RepWise-course-project` | User-Agent sent to public map services. |
 | `REPWISE_MCP_ACCESS_TOKEN` | None | Token the MCP server binds at startup. Set only in the MCP host's private configuration. |

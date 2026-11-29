@@ -96,6 +96,7 @@ Planning rules:
 - Use the location specialist only when the student explicitly asks about a gym, venue, or place. A shared current location alone is not a request to search nearby places.
 - A new workout programme is one week by default. Keep a requested per-session maximum in planning; do not turn it into a weekly total or exceed the saved profile's session limit.
 - Use the shortest sufficient plan. Do not add a location, knowledge, or planning step just because its context is available.
+- A request such as "Remember that..." or "Retenir que..." is a memory request, not specialist work. Use zero steps and put only the stable fact, without the memory verb, in `remember`.
 - Any question about training knowledge (rest times, exercises, technique, what the documents or research say) needs a knowledge step, even if you think you know the answer. A preference in the profile (such as "prefers short rests") is not evidence and never answers such a question.
 - Use zero steps only when the request is about the student's own saved data (for example "what is my goal?"), or is a greeting.
 - If a step is about one specific workout from the timetable, set its workout to that week_number and workout_index.
@@ -518,6 +519,22 @@ def _explicitly_requests_memory(request: str) -> bool:
     )
 
 
+def _extract_memory_fact(request: str) -> str:
+    """Extract the stable fact after an explicit English or French memory verb."""
+    prefix = re.compile(
+        r"^\s*(?:please\s+)?"
+        r"(?:remember(?:\s+that)?|keep\s+in\s+mind(?:\s+that)?|"
+        r"don['’]t\s+forget(?:\s+that)?|"
+        r"souviens[- ]toi(?:\s+que)?|rappelle[- ]toi(?:\s+que)?|"
+        r"retiens(?:\s+que)?|garde\s+(?:ça|ceci|cela)\s+en\s+m(?:é|e)moire|"
+        r"n['’]oublie\s+pas)"
+        r"\s*[:,.-]?\s*",
+        re.IGNORECASE,
+    )
+    fact = prefix.sub("", request.strip()).strip(" \t\r\n\"'")
+    return fact[:300].strip()
+
+
 def _result_digest(name: str, data: dict[str, Any]) -> dict[str, Any]:
     """Keep useful facts while removing repeated evidence and verbose payloads."""
     if name == "generate_workout_plan":
@@ -860,6 +877,19 @@ def build_orchestrator(
     def plan(state: OrchestratorState) -> dict:
         """Plan work and propose approval-gated memory facts when explicitly asked."""
         proposal = ask_planner(state)
+        memory_was_requested = _explicitly_requests_memory(state["request"])
+        if proposal is not None and memory_was_requested:
+            memory_fact = _extract_memory_fact(state["request"])
+            remembered = list(proposal.remember)
+            if memory_fact and not remembered:
+                remembered = [memory_fact]
+            proposal = proposal.model_copy(
+                update={
+                    "request_kind": "saved_data",
+                    "steps": [],
+                    "remember": remembered,
+                }
+            )
         if (
             proposal
             and proposal.request_kind == "needs_specialists"
@@ -878,7 +908,6 @@ def build_orchestrator(
             return {"planner_failed": True, "health_concern": True, "steps": []}
         notices = []
         pending_actions = []
-        memory_was_requested = _explicitly_requests_memory(state["request"])
         memory_requires_approval = (
             not memory_was_requested
             or get_tool_spec("remember_fact").approval == "always"

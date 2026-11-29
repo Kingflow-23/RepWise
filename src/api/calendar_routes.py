@@ -71,7 +71,9 @@ def build_calendar_router(
 
     def status_for(student_id: str) -> CalendarStatus:
         return CalendarStatus(
-            client_configured=(google_directory(config) / "client_secret.json").is_file(),
+            client_configured=(
+                google_directory(config) / "client_secret.json"
+            ).is_file(),
             connected=token_path(config, student_id).is_file(),
         )
 

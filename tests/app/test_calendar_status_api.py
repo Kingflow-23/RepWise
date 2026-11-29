@@ -26,20 +26,29 @@ class InScopeAnalyzer:
 
 @pytest.fixture
 def api(tmp_path, monkeypatch):
-    monkeypatch.setattr(api_module, "OllamaQueryExpander", lambda *_a: InScopeAnalyzer())
+    monkeypatch.setattr(
+        api_module, "OllamaQueryExpander", lambda *_a: InScopeAnalyzer()
+    )
     monkeypatch.setattr(api_module, "read_access_token", lambda token, secret: token)
     database = str(tmp_path / "calendar.sqlite3")
     repository = StudentRepository(database)
     repository.initialize()
     google = tmp_path / "google"
     app = create_app(
-        AppConfig(database_path=database, auth_secret="test-secret", google_directory=str(google)),
+        AppConfig(
+            database_path=database,
+            auth_secret="test-secret",
+            google_directory=str(google),
+        ),
         repository=repository,
         retriever=MissingRetriever("Not needed"),
         health_checker=FixedHealthChecker(("pain",)),
         ollama_models=lambda: [],
     )
-    users = [repository.create_user(name, "test-hash") for name in ("Alex Example", "Sam Other")]
+    users = [
+        repository.create_user(name, "test-hash")
+        for name in ("Alex Example", "Sam Other")
+    ]
     return TestClient(app), google, users
 
 
@@ -53,7 +62,10 @@ def status(client, user_id, caller=None):
 def test_nothing_set_up(api):
     client, _, (user, _) = api
 
-    assert status(client, user).json() == {"client_configured": False, "connected": False}
+    assert status(client, user).json() == {
+        "client_configured": False,
+        "connected": False,
+    }
 
 
 def test_client_installed_but_account_not_connected(api):
@@ -61,14 +73,19 @@ def test_client_installed_but_account_not_connected(api):
     google.mkdir()
     (google / "client_secret.json").write_text("{}", encoding="utf-8")
 
-    assert status(client, user).json() == {"client_configured": True, "connected": False}
+    assert status(client, user).json() == {
+        "client_configured": True,
+        "connected": False,
+    }
 
 
 def test_connected_account_reveals_no_token_details(api):
     client, google, (user, other) = api
     (google / "tokens").mkdir(parents=True)
     (google / "client_secret.json").write_text("{}", encoding="utf-8")
-    (google / "tokens" / f"{user}.json").write_text(json.dumps({"token": "secret-token-value"}), encoding="utf-8")
+    (google / "tokens" / f"{user}.json").write_text(
+        json.dumps({"token": "secret-token-value"}), encoding="utf-8"
+    )
 
     response = status(client, user)
 
@@ -93,7 +110,9 @@ def test_another_account_is_forbidden(api):
 @pytest.fixture
 def connect_api(tmp_path, monkeypatch):
     """App with a stand-in consent flow; returns a factory for local/remote clients."""
-    monkeypatch.setattr(api_module, "OllamaQueryExpander", lambda *_a: InScopeAnalyzer())
+    monkeypatch.setattr(
+        api_module, "OllamaQueryExpander", lambda *_a: InScopeAnalyzer()
+    )
     monkeypatch.setattr(api_module, "read_access_token", lambda token, secret: token)
     database = str(tmp_path / "connect.sqlite3")
     repository = StudentRepository(database)
@@ -112,7 +131,11 @@ def connect_api(tmp_path, monkeypatch):
         return path
 
     app = create_app(
-        AppConfig(database_path=database, auth_secret="test-secret", google_directory=str(google)),
+        AppConfig(
+            database_path=database,
+            auth_secret="test-secret",
+            google_directory=str(google),
+        ),
         repository=repository,
         retriever=MissingRetriever("Not needed"),
         health_checker=FixedHealthChecker(("pain",)),
@@ -128,7 +151,10 @@ def connect_api(tmp_path, monkeypatch):
 
 
 def connect(client, user):
-    return client.post(f"/api/v1/students/{user}/calendar/connect", headers={"Authorization": f"Bearer {user}"})
+    return client.post(
+        f"/api/v1/students/{user}/calendar/connect",
+        headers={"Authorization": f"Bearer {user}"},
+    )
 
 
 def test_connect_runs_the_bounded_flow_and_reports_connected(connect_api):

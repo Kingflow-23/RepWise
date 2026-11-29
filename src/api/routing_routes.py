@@ -64,7 +64,9 @@ def build_routing_router(
                 exists, 503 when the routing service is unavailable.
         """
         check_owner(student_id, user_id)
-        if not (in_service_area(from_lat, from_lon) and in_service_area(to_lat, to_lon)):
+        if not (
+            in_service_area(from_lat, from_lon) and in_service_area(to_lat, to_lon)
+        ):
             raise HTTPException(422, "Both points must be in the service area.")
         straight = distance_km(from_lat, from_lon, to_lat, to_lon)
         if straight > MAX_DISTANCE_KM[mode]:
@@ -74,7 +76,9 @@ def build_routing_router(
                 router_client.route, mode, (from_lat, from_lon), (to_lat, to_lon)
             )
         except NoRouteError as error:
-            raise HTTPException(404, "No route was found between these places.") from error
+            raise HTTPException(
+                404, "No route was found between these places."
+            ) from error
         except RoutingUnavailableError as error:
             raise HTTPException(503, "The routing service is unavailable.") from error
         logger.info(

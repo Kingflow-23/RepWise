@@ -27,14 +27,26 @@ class InScopeAnalyzer:
 
 
 def osrm_ok(request: httpx.Request) -> httpx.Response:
-    return httpx.Response(200, json={
-        "code": "Ok",
-        "routes": [{
-            "distance": 1520.4,
-            "duration": 1140.0,
-            "geometry": {"type": "LineString", "coordinates": [[4.8422, 45.7597], [4.85, 45.76], [4.8592, 45.7606]]},
-        }],
-    })
+    return httpx.Response(
+        200,
+        json={
+            "code": "Ok",
+            "routes": [
+                {
+                    "distance": 1520.4,
+                    "duration": 1140.0,
+                    "geometry": {
+                        "type": "LineString",
+                        "coordinates": [
+                            [4.8422, 45.7597],
+                            [4.85, 45.76],
+                            [4.8592, 45.7606],
+                        ],
+                    },
+                }
+            ],
+        },
+    )
 
 
 def make_router(handler, calls=None):
@@ -43,7 +55,9 @@ def make_router(handler, calls=None):
             calls.append(request)
         return handler(request)
 
-    return OsrmRouter("https://routing.test", "tests", transport=httpx.MockTransport(recorded))
+    return OsrmRouter(
+        "https://routing.test", "tests", transport=httpx.MockTransport(recorded)
+    )
 
 
 # --- The client ------------------------------------------------------------------
@@ -53,7 +67,10 @@ def test_the_client_asks_the_mode_server_and_returns_lat_lon_pairs():
     calls = []
     route = make_router(osrm_ok, calls).route("bike", LYON, PART_DIEU)
 
-    assert calls[0].url.path == "/routed-bike/route/v1/driving/4.842200,45.759700;4.859200,45.760600"
+    assert (
+        calls[0].url.path
+        == "/routed-bike/route/v1/driving/4.842200,45.759700;4.859200,45.760600"
+    )
     assert calls[0].headers["user-agent"] == "tests"
     assert route.coordinates[0] == (45.7597, 4.8422)
     assert (route.distance_m, route.duration_s) == (1520.4, 1140.0)
@@ -61,13 +78,19 @@ def test_the_client_asks_the_mode_server_and_returns_lat_lon_pairs():
 
 def test_the_client_reports_no_route_and_outages():
     with pytest.raises(NoRouteError):
-        make_router(lambda r: httpx.Response(400, json={"code": "NoSegment"})).route("foot", LYON, PART_DIEU)
+        make_router(lambda r: httpx.Response(400, json={"code": "NoSegment"})).route(
+            "foot", LYON, PART_DIEU
+        )
     with pytest.raises(NoRouteError):
-        make_router(lambda r: httpx.Response(200, json={"code": "NoRoute", "routes": []})).route("foot", LYON, PART_DIEU)
+        make_router(
+            lambda r: httpx.Response(200, json={"code": "NoRoute", "routes": []})
+        ).route("foot", LYON, PART_DIEU)
     with pytest.raises(RoutingUnavailableError):
         make_router(lambda r: httpx.Response(502)).route("foot", LYON, PART_DIEU)
     with pytest.raises(RoutingUnavailableError):
-        make_router(lambda r: httpx.Response(200, text="not json")).route("foot", LYON, PART_DIEU)
+        make_router(lambda r: httpx.Response(200, text="not json")).route(
+            "foot", LYON, PART_DIEU
+        )
 
 
 # --- The route -------------------------------------------------------------------
@@ -75,7 +98,9 @@ def test_the_client_reports_no_route_and_outages():
 
 @pytest.fixture
 def api(tmp_path, monkeypatch):
-    monkeypatch.setattr(api_module, "OllamaQueryExpander", lambda *_a: InScopeAnalyzer())
+    monkeypatch.setattr(
+        api_module, "OllamaQueryExpander", lambda *_a: InScopeAnalyzer()
+    )
     monkeypatch.setattr(api_module, "read_access_token", lambda token, secret: token)
     database = str(tmp_path / "routing.sqlite3")
     repository = StudentRepository(database)
@@ -90,14 +115,23 @@ def api(tmp_path, monkeypatch):
         ollama_models=lambda: [],
         router_client=make_router(lambda r: handler["fn"](r), calls),
     )
-    users = [repository.create_user(name, "test-hash") for name in ("Alex Example", "Sam Other")]
+    users = [
+        repository.create_user(name, "test-hash")
+        for name in ("Alex Example", "Sam Other")
+    ]
     return TestClient(app), users, calls, handler
 
 
 def get_route(client, user, start, end, mode="foot", caller=None):
     return client.get(
         f"/api/v1/students/{user}/route",
-        params={"from_lat": start[0], "from_lon": start[1], "to_lat": end[0], "to_lon": end[1], "mode": mode},
+        params={
+            "from_lat": start[0],
+            "from_lon": start[1],
+            "to_lat": end[0],
+            "to_lon": end[1],
+            "mode": mode,
+        },
         headers={"Authorization": f"Bearer {caller or user}"},
     )
 

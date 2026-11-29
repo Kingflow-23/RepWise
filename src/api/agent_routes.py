@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -156,6 +157,31 @@ class SavedLocation(Model):
     latitude: float
     longitude: float
     consented_at: str
+
+
+class RememberedFact(Model):
+    """One stable fact the student approved for RepWise to remember."""
+
+    fact_id: int
+    fact: str
+    created_at: str
+
+
+class MemoryEpisode(Model):
+    """One temporary summary of a previous agent-assisted task."""
+
+    episode_id: int
+    episode: str
+    created_at: str
+    expires_at: str
+
+
+class StudentMemory(Model):
+    """Facts and recent summaries visible in the student's privacy controls."""
+
+    facts: list[RememberedFact]
+    episodes: list[MemoryEpisode]
+    episode_retention_days: int
 
 
 def build_agent_router(
@@ -348,5 +374,48 @@ def build_agent_router(
         check_owner(student_id, user_id)
         if not make_context(student_id).repository.delete_location(student_id):
             raise HTTPException(404, "No location is saved.")
+
+    @router.get("/memory", response_model=StudentMemory)
+    def get_memory(
+        student_id: str, user_id: str = Depends(require_account)
+    ) -> StudentMemory:
+        """List remembered facts and temporary recent task summaries."""
+        check_owner(student_id, user_id)
+        context = make_context(student_id)
+        retention_days = context.config.episode_retention_days
+        cutoff = (context.clock() - timedelta(days=retention_days)).isoformat()
+        facts = context.repository.list_memory_fact_records(student_id)
+        episodes = context.repository.list_memory_episode_records(
+            student_id, limit=20, keep_after=cutoff
+        )
+        visible_episodes = []
+        for episode in episodes:
+            created = datetime.fromisoformat(str(episode["created_at"]))
+            visible_episodes.append(
+                MemoryEpisode(
+                    episode_id=int(episode["episode_id"]),
+                    episode=str(episode["episode"]),
+                    created_at=str(episode["created_at"]),
+                    expires_at=(created + timedelta(days=retention_days)).isoformat(),
+                )
+            )
+        return StudentMemory(
+            facts=[RememberedFact.model_validate(fact) for fact in facts],
+            episodes=visible_episodes,
+            episode_retention_days=retention_days,
+        )
+
+    @router.delete("/memory/facts/{fact_id}", status_code=204)
+    def delete_memory_fact(
+        student_id: str,
+        fact_id: int,
+        user_id: str = Depends(require_account),
+    ) -> None:
+        """Delete one stable remembered fact."""
+        check_owner(student_id, user_id)
+        if not make_context(student_id).repository.delete_memory_fact(
+            student_id, fact_id
+        ):
+            raise HTTPException(404, "No remembered fact was found.")
 
     return router

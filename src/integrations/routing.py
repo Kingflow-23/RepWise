@@ -116,8 +116,7 @@ class OsrmRouter:
         best = payload["routes"][0]
         try:
             path = [
-                (float(lat), float(lon))
-                for lon, lat in best["geometry"]["coordinates"]
+                (float(lat), float(lon)) for lon, lat in best["geometry"]["coordinates"]
             ]
             return Route(
                 mode=mode,

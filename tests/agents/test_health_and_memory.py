@@ -87,6 +87,20 @@ def test_saving_a_fact_twice_keeps_one_copy(demo):
     ]
 
 
+def test_a_remembered_fact_can_be_listed_and_deleted(demo):
+    memory.remember_fact(demo.context, "I prefer mornings")
+
+    records = demo.repository.list_memory_fact_records(demo.student_id)
+
+    assert len(records) == 1
+    assert records[0]["fact"] == "I prefer mornings"
+    assert records[0]["created_at"]
+    assert demo.repository.delete_memory_fact(
+        demo.student_id, int(records[0]["fact_id"])
+    )
+    assert demo.repository.list_memory_facts(demo.student_id, 10) == []
+
+
 def test_health_details_are_never_remembered(demo):
     result = memory.remember_fact(demo.context, "I have knee pain since last week")
 

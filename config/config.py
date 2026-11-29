@@ -78,12 +78,12 @@ class AgentLimits:
         context_tokens: Context window requested from Ollama for agent calls.
     """
 
-    max_delegations: int = 4
+    max_delegations: int = 5
     max_replans: int = 1
     max_tool_calls: int = 5
     request_seconds: int = 420
     specialist_seconds: int = 240
-    context_tokens: int = 16384
+    context_tokens: int = 32768
 
 
 @dataclass(frozen=True)
