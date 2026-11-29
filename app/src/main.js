@@ -1,5 +1,6 @@
 import './styles.css';
 import './views.css';
+import './motion.css';
 import { icon, mountIcons } from './icons.js';
 import { initializeLogin } from './login.js';
 import { initializeProfile } from './profile.js';

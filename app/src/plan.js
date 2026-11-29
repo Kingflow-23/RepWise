@@ -2,6 +2,7 @@ import { authenticatedRequest, onSessionChange } from './auth.js';
 import { activePlan, draftPlans, savedDate, sourceLink, viewerStatusText } from './plan-data.js';
 import { performancePanel } from './performance.js';
 import { feedbackPanel } from './feedback.js';
+import { celebrate, replay, showSaved } from './motion.js';
 import './plan.css';
 
 function element(tag, text, className) {
@@ -96,7 +97,15 @@ export function initializePlan() {
           const updated = { ...record, plan: payload.plan, workout_feedback: payload.workout_feedback };
           meta.replaceChildren(); render(updated, false, [week.number, index]);
           const status = detail.querySelector('.feedback-panel .performance-status');
-          if (status) { status.textContent = outcome.message; status.dataset.tone = outcome.tone; }
+          if (status) {
+            if (outcome.tone === 'ok') showSaved(status, outcome.message); else status.textContent = outcome.message;
+            status.dataset.tone = outcome.tone;
+          }
+          // A completed workout deserves a small celebration on its button in the week list.
+          if (payload.feedback?.completion_status === 'completed' && outcome.tone === 'ok') {
+            const button = navigation.querySelector(`button[data-week="${week.number}"][data-index="${index}"]`);
+            if (button) { button.classList.add('celebrate-anchor'); celebrate(button); replay(button, 'pop'); }
+          }
         },
       }));
       detail.append(performancePanel({

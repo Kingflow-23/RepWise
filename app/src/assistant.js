@@ -5,6 +5,7 @@ import {
 } from './agent-data.js';
 import { browserPosition, geolocationErrorMessage, sharedLocation } from './location-data.js';
 import { placesMapBlock } from './places-map.js';
+import { leave, replay, showSaved } from './motion.js';
 import { routePath } from './map-data.js';
 import './assistant.css';
 
@@ -147,6 +148,9 @@ export function initializeAssistant(plans) {
       if (account !== session) return;
       const outcome = readDecision(payload, decision, action.label);
       showResult(outcome.message, outcome.ok);
+      if (outcome.ok && decision === 'approve') { showSaved(queueResult, outcome.message); replay(queueResult, 'pop'); }
+      // The decided action slides away before the refreshed list replaces it.
+      await leave(queueList.querySelector(`[data-action-id="${CSS.escape(action.id)}"]`));
     } catch (failure) {
       if (account !== session) return;
       // A dropped connection may hide an approval that did run: refresh either way.
@@ -278,6 +282,11 @@ export function initializeAssistant(plans) {
     timeout = setTimeout(() => controller.abort(new DOMException('Assistant timed out', 'TimeoutError')), AGENT_TIMEOUT_MS);
     showError('');
     addStudentMessage(body.message);
+    // "RepWise is typing" bubble while the request runs.
+    const typing = element('li', null, 'assistant-turn repwise typing');
+    typing.setAttribute('aria-hidden', 'true');
+    typing.append(element('i'), element('i'), element('i'));
+    log.append(typing);
     setBusy(true); status.hidden = false;
     const started = Date.now();
     const progress = () => {
@@ -287,6 +296,7 @@ export function initializeAssistant(plans) {
     progress(); timer = setInterval(progress, 1000);
     try {
       const payload = await authenticatedRequest(`/students/${encodeURIComponent(userId)}/agent/requests`, { method: 'POST', body, signal: controller.signal });
+      typing.remove();
       if (current !== revision) return;
       const result = readAgentResponse(payload);
       conversationId = result.conversationId || conversationId;
@@ -304,6 +314,7 @@ export function initializeAssistant(plans) {
         showError(failure.message);
       }
     } finally {
+      typing.remove();
       if (current === revision) { stop(); setBusy(false); }
     }
   });

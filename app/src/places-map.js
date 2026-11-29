@@ -77,7 +77,9 @@ export function placesMapBlock(search, { onSelect, fetchRoute } = {}) {
       routeStatus.textContent = `To ${place.name}: ${routeSummary(route)}`;
       if (handle.map && handle.leaflet) {
         handle.routeLayer?.remove();
-        handle.routeLayer = handle.leaflet.polyline(route.coordinates, { color: '#ff6b2c', weight: 6, opacity: 0.9 }).addTo(handle.map);
+        handle.routeLayer = handle.leaflet.polyline(route.coordinates, { color: '#ff6b2c', weight: 6, opacity: 0.9, className: 'route-line' }).addTo(handle.map);
+        // pathLength=1 lets CSS draw the line from start to end, whatever its length.
+        handle.routeLayer.getElement?.()?.setAttribute('pathLength', '1');
         handle.map.fitBounds(handle.routeLayer.getBounds(), { padding: [28, 28], maxZoom: 17 });
       }
     } catch (failure) {

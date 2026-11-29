@@ -1,4 +1,5 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
+import { showSaved } from './motion.js';
 import { performanceBody, performanceErrorMessage, performancePath, readHistory, readPerformance } from './performance-data.js';
 
 /** Fired after performance or feedback is saved, so the training log reloads. */
@@ -79,7 +80,7 @@ export function performancePanel({ userId, planId, weekNumber, workoutIndex, exe
     try {
       const result = await authenticatedRequest(path, { method: 'POST', body });
       const count = Array.isArray(result?.records) ? result.records.length : body.exercises.length;
-      status.textContent = `Saved ${count} ${count === 1 ? 'exercise' : 'exercises'}. Your training log is updated.`;
+      showSaved(status, `Saved ${count} ${count === 1 ? 'exercise' : 'exercises'}. Your training log is updated.`);
       document.dispatchEvent(new CustomEvent(SAVED_EVENT));
     } catch (failure) {
       status.textContent = '';
