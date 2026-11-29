@@ -7,6 +7,9 @@ import { browserPosition, geolocationErrorMessage, sharedLocation } from './loca
 import { placesMapBlock } from './places-map.js';
 import { leave, replay, showSaved } from './motion.js';
 import { routePath } from './map-data.js';
+import { COACH_TEMPLATES } from './templates-data.js';
+import { mountTemplates } from './templates.js';
+import { REFRESH_EVENT } from './activity.js';
 import './assistant.css';
 
 // Longer than the server's 420 s request budget, so the server always answers first.
@@ -326,6 +329,13 @@ export function initializeAssistant(plans) {
     newButton.hidden = true; input.focus();
   });
   input.addEventListener('input', () => showError(''));
+  // Templates fill the message box; "Gyms near me" also ticks location sharing.
+  mountTemplates(document.getElementById('assistant-templates'), input, COACH_TEMPLATES, (template) => {
+    if (template.shareLocation && !place.value.trim() && navigator.geolocation) {
+      share.checked = true; share.dispatchEvent(new Event('change'));
+    }
+  });
+  document.addEventListener(REFRESH_EVENT, () => { loadQueue(); if (decisions.open) loadDecisions(); });
 
   onSessionChange((session) => {
     // Never carry a conversation or a pending request across accounts.

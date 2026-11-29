@@ -1,0 +1,160 @@
+/* API status, toasts, request templates, memory, Coach calendar and source highlights,
+   plus motion for every part of the app. Reduced motion switches all of it off (end of file). */
+
+/* --- API status pill (header) ---------------------------------------------------- */
+.api-status { position: relative; }
+.api-status summary { display: inline-flex; align-items: center; gap: 8px; max-width: 260px; padding: 7px 12px; border: 1px solid #ffffff14; border-radius: 999px; background: #ffffff06; color: #d7d8cb; font-size: 11px; cursor: pointer; list-style: none; white-space: nowrap; transition: border-color .2s, background-color .2s, transform .18s var(--spring); }
+.api-status summary::-webkit-details-marker { display: none; }
+.api-status summary:hover { background: #ffffff0d; border-color: #ffffff26; }
+.api-status summary:active { transform: scale(.96); }
+.api-status summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#api-status-text { overflow: hidden; text-overflow: ellipsis; }
+.api-dot { position: relative; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: #8a8c80; }
+.api-status[data-state="ok"] .api-dot { background: #9fd08a; }
+.api-status[data-state="degraded"] .api-dot { background: #f0c36b; }
+.api-status[data-state="offline"] .api-dot { background: #ef7d6b; }
+.api-status[data-state="busy"] .api-dot { background: var(--accent); }
+.api-status[data-state="busy"] .api-dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--accent); animation: ping 1.3s var(--soft) infinite; }
+.api-status[data-state="busy"] summary { border-color: #e58a5955; background: #e58a5912; }
+.api-popover { position: absolute; right: 0; top: 46px; width: 300px; padding: 18px; border: 1px solid #c2c9ad29; border-radius: 12px; background: #23271e; box-shadow: 0 18px 44px #0006; z-index: 20; transform-origin: top right; animation: popover-in .22s var(--soft) both; }
+.api-popover .eyebrow { display: block; font-size: 8px; color: #a6b392; margin-top: 14px; }
+.api-popover .eyebrow:first-child { margin-top: 0; }
+.api-popover p { font-size: 12px; line-height: 1.6; color: #d7d8cb; margin-top: 8px; }
+.api-health-details, .api-calls { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 11px; color: #adb39e; }
+.api-health-details li { padding-left: 12px; position: relative; overflow-wrap: anywhere; }
+.api-health-details li::before { content: ''; position: absolute; left: 0; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: #adb39e; }
+.api-call { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 7px; background: #ffffff06; animation: card-in .3s var(--soft) both; }
+.api-call time { color: var(--accent); font-variant-numeric: tabular-nums; }
+.api-call.idle { background: none; padding: 0; color: #8c917f; }
+.api-popover .primary-button { width: 100%; margin-top: 16px; justify-content: center; }
+.api-refresh-status:empty { display: none; }
+
+/* A tab whose request is still running gets a pulsing dot. */
+.app-nav .rail-item.busy::after { content: ''; position: absolute; top: 8px; left: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 #e58a5999; animation: busy-dot 1.4s ease-out infinite; }
+
+/* --- Toasts --------------------------------------------------------------------- */
+.toasts { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; gap: 10px; max-width: min(360px, calc(100vw - 32px)); }
+.toast { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; border: 1px solid #e58a5944; border-radius: 12px; background: #262a20; color: #e6e6da; font-size: 12px; box-shadow: 0 16px 40px #0007; animation: toast-in .4s var(--spring) both; }
+.toast .text-button { color: var(--accent); white-space: nowrap; }
+.toast-out { animation: toast-out .3s var(--soft) forwards; }
+
+/* --- Request templates ------------------------------------------------------------ */
+.template-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.template-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid #ffffff17; border-radius: 999px; background: #ffffff05; color: #d7d8cb; font-size: 11.5px; cursor: pointer; animation: chip-in .35s var(--soft) both; transition: transform .18s var(--spring), border-color .2s, background-color .2s, color .2s; }
+.template-chip small { font-size: 9px; letter-spacing: .4px; text-transform: uppercase; color: #8f9682; }
+.template-chip:hover { transform: translateY(-2px); border-color: #e58a5966; background: #e58a5910; color: #f1e2d6; }
+.template-chip:active { transform: scale(.95); }
+.template-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@keyframes field-flash { 0% { box-shadow: 0 0 0 0 #e58a5900; } 30% { box-shadow: 0 0 0 4px #e58a5933; } 100% { box-shadow: 0 0 0 0 #e58a5900; } }
+.field-flash { animation: field-flash .7s var(--soft); }
+
+/* --- Plan form "Hide" ----------------------------------------------------------- */
+.generation-hide { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.generation-hide::before { content: '×'; font-size: 15px; line-height: 1; transition: transform .25s var(--spring); }
+.generation-hide:hover::before { transform: rotate(90deg); }
+
+/* --- Memory (Settings) ---------------------------------------------------------- */
+.memory-card .card-topline { display: flex; align-items: center; justify-content: space-between; }
+#memory-status { margin-top: 14px; font-size: 12px; font-weight: 400; line-height: 1.6; color: #adb39e; }
+.memory-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.memory-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid #ffffff12; border-radius: 10px; background: #ffffff05; animation: card-in .35s var(--soft) both; transition: border-color .2s, background-color .2s, transform .2s var(--soft); }
+.memory-item:hover { border-color: #ffffff24; transform: translateX(2px); }
+.memory-item p { font-size: 13px; line-height: 1.5; color: #e1e2d4; overflow-wrap: anywhere; }
+.memory-item.episode p { color: #c3c7b5; font-size: 12px; }
+.memory-date { display: block; margin-top: 4px; font-size: 10.5px; color: #8f9682; }
+.memory-forget { flex-shrink: 0; }
+.memory-forget.confirming { color: #ef9a83; }
+.memory-empty { font-size: 12px; color: #8f9682; }
+.memory-episodes { margin-top: 16px; }
+#memory-episodes-summary:not(:empty) { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; border-radius: 999px; background: #ffffff12; font-size: 10px; }
+
+/* --- Google Calendar card in Coach --------------------------------------------- */
+.coach-calendar { margin-bottom: 16px; padding: 16px 18px; border: 1px solid #7fb3ff33; border-radius: 10px; background: #7fb3ff0a; animation: card-in .4s var(--soft) both; }
+.coach-calendar h3 { display: inline-flex; align-items: center; gap: 8px; color: #a9c6ef; font-size: 13px; font-weight: 500; }
+.coach-calendar h3 svg { width: 16px; height: 16px; }
+.coach-calendar p { font-size: 12px; line-height: 1.6; color: #c3c7b5; margin-top: 8px; }
+.coach-calendar-state { font-size: 11px; color: #9fb7d8; }
+.coach-calendar[data-connected="true"] { border-color: #9fd08a44; background: #9fd08a0a; }
+.coach-calendar[data-connected="true"] .coach-calendar-state { color: #9fd08a; }
+.coach-calendar .assistant-approve { margin-top: 12px; }
+
+/* --- Source highlights ---------------------------------------------------------- */
+.source-match { padding: 0 2px; border-radius: 3px; background: #e58a5930; color: #f5e3d6; box-shadow: inset 0 -2px 0 #e58a5999; animation: mark-in .5s var(--soft) both; animation-delay: var(--delay, 0ms); }
+.source-terms { font-size: 11px; color: #8f9682; }
+
+/* --- Motion for every part ------------------------------------------------------- */
+/* Headings and intro text of each view slide in after the view. */
+.app-view:not([hidden]) .view-heading > * { animation: view-in .4s var(--soft) both; }
+.app-view:not([hidden]) .view-heading > :nth-child(2) { animation-delay: .04s; }
+.app-view:not([hidden]) .view-heading > :nth-child(3) { animation-delay: .08s; }
+/* Program, Coach and Progress panels arrive one after another. */
+.app-view:not([hidden]) > :is(section, .coach-layout) { animation: card-in .42s var(--soft) both; }
+.app-view:not([hidden]) > :is(section, .coach-layout):nth-child(2) { animation-delay: .05s; }
+.app-view:not([hidden]) > :is(section, .coach-layout):nth-child(3) { animation-delay: .1s; }
+.app-view:not([hidden]) > :is(section, .coach-layout):nth-child(4) { animation-delay: .15s; }
+/* Cards lift slightly under the pointer. */
+:is(.today-card, .settings-card, .session-card, .draft-plan-item, .plan-history-item, .training-log-item) { transition: transform .25s var(--soft), border-color .25s, box-shadow .25s; }
+:is(.today-card, .settings-card, .draft-plan-item, .plan-history-item, .training-log-item):hover { transform: translateY(-2px); border-color: #ffffff26; box-shadow: 0 12px 30px #0003; }
+/* Workout list, exercises, sources, week days and approvals appear in sequence. */
+#plan-workouts button, .exercise-list > li, .source-item, .today-week-list > li, .assistant-steps > li, .assistant-decision, .draft-plan-item { animation: card-in .36s var(--soft) both; }
+#plan-workouts button:nth-of-type(2), .exercise-list > li:nth-child(2), .source-item:nth-child(2), .today-week-list > li:nth-child(2) { animation-delay: .04s; }
+#plan-workouts button:nth-of-type(3), .exercise-list > li:nth-child(3), .source-item:nth-child(3), .today-week-list > li:nth-child(3) { animation-delay: .08s; }
+#plan-workouts button:nth-of-type(4), .exercise-list > li:nth-child(4), .source-item:nth-child(4), .today-week-list > li:nth-child(4) { animation-delay: .12s; }
+#plan-workouts button:nth-of-type(n+5), .exercise-list > li:nth-child(n+5), .source-item:nth-child(n+5), .today-week-list > li:nth-child(n+5) { animation-delay: .16s; }
+#workout-detail > * { animation: view-in .3s var(--soft) both; }
+#plan-workouts button { transition: transform .2s var(--spring), background-color .2s, border-color .2s; }
+#plan-workouts button:hover { transform: translateX(3px); }
+#plan-workouts button[aria-current="true"] { animation: pop .35s var(--spring); }
+/* Folding sections open smoothly. */
+details[open] > :not(summary) { animation: unfold .3s var(--soft) both; }
+details > summary { transition: color .2s; }
+details > summary:hover { color: #f1e2d6; }
+/* The plan form folds and unfolds. */
+.generation-panel:not(.collapsed) { animation: unfold .4s var(--soft) both; }
+/* Fields glow softly when focused. */
+:is(input, textarea, select) { transition: border-color .2s, box-shadow .25s var(--soft), background-color .2s; }
+:is(input, textarea, select):focus { box-shadow: 0 0 0 3px #e58a5922; }
+/* Arrows in buttons nudge forward on hover. */
+:is(.primary-button, .plan-create-link) [data-icon] svg { transition: transform .25s var(--spring); }
+:is(.primary-button, .plan-create-link):hover:not(:disabled) [data-icon] svg { transform: translateX(3px); }
+/* Navigation icons bob on hover; the badge pops when it changes. */
+.app-nav .rail-item svg { transition: transform .25s var(--spring); }
+.app-nav .rail-item:hover svg { transform: translateY(-2px) scale(1.06); }
+.app-nav .rail-item[aria-current="page"] svg { animation: pop .4s var(--spring); }
+.nav-badge:not([hidden]) { animation: pop .4s var(--spring); }
+/* Text buttons get an underline that grows. */
+.text-button { background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .25s var(--soft), color .2s; }
+.text-button:hover:not(:disabled) { background-size: 100% 1px; }
+/* Errors shake once; status lines fade in. */
+.auth-error:not([hidden]) { animation: shake .4s var(--soft); }
+[role="status"]:not(:empty) { animation: fade-in .3s var(--soft); }
+/* Dialogs rise in. */
+dialog[open] { animation: dialog-in .3s var(--soft) both; }
+dialog[open]::backdrop { animation: fade-in .3s ease both; }
+/* Account menu and history filters. */
+.account-menu[open] .account-popover { animation: popover-in .22s var(--soft) both; transform-origin: top right; }
+.plan-history-filters button[aria-pressed="true"] { animation: pop .3s var(--spring); }
+/* Busy buttons breathe while they wait. */
+button[aria-busy="true"], form[aria-busy="true"] .primary-button { animation: breathe 1.4s ease-in-out infinite; }
+
+@keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes busy-dot { 0% { box-shadow: 0 0 0 0 #e58a5999; } 100% { box-shadow: 0 0 0 8px #e58a5900; } }
+@keyframes popover-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(24px); } }
+@keyframes chip-in { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes mark-in { from { background-color: #e58a5900; box-shadow: inset 0 0 0 #e58a5900; } to { background-color: #e58a5930; box-shadow: inset 0 -2px 0 #e58a5999; } }
+@keyframes unfold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 720px) {
+  .api-status summary { max-width: 150px; }
+  .api-popover { position: fixed; left: 16px; right: 16px; top: 64px; width: auto; }
+  .toasts { left: 16px; right: 16px; bottom: 76px; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
