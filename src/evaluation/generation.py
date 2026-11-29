@@ -34,6 +34,7 @@ from .judge import QUALITY_DIMENSIONS, OllamaQualityJudge, judge_input
 from .metrics.common import Ratio
 from .report import median, ms, now, write_run
 from .retrieval import load_retriever
+from .review_sheet import write_review_sheet
 from .swap_analysis import run_swap_analysis
 
 logger = logging.getLogger(__name__)
@@ -315,6 +316,17 @@ def run_generation(
         "pairwise": pairwise,
     }
     run_dir = write_run("generation", payload, render_markdown(payload), label)
+    if pairwise is not None:
+        # Spreadsheet for a human to check the judge's head-to-head choices.
+        try:
+            sheet = write_review_sheet(
+                run_dir / "pairwise_review.xlsx", cases, pairwise, arms
+            )
+            logger.info("Pairwise review sheet written path=%s", sheet)
+        except ModuleNotFoundError:
+            logger.warning(
+                "openpyxl is not installed: pairwise_review.xlsx was not written"
+            )
     if swap_analysis:
         swap_dir = run_swap_analysis(run_dir / "results.json", label=label)
         logger.info("Swap analysis written output_dir=%s", swap_dir)

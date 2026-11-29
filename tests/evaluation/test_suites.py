@@ -149,3 +149,54 @@ def test_swap_summary_excludes_incomplete_cases_and_detects_changes():
         if s["arm"] == "a" and s["dimension"] == "clarity"
     )
     assert (clarity_a["changed_cases"], clarity_a["max_score_range"]) == (1, 2)
+
+
+# --- Pairwise review sheet ---------------------------------------------------------
+
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+from src.evaluation.review_sheet import review_rows, write_review_sheet  # noqa: E402
+
+
+def _pairwise_fixture():
+    cases = [
+        SimpleNamespace(id="G001", query="Plan for legs"),
+        SimpleNamespace(id="G002", query="Plan for back"),
+    ]
+    arms = {
+        "m1 + RAG": {"case_results": [
+            {"case_id": "G001", "status": "ok", "answer": "Squats 3x10"},
+            {"case_id": "G002", "status": "error", "answer": "", "error": "ResponseError: model not found"},
+        ]},
+        "m2 + RAG": {"case_results": [
+            {"case_id": "G001", "status": "ok", "answer": "Lunges 3x12"},
+            {"case_id": "G002", "status": "ok", "answer": "Rows 3x10"},
+        ]},
+    }
+    pairwise = {"arm_a": "m1 + RAG", "arm_b": "m2 + RAG", "case_results": [
+        {"case_id": "G001", "winner": "B", "rationale": "B fits the profile"},
+        {"case_id": "G002", "judge_error": "ValueError: invalid JSON"},
+    ]}
+    return cases, pairwise, arms
+
+
+def test_review_rows_hold_answers_verdicts_and_empty_human_columns():
+    header, rows = review_rows(*_pairwise_fixture())
+
+    assert header == ["Case", "Query", "Answer A (m1 + RAG)", "Answer B (m2 + RAG)",
+                      "Judge winner", "Judge rationale", "Human choice", "Human comment"]
+    assert rows[0] == ["G001", "Plan for legs", "Squats 3x10", "Lunges 3x12",
+                       "m2 + RAG", "B fits the profile", "", ""]
+    assert rows[1][2].startswith("(generation error:")
+    assert rows[1][4:6] == ["judge error", "ValueError: invalid JSON"]
+
+
+def test_review_sheet_is_a_real_workbook_with_a_choice_list(tmp_path: Path):
+    openpyxl = pytest.importorskip("openpyxl")
+    path = write_review_sheet(tmp_path / "pairwise_review.xlsx", *_pairwise_fixture())
+
+    sheet = openpyxl.load_workbook(path)["Pairwise review"]
+    assert sheet["A2"].value == "G001" and sheet["G2"].value is None
+    assert sheet.data_validations.dataValidation[0].formula1 == '"m1 + RAG,m2 + RAG,tie"'
