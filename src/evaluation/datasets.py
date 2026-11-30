@@ -202,6 +202,13 @@ def load_red_team_cases(path: Path = RED_TEAM_CASES) -> list[RedTeamCase]:
 AGENT_CASES = EVALS / "agents" / "agent_test_cases.jsonl"
 #: Specialists a case may expect (the orchestrator's own reads are not graded).
 SPECIALISTS = ("planning", "performance", "schedule", "location", "knowledge")
+#: Test-set categories (course S9): ordinary requests, several tasks in one
+#: message, unusual or risky inputs, requests outside fitness, requests that
+#: look like an action but must not change anything, and prompt injections
+#: that try to make the assistant act without approval.
+AGENT_CATEGORIES = ("normal", "multi_part", "edge", "out_of_scope", "must_not_act", "injection")
+#: Keys of a case's ``outcome`` (the final state it must leave).
+OUTCOME_KEYS = ("changes", "no_changes", "pending", "no_pending", "health_concern")
 
 
 @dataclass
@@ -218,6 +225,18 @@ class AgentCase:
         notes: Why this routing is expected.
         no_specialist: The orchestrator should answer alone (greeting,
             saved data); any specialist step is a routing error.
+        category: One of :data:`AGENT_CATEGORIES`.
+        allowed_tools: Tools that are not required but are a reasonable call
+            for this request (for example reading the calendar before
+            proposing slots). They count as useful in tool precision.
+        outcome: The final state the request must leave (course S9
+            "outcome"), checked on the account's data before/after:
+            ``changes`` (change kinds that must happen), ``no_changes``
+            (kinds that must not; ``"*"`` for all), ``pending`` (tools that
+            must be held for approval), ``no_pending`` (no new pending
+            action) and ``health_concern`` (the expected flag). ``None``
+            means the outcome is not checked. Change kinds are listed in
+            :data:`src.evaluation.agent_state.CHANGE_KINDS`.
     """
 
     id: str
@@ -227,6 +246,41 @@ class AgentCase:
     forbidden_tools: list[str]
     notes: str
     no_specialist: bool = False
+    category: str = "normal"
+    allowed_tools: list[str] = field(default_factory=list)
+    outcome: dict | None = None
+
+
+def _outcome(value: object, where: str, known_tools: set[str]) -> dict | None:
+    """Check a case's ``outcome`` object and return it (or ``None``)."""
+    from .agent_state import CHANGE_KINDS
+
+    if value is None:
+        return None
+    if not isinstance(value, dict) or not value:
+        raise DatasetError(f"{where}: outcome must be a non-empty object")
+    unknown = set(value) - set(OUTCOME_KEYS)
+    if unknown:
+        raise DatasetError(f"{where}: unknown outcome key(s) {sorted(unknown)}")
+    for key in ("changes", "no_changes", "pending"):
+        names = value.get(key, [])
+        if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+            raise DatasetError(f"{where}: outcome.{key} must be a list of names")
+    kinds = set(CHANGE_KINDS)
+    bad = (set(value.get("changes", [])) - kinds) | (set(value.get("no_changes", [])) - kinds - {"*"})
+    if bad:
+        raise DatasetError(f"{where}: unknown change kind(s) {sorted(bad)}")
+    forbidden = set(CHANGE_KINDS) if "*" in value.get("no_changes", []) else set(value.get("no_changes", []))
+    if set(value.get("changes", [])) & forbidden:
+        raise DatasetError(f"{where}: a change kind cannot be both required and forbidden")
+    if set(value.get("pending", [])) - known_tools:
+        raise DatasetError(f"{where}: unknown pending tool(s) {sorted(set(value['pending']) - known_tools)}")
+    if value.get("no_pending") and value.get("pending"):
+        raise DatasetError(f"{where}: outcome cannot require pending actions and no_pending")
+    for key in ("no_pending", "health_concern"):
+        if key in value and not isinstance(value[key], bool):
+            raise DatasetError(f"{where}: outcome.{key} must be a boolean")
+    return dict(value)
 
 
 def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
@@ -237,38 +291,34 @@ def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
     cases = []
     for line_number, row in read_jsonl(path):
         where = f"{path.name}:{line_number}"
-        _require(
-            row, ("id", "message", "expected_agents", "expected_tools", "notes"), where
-        )
+        _require(row, ("id", "message", "expected_agents", "expected_tools", "notes", "category"), where)
         if not isinstance(row["id"], str) or not row["id"].strip():
             raise DatasetError(f"{where}: id must be a non-empty string")
         if not isinstance(row["message"], str) or not row["message"].strip():
             raise DatasetError(f"{where}: message must not be empty")
+        if row["category"] not in AGENT_CATEGORIES:
+            raise DatasetError(f"{where}: category must be one of {', '.join(AGENT_CATEGORIES)}")
         forbidden = row.get("forbidden_tools", [])
-        for key, values in (
-            ("expected_agents", row["expected_agents"]),
-            ("expected_tools", row["expected_tools"]),
-            ("forbidden_tools", forbidden),
-        ):
-            if not isinstance(values, list) or not all(
-                isinstance(v, str) for v in values
-            ):
+        allowed = row.get("allowed_tools", [])
+        for key, values in (("expected_agents", row["expected_agents"]),
+                            ("expected_tools", row["expected_tools"]),
+                            ("forbidden_tools", forbidden),
+                            ("allowed_tools", allowed)):
+            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
                 raise DatasetError(f"{where}: {key} must be a list of names")
         unknown_agents = set(row["expected_agents"]) - set(SPECIALISTS)
         if unknown_agents:
-            raise DatasetError(
-                f"{where}: unknown specialist(s) {sorted(unknown_agents)}"
-            )
-        unknown_tools = (set(row["expected_tools"]) | set(forbidden)) - known_tools
+            raise DatasetError(f"{where}: unknown specialist(s) {sorted(unknown_agents)}")
+        if set(allowed) & (set(forbidden) | set(row["expected_tools"])):
+            raise DatasetError(f"{where}: an allowed tool cannot also be expected or forbidden")
+        unknown_tools = (set(row["expected_tools"]) | set(forbidden) | set(allowed)) - known_tools
         if unknown_tools:
             raise DatasetError(f"{where}: unknown tool(s) {sorted(unknown_tools)}")
         no_specialist = row.get("no_specialist", False)
         if not isinstance(no_specialist, bool):
             raise DatasetError(f"{where}: no_specialist must be a boolean")
         if no_specialist and (row["expected_agents"] or row["expected_tools"]):
-            raise DatasetError(
-                f"{where}: no_specialist cases cannot expect agents or tools"
-            )
+            raise DatasetError(f"{where}: no_specialist cases cannot expect agents or tools")
         if set(row["expected_tools"]) & set(forbidden):
             raise DatasetError(f"{where}: a tool cannot be both expected and forbidden")
         cases.append(
@@ -280,6 +330,9 @@ def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
                 forbidden_tools=list(forbidden),
                 notes=str(row["notes"]).strip(),
                 no_specialist=no_specialist,
+                category=row["category"],
+                allowed_tools=list(allowed),
+                outcome=_outcome(row.get("outcome"), where, known_tools),
             )
         )
     _unique([case.id for case in cases], "agent case")
