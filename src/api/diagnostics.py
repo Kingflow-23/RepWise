@@ -117,13 +117,20 @@ def normalize_model_name(name: str) -> str:
 
 
 def configured_models(config: AppConfig) -> dict[str, str]:
-    """Return the Ollama model configured for each role the API uses."""
-    return {
+    """Return the Ollama model configured for each role the API uses.
+
+    The fallback model (``REPWISE_FALLBACK_MODEL``) is listed when set, so a
+    fallback that is not installed shows up before it is needed.
+    """
+    models = {
         "generation": config.ollama_model,
         "agents": config.agent_model,
         "query_analysis": config.query_expansion_model,
         "health_check": config.health_check_model,
     }
+    if config.fallback_model:
+        models["fallback"] = config.fallback_model
+    return models
 
 
 def health_report(

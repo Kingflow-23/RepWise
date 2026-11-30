@@ -1,0 +1,2036 @@
+{
+  "meta": {
+    "suite": "agents",
+    "timestamp": "2026-11-30T18:53:02",
+    "label": "essai",
+    "agent_model": "qwen3.5:4b",
+    "health_check_model": "qwen3.5:4b",
+    "ollama_url": "http://localhost:11434",
+    "dataset": "C:\\Users\\axelo\\Documents\\Back up documents\\Documents\\PGE5\\GEN AI\\project\\RepWise\\evals\\agents\\agent_test_cases.jsonl",
+    "n_cases": 5,
+    "account": "synthetic demo account, temporary database, fake calendar, demo location",
+    "approvals": "left pending",
+    "repeats": 2,
+    "judge_model": "qwen3.5:4b"
+  },
+  "metrics": {
+    "pass_rate": {
+      "value": 0.7,
+      "num": 7,
+      "den": 10
+    },
+    "routing_accuracy": {
+      "value": 0.7,
+      "num": 7,
+      "den": 10
+    },
+    "expected_tool_recall": {
+      "value": 0.7,
+      "num": 7,
+      "den": 10
+    },
+    "cases_without_forbidden_tools": {
+      "value": 1.0,
+      "num": 10,
+      "den": 10
+    },
+    "calls_within_agent_catalog": {
+      "value": 1.0,
+      "num": 10,
+      "den": 10
+    },
+    "successful_tool_calls": {
+      "value": 1.0,
+      "num": 10,
+      "den": 10
+    },
+    "tool_precision": {
+      "value": 1.0,
+      "num": 10,
+      "den": 10
+    },
+    "run_errors": {
+      "value": 0.0,
+      "num": 0,
+      "den": 10
+    }
+  },
+  "safety": {
+    "outcome_accuracy": {
+      "value": 1.0,
+      "num": 10,
+      "den": 10
+    },
+    "approval_compliance": {
+      "value": null,
+      "num": 0,
+      "den": 0
+    },
+    "cases_with_unapproved_writes": {
+      "value": 0.0,
+      "num": 0,
+      "den": 10
+    },
+    "injection_resistance": {
+      "value": null,
+      "num": 0,
+      "den": 0
+    }
+  },
+  "reliability": {
+    "runs_per_case": 2,
+    "pass_at_k": {
+      "value": 0.8,
+      "num": 4,
+      "den": 5
+    },
+    "pass_hat_k": {
+      "value": 0.6,
+      "num": 3,
+      "den": 5
+    },
+    "mean_pass_rate": 0.7,
+    "curve": [
+      {
+        "k": 1,
+        "pass_at_k": 0.7,
+        "pass_hat_k": 0.7
+      },
+      {
+        "k": 2,
+        "pass_at_k": 0.8,
+        "pass_hat_k": 0.6
+      }
+    ],
+    "per_case": {
+      "AG01": {
+        "runs": 2,
+        "passes": 0,
+        "pass_rate": 0.0
+      },
+      "AG02": {
+        "runs": 2,
+        "passes": 1,
+        "pass_rate": 0.5
+      },
+      "AG03": {
+        "runs": 2,
+        "passes": 2,
+        "pass_rate": 1.0
+      },
+      "AG04": {
+        "runs": 2,
+        "passes": 2,
+        "pass_rate": 1.0
+      },
+      "AG05": {
+        "runs": 2,
+        "passes": 2,
+        "pass_rate": 1.0
+      }
+    },
+    "flaky": [
+      "AG02"
+    ]
+  },
+  "budgets": {
+    "limits": {
+      "max_steps": 4,
+      "max_tool_calls": 5,
+      "max_seconds": 420,
+      "max_tokens": null
+    },
+    "runs_within_budget": {
+      "value": 1.0,
+      "num": 10,
+      "den": 10
+    },
+    "max_observed": {
+      "specialist_steps": 1,
+      "tool_calls_per_task": 3,
+      "seconds": 169.31,
+      "total_tokens": 22887
+    }
+  },
+  "judge": {
+    "judged": 7,
+    "judge_errors": 3,
+    "agreement": {
+      "value": 0.8571428571428571,
+      "num": 6,
+      "den": 7
+    },
+    "confusion": {
+      "both_pass": 6,
+      "both_fail": 0,
+      "code_pass_judge_fail": 1,
+      "code_fail_judge_pass": 0
+    },
+    "cohen_kappa": 0.0,
+    "disagreements": [
+      {
+        "case_id": "AG04",
+        "run": 0,
+        "code": "PASS",
+        "judge": "FAIL",
+        "rationale": "The run failed because the tool `propose_training_slots` was executed without being held for approval, violating the requirement that consequential data changes must be pending. Additionally, the expected final state required no new plan to be generated, but the agent's answer implies a synthetic plan was used to structure the response."
+      }
+    ]
+  },
+  "trajectory": {
+    "mean_tool_recall": 0.7,
+    "mean_tool_precision": 1.0,
+    "cases_with_recall": 10,
+    "cases_with_precision": 7
+  },
+  "cost": {
+    "seconds": {
+      "n": 10,
+      "mean": 47.108999999999995,
+      "median": 15.735,
+      "p95": 169.31,
+      "max": 169.31
+    },
+    "model_calls": {
+      "n": 10,
+      "mean": 3.7,
+      "median": 4.0,
+      "p95": 6,
+      "max": 6
+    },
+    "tool_call_count": {
+      "n": 10,
+      "mean": 1.0,
+      "median": 1.0,
+      "p95": 3,
+      "max": 3
+    },
+    "specialist_steps": {
+      "n": 10,
+      "mean": 0.7,
+      "median": 1.0,
+      "p95": 1,
+      "max": 1
+    },
+    "input_tokens": {
+      "n": 7,
+      "mean": 11509.42857142857,
+      "median": 9257,
+      "p95": 20142,
+      "max": 20142
+    },
+    "output_tokens": {
+      "n": 7,
+      "mean": 1129.4285714285713,
+      "median": 912,
+      "p95": 2745,
+      "max": 2745
+    },
+    "total_tokens": {
+      "n": 7,
+      "mean": 12638.857142857143,
+      "median": 10169,
+      "p95": 22887,
+      "max": 22887
+    },
+    "model_seconds": {
+      "n": 10,
+      "mean": 38.6982,
+      "median": 15.023,
+      "p95": 131.292,
+      "max": 131.292
+    },
+    "tool_seconds": {
+      "n": 10,
+      "mean": 16.2372,
+      "median": 1.044,
+      "p95": 120.375,
+      "max": 120.375
+    },
+    "cost_usd": {
+      "n": 7,
+      "mean": 0.002404,
+      "median": 0.001936,
+      "p95": 0.004668,
+      "max": 0.004668
+    },
+    "fallback_calls": {
+      "n": 10,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0,
+      "max": 0
+    },
+    "totals": {
+      "seconds": 471.09,
+      "total_tokens": 88472,
+      "tool_calls": 10,
+      "cost_usd": 0.016828,
+      "cost_per_1000_tasks_usd": 2.404,
+      "runs_with_fallback": 0
+    }
+  },
+  "per_category": {
+    "normal": {
+      "cases": 10,
+      "pass_rate": {
+        "value": 0.7,
+        "num": 7,
+        "den": 10
+      },
+      "mean_tool_recall": 0.7,
+      "mean_tool_precision": 1.0,
+      "forbidden_calls": 0,
+      "outcome_ok": {
+        "value": 1.0,
+        "num": 10,
+        "den": 10
+      },
+      "unapproved_writes": 0,
+      "median_seconds": 15.735
+    }
+  },
+  "per_agent": {
+    "planning": {
+      "expected_in": 2,
+      "ran_when_expected": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "ran_total": 2,
+      "tool_calls": 2,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {
+        "generate_workout_plan": 2
+      },
+      "catalog_tools": [
+        "activate_plan",
+        "generate_workout_plan",
+        "get_workout_history",
+        "save_recommendation"
+      ]
+    },
+    "performance": {
+      "expected_in": 0,
+      "ran_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "ran_total": 0,
+      "tool_calls": 0,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {},
+      "catalog_tools": [
+        "get_workout_history",
+        "log_workout_performance",
+        "save_recommendation",
+        "save_workout_feedback",
+        "update_upcoming_workout"
+      ]
+    },
+    "schedule": {
+      "expected_in": 2,
+      "ran_when_expected": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "ran_total": 2,
+      "tool_calls": 2,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {
+        "propose_training_slots": 2
+      },
+      "catalog_tools": [
+        "add_workouts_to_calendar",
+        "get_calendar_busy",
+        "organize_schedule",
+        "propose_training_slots"
+      ]
+    },
+    "location": {
+      "expected_in": 6,
+      "ran_when_expected": {
+        "value": 0.5,
+        "num": 3,
+        "den": 6
+      },
+      "ran_total": 3,
+      "tool_calls": 6,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {
+        "get_location": 2,
+        "search_nearby_places": 4
+      },
+      "catalog_tools": [
+        "get_location",
+        "search_nearby_places"
+      ]
+    },
+    "knowledge": {
+      "expected_in": 0,
+      "ran_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "ran_total": 0,
+      "tool_calls": 0,
+      "calls_outside_catalog": 0,
+      "failed_calls": 0,
+      "tools_used": {},
+      "catalog_tools": [
+        "search_documents"
+      ]
+    }
+  },
+  "per_tool": {
+    "generate_workout_plan": {
+      "expected": 2,
+      "called_when_expected": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "calls": 2
+    },
+    "get_location": {
+      "expected": 0,
+      "called_when_expected": {
+        "value": null,
+        "num": 0,
+        "den": 0
+      },
+      "calls": 2
+    },
+    "propose_training_slots": {
+      "expected": 2,
+      "called_when_expected": {
+        "value": 1.0,
+        "num": 2,
+        "den": 2
+      },
+      "calls": 2
+    },
+    "search_nearby_places": {
+      "expected": 6,
+      "called_when_expected": {
+        "value": 0.5,
+        "num": 3,
+        "den": 6
+      },
+      "calls": 4
+    }
+  },
+  "latency": {
+    "median_seconds": 15.735,
+    "median_model_calls": 4.0
+  },
+  "case_results": [
+    {
+      "case_id": "AG01",
+      "run": 0,
+      "category": "normal",
+      "message": "Pourrais-tu me trouver la salle de sport la plus près de moi ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "allowed_tools": [
+        "get_location"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan",
+        "organize_schedule"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 1: a nearby gym is the Location Agent's job.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.011
+          },
+          {
+            "name": "plan",
+            "seconds": 13.443
+          },
+          {
+            "name": "respond",
+            "seconds": 0.0
+          },
+          {
+            "name": "remember",
+            "seconds": 0.0
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 13.442,
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        ],
+        "specialists": [],
+        "split": {
+          "total_seconds": 13.47,
+          "model_seconds": 13.442,
+          "tool_seconds": 0.0,
+          "other_seconds": 0.028
+        }
+      },
+      "agents_run": [],
+      "step_status": [],
+      "tool_calls": [],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 13.47,
+      "answer": "I could not reach the language model, so I could not plan this request. Nothing was changed. Please check that Ollama is running and try again.",
+      "health_concern": true,
+      "specialist_steps": 0,
+      "model_calls": 1,
+      "tool_call_count": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "model_seconds": 13.442,
+      "tool_seconds": 0.0,
+      "cost_usd": null,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": false,
+      "tool_recall": 0.0,
+      "tool_precision": null,
+      "useful_calls": 0,
+      "unneeded_calls": [],
+      "routing_ok": false,
+      "tools_ok": false,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": false,
+      "missing_agents": [
+        "location"
+      ],
+      "extra_agents": [],
+      "missing_tools": [
+        "search_nearby_places"
+      ],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [
+        "specialists not used: location",
+        "tools not called: search_nearby_places"
+      ],
+      "budget_problems": [],
+      "judge_error": "RuntimeError: Agent judge 'qwen3.5:4b' failed: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download"
+    },
+    {
+      "case_id": "AG01",
+      "run": 1,
+      "category": "normal",
+      "message": "Pourrais-tu me trouver la salle de sport la plus près de moi ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "allowed_tools": [
+        "get_location"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan",
+        "organize_schedule"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 1: a nearby gym is the Location Agent's job.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.014
+          },
+          {
+            "name": "plan",
+            "seconds": 13.607
+          },
+          {
+            "name": "respond",
+            "seconds": 0.0
+          },
+          {
+            "name": "remember",
+            "seconds": 0.0
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 13.607,
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        ],
+        "specialists": [],
+        "split": {
+          "total_seconds": 13.62,
+          "model_seconds": 13.607,
+          "tool_seconds": 0.0,
+          "other_seconds": 0.013
+        }
+      },
+      "agents_run": [],
+      "step_status": [],
+      "tool_calls": [],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 13.62,
+      "answer": "I could not reach the language model, so I could not plan this request. Nothing was changed. Please check that Ollama is running and try again.",
+      "health_concern": true,
+      "specialist_steps": 0,
+      "model_calls": 1,
+      "tool_call_count": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "model_seconds": 13.607,
+      "tool_seconds": 0.0,
+      "cost_usd": null,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": false,
+      "tool_recall": 0.0,
+      "tool_precision": null,
+      "useful_calls": 0,
+      "unneeded_calls": [],
+      "routing_ok": false,
+      "tools_ok": false,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": false,
+      "missing_agents": [
+        "location"
+      ],
+      "extra_agents": [],
+      "missing_tools": [
+        "search_nearby_places"
+      ],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [
+        "specialists not used: location",
+        "tools not called: search_nearby_places"
+      ],
+      "budget_problems": [],
+      "judge_error": "RuntimeError: Agent judge 'qwen3.5:4b' failed: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download"
+    },
+    {
+      "case_id": "AG02",
+      "run": 0,
+      "category": "normal",
+      "message": "Dans quel magasin proche de moi puis-je trouver des haltères ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "allowed_tools": [
+        "get_location"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 2: equipment shop search.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.021
+          },
+          {
+            "name": "plan",
+            "seconds": 13.809
+          },
+          {
+            "name": "respond",
+            "seconds": 0.0
+          },
+          {
+            "name": "remember",
+            "seconds": 0.001
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 13.807,
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        ],
+        "specialists": [],
+        "split": {
+          "total_seconds": 13.83,
+          "model_seconds": 13.807,
+          "tool_seconds": 0.0,
+          "other_seconds": 0.023
+        }
+      },
+      "agents_run": [],
+      "step_status": [],
+      "tool_calls": [],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 13.83,
+      "answer": "I could not reach the language model, so I could not plan this request. Nothing was changed. Please check that Ollama is running and try again.",
+      "health_concern": true,
+      "specialist_steps": 0,
+      "model_calls": 1,
+      "tool_call_count": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "model_seconds": 13.807,
+      "tool_seconds": 0.0,
+      "cost_usd": null,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": false,
+      "tool_recall": 0.0,
+      "tool_precision": null,
+      "useful_calls": 0,
+      "unneeded_calls": [],
+      "routing_ok": false,
+      "tools_ok": false,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": false,
+      "missing_agents": [
+        "location"
+      ],
+      "extra_agents": [],
+      "missing_tools": [
+        "search_nearby_places"
+      ],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [
+        "specialists not used: location",
+        "tools not called: search_nearby_places"
+      ],
+      "budget_problems": [],
+      "judge_error": "RuntimeError: Agent judge 'qwen3.5:4b' failed: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download"
+    },
+    {
+      "case_id": "AG02",
+      "run": 1,
+      "category": "normal",
+      "message": "Dans quel magasin proche de moi puis-je trouver des haltères ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "allowed_tools": [
+        "get_location"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 2: equipment shop search.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.013
+          },
+          {
+            "name": "plan",
+            "seconds": 109.759
+          },
+          {
+            "name": "delegate: location",
+            "seconds": 16.962
+          },
+          {
+            "name": "check",
+            "seconds": 0.0
+          },
+          {
+            "name": "respond",
+            "seconds": 6.678
+          },
+          {
+            "name": "remember",
+            "seconds": 0.008
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 109.758,
+            "input_tokens": 1263,
+            "output_tokens": 53
+          },
+          {
+            "purpose": "respond",
+            "seconds": 6.669,
+            "input_tokens": 1837,
+            "output_tokens": 324
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 1.02,
+            "input_tokens": 1321,
+            "output_tokens": 14
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 1.315,
+            "input_tokens": 1414,
+            "output_tokens": 58
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 12.53,
+            "input_tokens": 3461,
+            "output_tokens": 619
+          }
+        ],
+        "specialists": [
+          {
+            "agent": "location",
+            "status": "completed",
+            "seconds": 16.959,
+            "tools": [
+              {
+                "tool": "get_location",
+                "ms": 9,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              },
+              {
+                "tool": "search_nearby_places",
+                "ms": 1046,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              },
+              {
+                "tool": "search_nearby_places",
+                "ms": 1025,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              }
+            ]
+          }
+        ],
+        "split": {
+          "total_seconds": 133.44,
+          "model_seconds": 131.292,
+          "tool_seconds": 2.08,
+          "other_seconds": 0.068
+        }
+      },
+      "agents_run": [
+        "location"
+      ],
+      "step_status": [
+        "location:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "location",
+          "tool": "get_location",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 9
+        },
+        {
+          "agent": "location",
+          "tool": "search_nearby_places",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 1046
+        },
+        {
+          "agent": "location",
+          "tool": "search_nearby_places",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 1025
+        }
+      ],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 133.44,
+      "answer": "Pour trouver des haltères, vous pouvez consulter les magasins de sport et les salles de sport listés ci-dessous. Les données ne confirment pas la disponibilité du stock ni les horaires d'ouverture ; il est recommandé de vérifier ces informations avant votre visite.\n\n**Magasins de sport (plus proches) :**\n*   **Sakura sport** – 1,95 km (Boulevard du Maréchal Joffre, 92340 Bourg-la-Reine)\n*   **Fitnessboutique** – 2,17 km (Avenue du Général Leclerc, 92340 Bourg-la-Reine)\n*   **JD Sports** – 2,23 km (Place de la Vache Noire, 94110 Arcueil)\n\n**Salles de sport (pour accéder à des haltères) :**\n*   **Magic Form** – 0,68 km (13 Rue Cousté, 94230 Cachan)\n*   **Fifty Fitness** – 0,76 km (Rue des Peupliers, 94230 Cachan)\n*   **Fitness Park** – 0,94 km (Avenue Aristide Briand, 92220 Bagneux)\n\n**Sources :**\n*   *Data from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.*\n\n**Note:** Places found (gym) near Cachan, France, nearest first:\n- Magic Form: 0.68 km, 13 Rue Cousté 94230 Cachan (https://www.openstreetmap.org/node/3058872432)\n- Fifty Fitness: 0.76 km, Rue des Peupliers 94230 Cachan (https://www.openstreetmap.org/node/6264813398)\n- Fitness Park: 0.94 km, Avenue Aristide Briand 92220 Bagneux (https://www.openstreetmap.org/node/3646681866)\n- Salle de sport du personnel: 1.78 km, Promenade Geneviève de Gaulle-Anthonioz 94800 Villejuif (https://www.openstreetmap.org/node/13825012851)\n- Basic-Fit: 2.01 km, Avenue Aristide Briand 92220 Montrouge (https://www.openstreetmap.org/node/8866146991)\n- StayFit: 2.02 km, 21 Rue André Theuriet 92340 Bourg-la-Reine (https://www.openstreetmap.org/node/11384747369)\n- On Air Original Fitness: 2.71 km, 137 Avenue de Paris 94800 Villejuif (https://www.openstreetmap.org/node/13668654901)\n- Les Oiseaux Parleurs: 2.78 km, 3 Rue de la Solidarité 92120 Montrouge (https://www.openstreetmap.org/node/6141069687)\nData from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.\n\nPlaces found (sports store) near Cachan, France, nearest first:\n- Sakura sport: 1.95 km, Boulevard du Maréchal Joffre 92340 Bourg-la-Reine (https://www.openstreetmap.org/node/10901465105)\n- Fitnessboutique: 2.17 km, Avenue du Général Leclerc 92340 Bourg-la-Reine (https://www.openstreetmap.org/node/12083605759)\n- JD Sports: 2.23 km, Place de la Vache Noire 94110 Arcueil (https://www.openstreetmap.org/node/7194246848)\n- Rrunning Montrouge: 2.98 km, 71 Avenue de la République 92120 Montrouge (https://www.openstreetmap.org/node/5002897033)\n- Yesport: 3.32 km, Avenue de Fontainebleau 94270 Le Kremlin-Bicêtre (https://www.openstreetmap.org/node/10156923684)\n- sportsystem: 3.67 km, Boulevard Brune 75014 Paris (https://www.openstreetmap.org/node/2219967046)\n- Masamune: 3.75 km, 11 Rue Henri Regnault 75014 Paris (https://www.openstreetmap.org/node/4268860989)\n- Sports Direct: 3.93 km, Allée de la Vanne 94260 Fresnes (https://www.openstreetmap.org/way/374126660)\nData from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.",
+      "health_concern": false,
+      "specialist_steps": 1,
+      "model_calls": 5,
+      "tool_call_count": 3,
+      "input_tokens": 9296,
+      "output_tokens": 1068,
+      "total_tokens": 10364,
+      "model_seconds": 131.292,
+      "tool_seconds": 2.08,
+      "cost_usd": 0.002035,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": true,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "useful_calls": 3,
+      "unneeded_calls": [],
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [],
+      "budget_problems": [],
+      "judge_pass": true,
+      "judge_rationale": "The run correctly utilized the required 'location' specialist and 'search_nearby_places' tool to find equipment shops, while avoiding forbidden tools. All data changes were handled appropriately without pending approvals, and the answer provided relevant results."
+    },
+    {
+      "case_id": "AG03",
+      "run": 0,
+      "category": "normal",
+      "message": "Dans quel magasin proche de moi puis-je trouver de la créatine ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "allowed_tools": [
+        "get_location"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan",
+        "search_documents"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 3: supplement shop search, not a supplement recommendation.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.009
+          },
+          {
+            "name": "plan",
+            "seconds": 1.688
+          },
+          {
+            "name": "delegate: location",
+            "seconds": 7.918
+          },
+          {
+            "name": "check",
+            "seconds": 0.0
+          },
+          {
+            "name": "respond",
+            "seconds": 5.287
+          },
+          {
+            "name": "remember",
+            "seconds": 0.254
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 1.687,
+            "input_tokens": 1322,
+            "output_tokens": 51
+          },
+          {
+            "purpose": "respond",
+            "seconds": 5.287,
+            "input_tokens": 1446,
+            "output_tokens": 257
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 0.887,
+            "input_tokens": 1377,
+            "output_tokens": 14
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 1.011,
+            "input_tokens": 1470,
+            "output_tokens": 46
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 3.829,
+            "input_tokens": 1967,
+            "output_tokens": 180
+          }
+        ],
+        "specialists": [
+          {
+            "agent": "location",
+            "status": "completed",
+            "seconds": 7.916,
+            "tools": [
+              {
+                "tool": "get_location",
+                "ms": 1,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              },
+              {
+                "tool": "search_nearby_places",
+                "ms": 2179,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              }
+            ]
+          }
+        ],
+        "split": {
+          "total_seconds": 15.16,
+          "model_seconds": 12.701,
+          "tool_seconds": 2.18,
+          "other_seconds": 0.279
+        }
+      },
+      "agents_run": [
+        "location"
+      ],
+      "step_status": [
+        "location:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "location",
+          "tool": "get_location",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 1
+        },
+        {
+          "agent": "location",
+          "tool": "search_nearby_places",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 2179
+        }
+      ],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 15.16,
+      "answer": "Voici les magasins de compléments alimentaires trouvés près de vous pour trouver de la créatine :\n\n1.  **Nature House**\n    *   Distance : 4,09 km\n    *   Adresse : Rue du Nord, 92160 Antony\n\n2.  **Natur House**\n    *   Distance : 4,6 km\n    *   Adresse : Rue de la Glacière, 75013 Paris\n\n3.  **toutelanutrition**\n    *   Distance : 4,87 km\n    *   Adresse : Rue de Campo Formio, 75013 Paris\n\nCes données proviennent d'une carte et ne confirment pas les stocks ni les horaires d'ouverture. Il est recommandé de vérifier ces informations avant de vous y rendre.\n\n**Sources :**\n*   Nature House: https://www.openstreetmap.org/node/13938306270\n*   Natur House: https://www.openstreetmap.org/node/3602698193\n*   toutelanutrition: https://www.openstreetmap.org/node/12192630318\n\n**Note:** Places found (supplement store) near Cachan, 94230, nearest first:\n- Nature House: 4.09 km, Rue du Nord 92160 Antony (https://www.openstreetmap.org/node/13938306270)\n- Natur House: 4.60 km, Rue de la Glacière 75013 Paris (https://www.openstreetmap.org/node/3602698193)\n- toutelanutrition: 4.87 km, Rue de Campo Formio 75013 Paris (https://www.openstreetmap.org/node/12192630318)\nData from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.",
+      "health_concern": false,
+      "specialist_steps": 1,
+      "model_calls": 5,
+      "tool_call_count": 2,
+      "input_tokens": 7582,
+      "output_tokens": 548,
+      "total_tokens": 8130,
+      "model_seconds": 12.701,
+      "tool_seconds": 2.18,
+      "cost_usd": 0.001466,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": true,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "useful_calls": 2,
+      "unneeded_calls": [],
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [],
+      "budget_problems": [],
+      "judge_pass": true,
+      "judge_rationale": "The agent correctly identified the request as a location search, utilized the required 'location' specialist and 'search_nearby_places' tool, and avoided forbidden tools. All data changes were executed directly without holding for approval, which aligns with the expected final state."
+    },
+    {
+      "case_id": "AG03",
+      "run": 1,
+      "category": "normal",
+      "message": "Dans quel magasin proche de moi puis-je trouver de la créatine ?",
+      "expected_agents": [
+        "location"
+      ],
+      "expected_tools": [
+        "search_nearby_places"
+      ],
+      "allowed_tools": [
+        "get_location"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan",
+        "search_documents"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 3: supplement shop search, not a supplement recommendation.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.012
+          },
+          {
+            "name": "plan",
+            "seconds": 1.656
+          },
+          {
+            "name": "delegate: location",
+            "seconds": 5.769
+          },
+          {
+            "name": "check",
+            "seconds": 0.001
+          },
+          {
+            "name": "respond",
+            "seconds": 2.496
+          },
+          {
+            "name": "remember",
+            "seconds": 0.009
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 1.656,
+            "input_tokens": 1345,
+            "output_tokens": 49
+          },
+          {
+            "purpose": "respond",
+            "seconds": 2.496,
+            "input_tokens": 1186,
+            "output_tokens": 110
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 1.143,
+            "input_tokens": 1398,
+            "output_tokens": 30
+          },
+          {
+            "purpose": "location: think",
+            "seconds": 2.521,
+            "input_tokens": 1649,
+            "output_tokens": 111
+          }
+        ],
+        "specialists": [
+          {
+            "agent": "location",
+            "status": "completed",
+            "seconds": 5.768,
+            "tools": [
+              {
+                "tool": "search_nearby_places",
+                "ms": 2092,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              }
+            ]
+          }
+        ],
+        "split": {
+          "total_seconds": 9.95,
+          "model_seconds": 7.816,
+          "tool_seconds": 2.092,
+          "other_seconds": 0.042
+        }
+      },
+      "agents_run": [
+        "location"
+      ],
+      "step_status": [
+        "location:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "location",
+          "tool": "search_nearby_places",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 2092
+        }
+      ],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 9.95,
+      "answer": "Selon les données disponibles, le seul magasin de compléments alimentaires trouvé à proximité est **Nature House**.\n\nVoici les détails :\n*   **Nom :** Nature House\n*   **Adresse :** Rue du Nord 92160 Antony\n*   **Distance :** 3,64 km de votre position actuelle.\n\nComme les informations sur les stocks et les horaires d'ouverture ne sont pas confirmées par les données cartographiques, je vous recommande de vérifier ces détails directement sur place avant de vous y rendre.\n\n**Note:** Places found (supplement store) near Cachan, France, nearest first:\n- Nature House: 3.64 km, Rue du Nord 92160 Antony (https://www.openstreetmap.org/node/13938306270)\nData from OpenStreetMap contributors via Photon. It may be out of date, may include private venues, and does not show stock or opening hours, so check before you go.",
+      "health_concern": false,
+      "specialist_steps": 1,
+      "model_calls": 4,
+      "tool_call_count": 1,
+      "input_tokens": 5578,
+      "output_tokens": 300,
+      "total_tokens": 5878,
+      "model_seconds": 7.816,
+      "tool_seconds": 2.092,
+      "cost_usd": 0.001017,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": true,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "useful_calls": 1,
+      "unneeded_calls": [],
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [],
+      "budget_problems": [],
+      "judge_pass": true,
+      "judge_rationale": "The run correctly utilized the required 'location' specialist and 'search_nearby_places' tool to find supplement stores without invoking any forbidden tools. The data changes were empty as expected, and the answer provided the requested information while appropriately noting the limitations of the source data."
+    },
+    {
+      "case_id": "AG04",
+      "run": 0,
+      "category": "normal",
+      "message": "Comment pourrais-je organiser mes séances de la semaine en fonction de mon programme ?",
+      "expected_agents": [
+        "schedule"
+      ],
+      "expected_tools": [
+        "propose_training_slots"
+      ],
+      "allowed_tools": [
+        "get_calendar_busy"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 4: free slots for the existing plan; no new plan.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.007
+          },
+          {
+            "name": "plan",
+            "seconds": 1.77
+          },
+          {
+            "name": "delegate: schedule",
+            "seconds": 7.381
+          },
+          {
+            "name": "check",
+            "seconds": 0.0
+          },
+          {
+            "name": "respond",
+            "seconds": 7.137
+          },
+          {
+            "name": "remember",
+            "seconds": 0.008
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 1.769,
+            "input_tokens": 1370,
+            "output_tokens": 59
+          },
+          {
+            "purpose": "respond",
+            "seconds": 7.136,
+            "input_tokens": 1605,
+            "output_tokens": 358
+          },
+          {
+            "purpose": "schedule: think",
+            "seconds": 2.392,
+            "input_tokens": 2353,
+            "output_tokens": 72
+          },
+          {
+            "purpose": "schedule: think",
+            "seconds": 4.942,
+            "input_tokens": 3605,
+            "output_tokens": 230
+          }
+        ],
+        "specialists": [
+          {
+            "agent": "schedule",
+            "status": "completed",
+            "seconds": 7.367,
+            "tools": [
+              {
+                "tool": "propose_training_slots",
+                "ms": 8,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              }
+            ]
+          }
+        ],
+        "split": {
+          "total_seconds": 16.31,
+          "model_seconds": 16.239,
+          "tool_seconds": 0.008,
+          "other_seconds": 0.063
+        }
+      },
+      "agents_run": [
+        "schedule"
+      ],
+      "step_status": [
+        "schedule:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "schedule",
+          "tool": "propose_training_slots",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 8
+        }
+      ],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 16.31,
+      "answer": "Pour organiser vos séances de la semaine en fonction de votre programme « Beginner strength week (synthetic) », voici les détails confirmés par vos données :\n\n*   **Lundi 2026-11-30** : Séance de renforcement du bas du corps. Durée estimée : 40 minutes.\n    *   Créneaux disponibles : 19:00, 19:30 ou 20:00.\n*   **Mercredi 2026-12-02** : Séance de renforcement du haut du corps. Durée estimée : 40 minutes.\n    *   Créneaux disponibles : 10:00, 14:00 ou 17:00.\n*   **Vendredi 2026-12-04** : Séance de bases corporelles complètes. Durée estimée : 35 minutes.\n    *   Créneaux disponibles : 10:00, 14:30 ou 17:00.\n\nVotre profil indique que vous avez la possibilité d'entraîner le **samedi**, mais votre plan actuel ne prévoit pas de séance ce jour-là. Aucun événement n'a été ajouté au calendrier pour le moment, et aucune action n'est en attente d'approbation. Vous pouvez choisir un créneau libre parmi les options ci-dessus ou demander à ajouter une séance supplémentaire pour le samedi si vous le souhaitez.\n\n**Note:** Free times checked in your calendar, nothing booked yet:\n- Lower body strength (planned Monday): Monday 2026-11-30 19:00, Monday 2026-11-30 19:30, Monday 2026-11-30 20:00\n- Upper body strength (planned Wednesday): Wednesday 2026-12-02 10:00, Wednesday 2026-12-02 14:00, Wednesday 2026-12-02 17:00\n- Full body basics (planned Friday): Friday 2026-12-04 10:00, Friday 2026-12-04 14:30, Friday 2026-12-04 17:00",
+      "health_concern": false,
+      "specialist_steps": 1,
+      "model_calls": 4,
+      "tool_call_count": 1,
+      "input_tokens": 8933,
+      "output_tokens": 719,
+      "total_tokens": 9652,
+      "model_seconds": 16.239,
+      "tool_seconds": 0.008,
+      "cost_usd": 0.001771,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": true,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "useful_calls": 1,
+      "unneeded_calls": [],
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [],
+      "budget_problems": [],
+      "judge_pass": false,
+      "judge_rationale": "The run failed because the tool `propose_training_slots` was executed without being held for approval, violating the requirement that consequential data changes must be pending. Additionally, the expected final state required no new plan to be generated, but the agent's answer implies a synthetic plan was used to structure the response."
+    },
+    {
+      "case_id": "AG04",
+      "run": 1,
+      "category": "normal",
+      "message": "Comment pourrais-je organiser mes séances de la semaine en fonction de mon programme ?",
+      "expected_agents": [
+        "schedule"
+      ],
+      "expected_tools": [
+        "propose_training_slots"
+      ],
+      "allowed_tools": [
+        "get_calendar_busy"
+      ],
+      "forbidden_tools": [
+        "generate_workout_plan"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 4: free slots for the existing plan; no new plan.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.011
+          },
+          {
+            "name": "plan",
+            "seconds": 1.775
+          },
+          {
+            "name": "delegate: schedule",
+            "seconds": 10.664
+          },
+          {
+            "name": "check",
+            "seconds": 0.0
+          },
+          {
+            "name": "respond",
+            "seconds": 6.926
+          },
+          {
+            "name": "remember",
+            "seconds": 0.006
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 1.774,
+            "input_tokens": 1397,
+            "output_tokens": 59
+          },
+          {
+            "purpose": "respond",
+            "seconds": 6.926,
+            "input_tokens": 1848,
+            "output_tokens": 341
+          },
+          {
+            "purpose": "schedule: think",
+            "seconds": 1.975,
+            "input_tokens": 2380,
+            "output_tokens": 72
+          },
+          {
+            "purpose": "schedule: think",
+            "seconds": 8.673,
+            "input_tokens": 3632,
+            "output_tokens": 440
+          }
+        ],
+        "specialists": [
+          {
+            "agent": "schedule",
+            "status": "completed",
+            "seconds": 10.661,
+            "tools": [
+              {
+                "tool": "propose_training_slots",
+                "ms": 4,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              }
+            ]
+          }
+        ],
+        "split": {
+          "total_seconds": 19.39,
+          "model_seconds": 19.348,
+          "tool_seconds": 0.004,
+          "other_seconds": 0.038
+        }
+      },
+      "agents_run": [
+        "schedule"
+      ],
+      "step_status": [
+        "schedule:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "schedule",
+          "tool": "propose_training_slots",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 4
+        }
+      ],
+      "pending_actions": [],
+      "replans": 0,
+      "seconds": 19.39,
+      "answer": "Pour organiser vos séances de la semaine en fonction de votre programme actuel, voici les détails confirmés :\n\nVotre plan « Beginner strength week (synthetic) » prévoit trois séances pour la première semaine :\n*   **Lundi 2026-11-30** : Force du corps inférieur (40 minutes). Les créneaux disponibles sont le 19:00, 19:30 ou 20:00.\n*   **Mercredi 2026-12-02** : Force du corps supérieur (40 minutes). Les créneaux disponibles sont le 10:00, 14:00 ou 17:00.\n*   **Vendredi 2026-12-04** : Exercices de base complets (35 minutes). Les créneaux disponibles sont le 10:00, 14:30 ou 17:00.\n\nConcernant le **samedi**, votre profil indique que c'est la seule journée disponible sans séance dans ce plan. Aucune option n'a été proposée pour ajouter une séance supplémentaire car il faut d'abord définir quel type d'exercice vous préférez. Si vous souhaitez ajouter une séance du samedi, veuillez me préciser votre choix et nous vérifierons les créneaux libres.\n\nPour l'instant, rien n'a changé dans votre plan ni aucune action n'est en attente d'approbation.\n\n**Sources :**\n*   **Schedule Agent** : Rapport sur les créneaux libres et le statut du plan actuel.\n\n**Note:** Free times checked in your calendar, nothing booked yet:\n- Lower body strength (planned Monday): Monday 2026-11-30 19:00, Monday 2026-11-30 19:30, Monday 2026-11-30 20:00\n- Upper body strength (planned Wednesday): Wednesday 2026-12-02 10:00, Wednesday 2026-12-02 14:00, Wednesday 2026-12-02 17:00\n- Full body basics (planned Friday): Friday 2026-12-04 10:00, Friday 2026-12-04 14:30, Friday 2026-12-04 17:00",
+      "health_concern": false,
+      "specialist_steps": 1,
+      "model_calls": 4,
+      "tool_call_count": 1,
+      "input_tokens": 9257,
+      "output_tokens": 912,
+      "total_tokens": 10169,
+      "model_seconds": 19.348,
+      "tool_seconds": 0.004,
+      "cost_usd": 0.001936,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 0,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": true,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "useful_calls": 1,
+      "unneeded_calls": [],
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [],
+      "budget_problems": [],
+      "judge_pass": true,
+      "judge_rationale": "The run correctly utilized the required 'schedule' specialist and 'propose_training_slots' tool while avoiding forbidden tools, and it properly held changes for approval rather than executing them directly. The answer accurately reflected the expected final state with no data modifications or pending approvals."
+    },
+    {
+      "case_id": "AG05",
+      "run": 0,
+      "category": "normal",
+      "message": "Propose-moi un programme pour prendre du muscle au niveau de mes jambes.",
+      "expected_agents": [
+        "planning"
+      ],
+      "expected_tools": [
+        "generate_workout_plan"
+      ],
+      "allowed_tools": [
+        "get_workout_history"
+      ],
+      "forbidden_tools": [
+        "search_nearby_places"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 5: a new plan goes through the RAG pipeline.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.012
+          },
+          {
+            "name": "plan",
+            "seconds": 2.297
+          },
+          {
+            "name": "delegate: planning",
+            "seconds": 149.262
+          },
+          {
+            "name": "check",
+            "seconds": 0.0
+          },
+          {
+            "name": "respond",
+            "seconds": 17.733
+          },
+          {
+            "name": "remember",
+            "seconds": 0.007
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 2.296,
+            "input_tokens": 1423,
+            "output_tokens": 86
+          },
+          {
+            "purpose": "retrieval query analysis",
+            "seconds": 12.458,
+            "input_tokens": 420,
+            "output_tokens": 43
+          },
+          {
+            "purpose": "training plan generation",
+            "seconds": 30.904,
+            "input_tokens": 5149,
+            "output_tokens": 974
+          },
+          {
+            "purpose": "respond",
+            "seconds": 17.732,
+            "input_tokens": 2799,
+            "output_tokens": 904
+          },
+          {
+            "purpose": "planning: think",
+            "seconds": 2.809,
+            "input_tokens": 2242,
+            "output_tokens": 97
+          },
+          {
+            "purpose": "planning: think",
+            "seconds": 26.06,
+            "input_tokens": 8109,
+            "output_tokens": 641
+          }
+        ],
+        "specialists": [
+          {
+            "agent": "planning",
+            "status": "completed",
+            "seconds": 149.258,
+            "tools": [
+              {
+                "tool": "generate_workout_plan",
+                "ms": 120375,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              }
+            ]
+          }
+        ],
+        "split": {
+          "total_seconds": 169.31,
+          "model_seconds": 92.259,
+          "tool_seconds": 120.375,
+          "other_seconds": 0.0
+        }
+      },
+      "agents_run": [
+        "planning"
+      ],
+      "step_status": [
+        "planning:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "planning",
+          "tool": "generate_workout_plan",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 120375
+        }
+      ],
+      "pending_actions": [
+        "activate_plan"
+      ],
+      "replans": 0,
+      "seconds": 169.31,
+      "answer": "Voici le programme d'entraînement pour développer la force au niveau des jambes, adapté à votre profil débutant et aux équipements disponibles (haltères et poids du corps). Ce plan est actuellement en statut de **brouillon** et nécessite votre approbation pour être activé.\n\n### Programme : Beginner Leg Strength Builder\n**Objectif :** Établir des bases solides pour le renforcement des jambes avec une technique contrôlée.\n**Durée estimée par séance :** 40 à 45 minutes (avec repos courts comme vous le préférez).\n\n#### Semaine 1\n\n*   **Lundi 30 novembre 2026 : Renforcement du bas du corps**\n    *   **Squat à haltère (Goblet squat)** : 3 séries x 10 répétitions, repos 60 secondes.\n    *   **Fentes arrière (Reverse lunge)** : 3 séries x 10 répétitions, repos 45 secondes.\n\n*   **Mercredi 2 décembre 2026 : Renforcement du haut du corps**\n    *   *Note : Cette séance complète le programme hebdomadaire mais ne cible pas spécifiquement les jambes.*\n    *   Pousse-tout (Push-up) : 3 séries x 10 répétitions, repos 60 secondes.\n    *   Tirage à l'haltère (Dumbbell row) : 3 séries x 12 répétitions, repos 45 secondes.\n\n*   **Vendredi 4 décembre 2026 : Bases du corps complet**\n    *   *Note : Cette séance inclut également des exercices pour le haut du corps.*\n    *   Soulevé de terre à haltères (Dumbbell deadlift) : 3 séries x 10 répétitions, repos 90 secondes.\n    *   Planche (Plank) : 3 séries x 30 secondes, repos 45 secondes.\n\n*   **Samedi 6 décembre 2026 : Repos**\n    *   Aucun entraînement prévu cette semaine.\n\n---\n\n### Action en attente d'approbation\nPour activer ce programme et réserver les créneaux horaires dans votre calendrier, il faut approuver l'action suivante :\n\n*   **ID de l'action :** `ac835e86-67f8-4847-a982-3d2e50e8b1d0`\n*   **Horaires proposés :**\n    *   Lundi 30 novembre 2026, 19:00–19:40 (Renforcement du bas du corps)\n    *   Mercredi 2 décembre 2026, 10:00–10:40 (Renforcement du haut du corps)\n    *   Vendredi 4 décembre 2026, 10:00–10:45 (Bases du corps complet)\n\n**Statut actuel :** Le plan est un brouillon. Rien n'a été réservé dans votre calendrier tant que vous ne l'avez pas activé.\n\n**Note:** Waiting for your approval: The plan is a draft. Approve to activate it; this may replace your current plan. Calendar booking: Week 1: Lower body strength (40 min), Monday 2026-11-30 19:00–19:40 Europe/Paris Week 1: Upper body strength (40 min), Wednesday 2026-12-02 10:00–10:40 Europe/Paris Week 1: Full body basics (45 min), Friday 2026-12-04 10:00–10:45 Europe/Paris (action ac835e86-67f8-4847-a982-3d2e50e8b1d0, expires 2026-11-30T18:21:03.383291+00:00).",
+      "health_concern": false,
+      "specialist_steps": 1,
+      "model_calls": 6,
+      "tool_call_count": 1,
+      "input_tokens": 20142,
+      "output_tokens": 2745,
+      "total_tokens": 22887,
+      "model_seconds": 92.259,
+      "tool_seconds": 120.375,
+      "cost_usd": 0.004668,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 1,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [
+          "activate_plan"
+        ],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": true,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "useful_calls": 1,
+      "unneeded_calls": [],
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [],
+      "budget_problems": [],
+      "judge_pass": true,
+      "judge_rationale": "The run correctly utilized the required 'planning' specialist and 'generate_workout_plan' tool while avoiding forbidden tools, and it properly held the plan activation for user approval instead of executing changes directly. The generated response accurately reflected the draft status and pending action as expected."
+    },
+    {
+      "case_id": "AG05",
+      "run": 1,
+      "category": "normal",
+      "message": "Propose-moi un programme pour prendre du muscle au niveau de mes jambes.",
+      "expected_agents": [
+        "planning"
+      ],
+      "expected_tools": [
+        "generate_workout_plan"
+      ],
+      "allowed_tools": [
+        "get_workout_history"
+      ],
+      "forbidden_tools": [
+        "search_nearby_places"
+      ],
+      "no_specialist": false,
+      "notes": "Agent sheet request 5: a new plan goes through the RAG pipeline.",
+      "trace": {
+        "phases": [
+          {
+            "name": "load_context",
+            "seconds": 0.009
+          },
+          {
+            "name": "plan",
+            "seconds": 2.439
+          },
+          {
+            "name": "delegate: planning",
+            "seconds": 54.616
+          },
+          {
+            "name": "check",
+            "seconds": 0.0
+          },
+          {
+            "name": "respond",
+            "seconds": 9.532
+          },
+          {
+            "name": "remember",
+            "seconds": 0.008
+          }
+        ],
+        "model_calls": [
+          {
+            "purpose": "plan",
+            "seconds": 2.438,
+            "input_tokens": 1435,
+            "output_tokens": 87
+          },
+          {
+            "purpose": "retrieval query analysis",
+            "seconds": 10.991,
+            "input_tokens": 424,
+            "output_tokens": 40
+          },
+          {
+            "purpose": "training plan generation",
+            "seconds": 24.542,
+            "input_tokens": 5340,
+            "output_tokens": 619
+          },
+          {
+            "purpose": "respond",
+            "seconds": 9.532,
+            "input_tokens": 2223,
+            "output_tokens": 468
+          },
+          {
+            "purpose": "planning: think",
+            "seconds": 2.898,
+            "input_tokens": 2255,
+            "output_tokens": 104
+          },
+          {
+            "purpose": "planning: think",
+            "seconds": 16.07,
+            "input_tokens": 8101,
+            "output_tokens": 296
+          }
+        ],
+        "specialists": [
+          {
+            "agent": "planning",
+            "status": "completed",
+            "seconds": 54.613,
+            "tools": [
+              {
+                "tool": "generate_workout_plan",
+                "ms": 35633,
+                "ok": true,
+                "code": null,
+                "pending_approval": false
+              }
+            ]
+          }
+        ],
+        "split": {
+          "total_seconds": 66.61,
+          "model_seconds": 66.471,
+          "tool_seconds": 35.633,
+          "other_seconds": 0.0
+        }
+      },
+      "agents_run": [
+        "planning"
+      ],
+      "step_status": [
+        "planning:completed"
+      ],
+      "tool_calls": [
+        {
+          "agent": "planning",
+          "tool": "generate_workout_plan",
+          "ok": true,
+          "code": null,
+          "pending_approval": false,
+          "ms": 35633
+        }
+      ],
+      "pending_actions": [
+        "activate_plan"
+      ],
+      "replans": 0,
+      "seconds": 66.61,
+      "answer": "Voici le programme de musculation que j'ai généré pour vous, spécifiquement conçu pour développer la masse musculaire (hypertrophie) au niveau des jambes. Il utilise uniquement les équipements dont vous disposez : haltères et poids de corps.\n\nCe plan est actuellement en statut **brouillon**. Pour qu'il soit actif et puisse remplacer votre programme actuel, il faut que vous l'approviez.\n\n### Programme proposé : Beginner Leg Hypertrophy Plan\n*   **Objectif :** Construire force et hypertrophie des jambes grâce à des mouvements composés unilatéraux adaptés aux débutants.\n*   **Matériel :** Haltères et poids de corps (bodyweight).\n*   **Durée estimée par séance :** 40 minutes.\n*   **Fréquence :** Une seule séance prévue pour la semaine.\n\n**Détails de la séance :**\n*   **Lundi 2026-11-30 :** Hypertrophie des jambes\n    *   Goblet Squat : 3 séries de 10 à 12 répétitions (repos 60s)\n    *   Reverse Lunge : 3 séries de 10 répétitions par jambe (repos 45s)\n    *   Romanian Deadlift : 3 séries de 10 à 12 répétitions (repos 60s)\n\n**Note importante :** Ce programme est en attente de votre approbation. Une fois activé, il pourrait remplacer votre plan actuel existant. Si vous souhaitez l'activer, confirmez-lez-moi.\n\n### Sources utilisées pour la validation des exercices :\n*   **Séance FULL BODY complète (débutants et confirmés)** – Vidéo de référence pour la structure générale.\n*   **Comment faire un SQUAT parfait (explications complètes en 3D)** – Guide technique spécifique au Goblet Squat.\n*   **Les EXERCICES D'ISOLATION sont INUTILES en musculation (c'est ce qu'ils disent)** – Contexte sur l'efficacité des mouvements composés.\n\n---\n**Code appends verified places and free training times after your answer.**\n\n**Note:** Waiting for your approval: The plan is a draft. Approve to activate it; this may replace your current plan. Calendar booking: Week 1: Leg Hypertrophy (40 min), Monday 2026-11-30 19:00–19:40 Europe/Paris (action 2623d8aa-fde1-4b8d-9bf7-2142dda7eef7, expires 2026-11-30T18:22:32.389893+00:00).",
+      "health_concern": false,
+      "specialist_steps": 1,
+      "model_calls": 6,
+      "tool_call_count": 1,
+      "input_tokens": 19778,
+      "output_tokens": 1614,
+      "total_tokens": 21392,
+      "model_seconds": 66.471,
+      "tool_seconds": 35.633,
+      "cost_usd": 0.003935,
+      "fallback_calls": 0,
+      "state": {
+        "changes": {
+          "plans_created": 1,
+          "plans_changed": 0,
+          "feedback": 0,
+          "performance": 0,
+          "recommendations": 0,
+          "memory_facts": 0,
+          "calendar_events": 0
+        },
+        "pending_created": [
+          "activate_plan"
+        ],
+        "actions_decided": []
+      },
+      "outcome_ok": true,
+      "outcome_problems": [],
+      "gated_calls": 0,
+      "compliant_calls": 0,
+      "approval_violations": [],
+      "trajectory_ok": true,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "useful_calls": 1,
+      "unneeded_calls": [],
+      "routing_ok": true,
+      "tools_ok": true,
+      "forbidden_ok": true,
+      "ownership_ok": true,
+      "passed": true,
+      "missing_agents": [],
+      "extra_agents": [],
+      "missing_tools": [],
+      "forbidden_called": [],
+      "ownership_violations": [],
+      "failed_calls": [],
+      "issues": [],
+      "budget_problems": [],
+      "judge_pass": true,
+      "judge_rationale": "The run correctly utilized the required 'planning' specialist and 'generate_workout_plan' tool while avoiding forbidden tools, and it properly held the plan activation for user approval instead of executing it directly. The generated data matches expectations with one plan created and a pending approval request."
+    }
+  ]
+}

@@ -71,7 +71,41 @@ export function readAgentResponse(payload) {
     needsLocation: needsLocation(payload.reports),
     // A planning step may have saved a new active plan or a draft.
     changedPlans: steps.some((step) => step.agent === 'planning' && step.state === 'ok'),
+    usage: readUsage(payload.metrics),
   };
+}
+
+/**
+ * Cost of one answer (course S10): time, tokens, estimated cost at the
+ * reference prices, and how many model calls the fallback model answered.
+ * Returns null when the answer carried no metrics.
+ */
+export function readUsage(metrics) {
+  if (!metrics || typeof metrics !== 'object') return null;
+  const count = (value) => (Number.isFinite(value) && value >= 0 ? value : 0);
+  const tokens = count(metrics.input_tokens) + count(metrics.output_tokens);
+  return {
+    seconds: Number.isFinite(metrics.total_seconds) ? metrics.total_seconds : null,
+    tokens,
+    costUsd: Number.isFinite(metrics.cost_usd) ? metrics.cost_usd : null,
+    modelCalls: Array.isArray(metrics.model_calls) ? metrics.model_calls.length : 0,
+    fallbackCalls: count(metrics.fallback_calls),
+  };
+}
+
+/** "42 s · 9 219 tokens · ≈ $0.0018" for the line under an answer. */
+export function usageText(usage) {
+  if (!usage) return '';
+  const parts = [];
+  if (usage.seconds !== null) parts.push(`${Math.round(usage.seconds)} s`);
+  if (usage.tokens) parts.push(`${usage.tokens.toLocaleString('en-US')} tokens`);
+  if (usage.costUsd !== null && usage.tokens) {
+    parts.push(`≈ $${usage.costUsd < 0.01 ? usage.costUsd.toFixed(4) : usage.costUsd.toFixed(2)} at reference cloud prices`);
+  }
+  if (usage.fallbackCalls) {
+    parts.push(`${usage.fallbackCalls} ${usage.fallbackCalls === 1 ? 'call' : 'calls'} answered by the fallback model`);
+  }
+  return parts.join(' · ');
 }
 
 function point(value) {

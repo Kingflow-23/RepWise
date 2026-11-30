@@ -50,6 +50,7 @@ from pydantic import Field
 from config.config import AppConfig
 from src.agents import memory
 from src.agents.approvals import PendingActionResult, run_tool_with_approval
+from src.llm.resilience import ResilientChatModel
 from src.agents.metrics import (
     Recorder,
     RequestMetrics,
@@ -348,24 +349,41 @@ class Orchestrator:
         )
 
 
-def build_chat_model(config: AppConfig) -> ChatOllama:
+def build_chat_model(config: AppConfig) -> ResilientChatModel:
     """Create the local tool-calling model used by every agent.
 
+    Transient errors are retried with backoff (``REPWISE_MODEL_RETRIES``), and
+    when ``REPWISE_FALLBACK_MODEL`` is set a second model takes over if the
+    agent model still fails (course S10).
+
     Args:
-        config: Application settings (model name, URL, limits).
+        config: Application settings (model names, URLs, limits).
 
     Returns:
-        A deterministic ``ChatOllama`` model.
+        A wrapper with ``bind_tools``, ``with_structured_output`` and
+        ``invoke``, like ``ChatOllama``.
     """
     limits = config.agent_limits
-    return ChatOllama(
-        model=config.agent_model,
-        base_url=config.ollama_url,
-        temperature=0,
-        reasoning=False,
-        # Ollama's default of 4096 tokens is too small for tool schemas plus a timetable.
-        num_ctx=limits.context_tokens,
-        client_kwargs={"timeout": limits.specialist_seconds},
+
+    def chat(model: str, url: str) -> ChatOllama:
+        return ChatOllama(
+            model=model,
+            base_url=url,
+            temperature=0,
+            reasoning=False,
+            # Ollama's default of 4096 tokens is too small for tool schemas plus a timetable.
+            num_ctx=limits.context_tokens,
+            client_kwargs={"timeout": limits.specialist_seconds},
+        )
+
+    fallback_url = config.fallback_url or config.ollama_url
+    has_fallback = bool(config.fallback_model) and (
+        config.fallback_model != config.agent_model or fallback_url != config.ollama_url
+    )
+    return ResilientChatModel(
+        chat(config.agent_model, config.ollama_url),
+        chat(config.fallback_model, fallback_url) if has_fallback else None,
+        attempts=config.model_retries + 1,
     )
 
 
@@ -790,7 +808,13 @@ def build_orchestrator(
         An :class:`Orchestrator` ready to :meth:`~Orchestrator.ask`.
     """
     limits = context.config.agent_limits
-    recorder = Recorder(context.config.agent_model)
+    config = context.config
+    recorder = Recorder(
+        config.agent_model,
+        fallback_model=config.fallback_model or None,
+        price_input_per_mtok=config.price_input_per_mtok,
+        price_output_per_mtok=config.price_output_per_mtok,
+    )
     # include_raw keeps the model's reply, so its token counts can be recorded.
     planner = llm.with_structured_output(OrchestratorPlan, include_raw=True)
     chooser = llm.with_structured_output(SpecialistChoice, include_raw=True)
