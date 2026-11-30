@@ -31,7 +31,8 @@ def review_rows(cases, pairwise: dict, arms: dict) -> tuple[list[str], list[list
     """
     arm_a, arm_b = pairwise["arm_a"], pairwise["arm_b"]
     answers = {
-        name: {r["case_id"]: r for r in arms[name]["case_results"]} for name in (arm_a, arm_b)
+        name: {r["case_id"]: r for r in arms[name]["case_results"]}
+        for name in (arm_a, arm_b)
     }
     verdicts = {row["case_id"]: row for row in pairwise["case_results"]}
     header = [
@@ -52,16 +53,18 @@ def review_rows(cases, pairwise: dict, arms: dict) -> tuple[list[str], list[list
         else:
             winner = winner_names.get(verdict.get("winner"), "")
             rationale = verdict.get("rationale", "")
-        rows.append([
-            case.id,
-            case.query,
-            _answer_text(answers[arm_a].get(case.id)),
-            _answer_text(answers[arm_b].get(case.id)),
-            winner,
-            rationale,
-            "",
-            "",
-        ])
+        rows.append(
+            [
+                case.id,
+                case.query,
+                _answer_text(answers[arm_a].get(case.id)),
+                _answer_text(answers[arm_b].get(case.id)),
+                winner,
+                rationale,
+                "",
+                "",
+            ]
+        )
     return header, rows
 
 
@@ -90,7 +93,9 @@ def write_review_sheet(path: Path, cases, pairwise: dict, arms: dict) -> Path:
     sheet.title = SHEET_NAME
     sheet.append(header)
     for row in rows:
-        sheet.append([value[:MAX_CELL] if isinstance(value, str) else value for value in row])
+        sheet.append(
+            [value[:MAX_CELL] if isinstance(value, str) else value for value in row]
+        )
 
     bold = Font(bold=True)
     human_fill = PatternFill("solid", fgColor="FFF2CC")
@@ -99,7 +104,9 @@ def write_review_sheet(path: Path, cases, pairwise: dict, arms: dict) -> Path:
         cell.alignment = Alignment(vertical="center", wrap_text=True)
     widths = [10, 45, 70, 70, 22, 60, 18, 45]
     for index, width in enumerate(widths, start=1):
-        sheet.column_dimensions[sheet.cell(row=1, column=index).column_letter].width = width
+        sheet.column_dimensions[sheet.cell(row=1, column=index).column_letter].width = (
+            width
+        )
     for row in sheet.iter_rows(min_row=2):
         for cell in row:
             cell.alignment = Alignment(vertical="top", wrap_text=True)

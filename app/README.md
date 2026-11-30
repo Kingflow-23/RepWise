@@ -105,9 +105,11 @@ configuration. If a connection is lost, refresh the saved plan before retrying:
 the backend may still finish and save it. Signing out stops waiting in the
 browser and clears the draft; it does not cancel generation on the backend.
 
-Feedback submission and the assistant will be connected in later
-steps. The preview displays no invented training data. Muscle targeting,
-calendar dates and set-by-set persistence are not simulated. The previous
-Streamlit app remains in `../genai_app/`.
+The client also includes workout feedback and logging, assistant requests,
+pending and past approval decisions, saved memory facts, nearby-place maps,
+travel routes, Google Calendar status, account deletion, and microphone
+dictation. Data comes from the authenticated API; the interface does not invent
+active programs or route results. The Streamlit app remains the reference local
+UI and exposes additional system diagnostics in `../genai_app/`.
 
 The model's source and licence are recorded in `public/models/README.md`.
