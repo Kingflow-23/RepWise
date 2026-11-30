@@ -143,7 +143,8 @@ def transcript_entry(
             f"tokens: {token_total}; wall time: {metrics.total_seconds:.3f} s.",
             "- Model-call detail:",
             *[
-                f"  - `{call.purpose}`: {call.seconds:.3f} s; "
+                f"  - `{call.purpose}` ({call.model or metrics.model}): "
+                f"{call.seconds:.3f} s; "
                 f"input={call.input_tokens if call.input_tokens is not None else 'unavailable'}, "
                 f"output={call.output_tokens if call.output_tokens is not None else 'unavailable'}"
                 for call in metrics.model_calls
@@ -212,7 +213,8 @@ def main() -> int:
                 )
                 for call in metrics.model_calls:
                     print(
-                        f"    model {call.purpose}: {call.seconds:.3f} s, "
+                        f"    model {call.model or config.agent_model} "
+                        f"{call.purpose}: {call.seconds:.3f} s, "
                         f"input={call.input_tokens if call.input_tokens is not None else 'unavailable'}, "
                         f"output={call.output_tokens if call.output_tokens is not None else 'unavailable'}"
                     )

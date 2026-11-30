@@ -1127,6 +1127,7 @@ def show_metrics(response: dict[str, Any], key_prefix: str) -> None:
             [
                 {
                     "purpose": call["purpose"],
+                    "model": call.get("model") or metrics.get("model"),
                     "seconds": call["seconds"],
                     "input tokens": call.get("input_tokens"),
                     "output tokens": call.get("output_tokens"),

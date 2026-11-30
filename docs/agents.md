@@ -87,6 +87,12 @@ multi-agent request on a local 9B model: generating a plan alone takes about one
 to two minutes. So the limits are counted per specialist (five tool calls, as the
 sheet asks) and the time budgets are larger. All of them are configurable.
 
+If an orchestrator or specialist model call fails, RepWise retries that call
+once with `REPWISE_AGENT_FALLBACK_MODEL` (`gemma4:12b` by default). This does not
+change the separate models used by plan generation, query expansion or the
+health check. Each model-call metric identifies the model that answered. If
+both models fail, existing failure handling remains visible to the caller.
+
 ### Two multi-agent requests
 
 **"Find a gym near me and create a training programme."**
@@ -284,8 +290,8 @@ the API, use `POST /api/v1/students/{id}/agent/requests`.
 Every response carries `metrics` ([`metrics.py`](../src/agents/metrics.py)):
 
 - the time of each orchestrator phase;
-- every model call (plan, replan, specialist turns, final answer) with its duration
-  and the input and output tokens Ollama reports;
+- every model call (plan, replan, specialist turns, final answer) with its model,
+  duration and reported input/output tokens, including fallback calls;
 - each tool call's latency;
 - totals.
 

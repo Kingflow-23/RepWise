@@ -119,6 +119,7 @@ def finish_generation(
     input_tokens: int | None = None,
     output_tokens: int | None = None,
     error: Exception | None = None,
+    model: str | None = None,
 ) -> None:
     """Attach safe usage, timing, and error metadata to a generation."""
     if observation is None:
@@ -133,6 +134,8 @@ def finish_generation(
         metadata["input_tokens"] = input_tokens
     if output_tokens is not None:
         metadata["output_tokens"] = output_tokens
+    if model is not None:
+        metadata["model_used"] = model
     if error is not None:
         metadata["error_type"] = type(error).__name__
     update = {"metadata": metadata}

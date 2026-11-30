@@ -34,6 +34,7 @@ class ModelCall(Model):
 
     Attributes:
         purpose: Why it was called, such as ``plan`` or ``schedule: think``.
+        model: Model that returned the response, when available.
         seconds: Wall-clock duration.
         input_tokens: Prompt tokens, when the model reports them.
         output_tokens: Generated tokens, when the model reports them.
@@ -41,6 +42,7 @@ class ModelCall(Model):
 
     purpose: str
     seconds: float
+    model: str | None = None
     input_tokens: int | None = None
     output_tokens: int | None = None
 
@@ -105,9 +107,11 @@ def record_call(purpose: str, started: float, message: Any) -> ModelCall:
         The model-call record.
     """
     input_tokens, output_tokens = token_usage(message)
+    metadata = getattr(message, "response_metadata", None) or {}
     return ModelCall(
         purpose=purpose,
         seconds=round(perf_counter() - started, 3),
+        model=metadata.get("repwise_model") or metadata.get("model"),
         input_tokens=input_tokens,
         output_tokens=output_tokens,
     )
@@ -187,6 +191,7 @@ class Recorder:
                 started,
                 call.input_tokens,
                 call.output_tokens,
+                model=call.model,
             )
         if not isinstance(result, dict):
             return result

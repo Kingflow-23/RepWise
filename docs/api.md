@@ -124,7 +124,9 @@ The response (`AgentResponse`) has `answer` (with code-written notes appended),
 calls and results), `pending_actions`, `replans`, `health_concern`,
 `conversation_id`, `seconds` and `metrics`: the time of each orchestrator
 phase, every model call with its duration and input/output tokens, the number
-and total time of tool calls, and the model name. Each specialist report also
+and total time of tool calls, the configured primary model, and the model used
+for each call (which may be the fallback). The fallback is configurable with
+`REPWISE_AGENT_FALLBACK_MODEL`. Each specialist report also
 has its own `seconds`, `model_calls`, and per-tool `ms`. The request is synchronous: with a local model,
 a request that generates a plan can take one to two minutes.
 

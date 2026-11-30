@@ -65,6 +65,7 @@ Pull the models. If you change a model in `.env`, pull that one instead.
 ```powershell
 ollama pull qwen3.5:9b   # generates plans; tool-calling model of the agents
 ollama pull qwen3.5:4b   # screens requests, rewrites queries, health check, judges
+ollama pull gemma4:12b   # fallback for failed orchestrator/specialist model calls
 ```
 
 Start the API, then a UI, in separate terminals:
@@ -206,6 +207,7 @@ Settings are environment variables, loaded from `.env`.
 | `REPWISE_LOG_DIR` | `logs` | Folder for rotating log files. |
 | `REPWISE_GOOGLE_DIR` | `data/google` | Google OAuth client file and per-account calendar tokens. |
 | `REPWISE_AGENT_MODEL` | `OLLAMA_MODEL` | Tool-calling model of the orchestrator and specialists. |
+| `REPWISE_AGENT_FALLBACK_MODEL` | `gemma4:12b` | Tried once if an orchestrator or specialist model call fails. Set empty to disable. |
 | `REPWISE_HEALTH_CHECK_MODEL` | `OLLAMA_QUERY_EXPANSION_MODEL` | Decides whether text mentions pain, injury or a medical issue. Fails closed. |
 | `REPWISE_TIMEZONE` | `Europe/Paris` | Default time zone for dates and calendar slots. |
 | `REPWISE_EPISODE_RETENTION_DAYS` | `90` | How long episodic memory is kept. |

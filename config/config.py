@@ -94,6 +94,7 @@ class AppConfig:
         database_path: Local SQLite database location.
         ollama_model: Model that generates workout plans.
         agent_model: Tool-calling model used by the orchestrator and specialists.
+        agent_fallback_model: Optional model tried when an agent model call fails.
         query_expansion_model: Small model for scope analysis and French rewrites.
         health_check_model: Small model that spots pain or injury mentions.
         ollama_comparison_model: Future model used in swap analysis.
@@ -120,6 +121,7 @@ class AppConfig:
     database_path: str = "data/repwise.sqlite3"
     ollama_model: str = "qwen3.5:9b"
     agent_model: str = "qwen3.5:9b"
+    agent_fallback_model: str | None = "gemma4:12b"
     query_expansion_model: str = "qwen3.5:4b"
     health_check_model: str = "qwen3.5:4b"
     ollama_comparison_model: str = "gemma4:12b"
@@ -161,7 +163,8 @@ class AppConfig:
         clamped to at least five; an absent or empty chunk-file override
         becomes ``None``. ``REPWISE_AGENT_MODEL`` falls back to
         ``OLLAMA_MODEL`` and ``REPWISE_HEALTH_CHECK_MODEL`` falls back to the
-        query-expansion model, so a minimal ``.env`` keeps working.
+        query-expansion model. ``REPWISE_AGENT_FALLBACK_MODEL`` defaults to
+        ``gemma4:12b`` and can be disabled with an empty value.
 
         Returns:
             Configuration populated from environment variables, falling back
@@ -180,6 +183,13 @@ class AppConfig:
             database_path=os.getenv("REPWISE_DATABASE_PATH", cls.database_path),
             ollama_model=ollama_model,
             agent_model=os.getenv("REPWISE_AGENT_MODEL") or ollama_model,
+            agent_fallback_model=(
+                os.getenv(
+                    "REPWISE_AGENT_FALLBACK_MODEL",
+                    cls.agent_fallback_model or "",
+                ).strip()
+                or None
+            ),
             query_expansion_model=query_expansion_model,
             health_check_model=(
                 os.getenv("REPWISE_HEALTH_CHECK_MODEL") or query_expansion_model

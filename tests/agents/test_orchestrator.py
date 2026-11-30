@@ -35,6 +35,18 @@ def test_strip_unverified_sources_without_knowledge_results():
     assert strip_unverified_sources(answer, []) == "Free times are listed below."
 
 
+def test_strip_inline_sources_claim_without_knowledge_results():
+    answer = (
+        "Your goal is to build general strength.\n\n"
+        "Sources: None (no specialist reports were provided for this request)."
+    )
+
+    assert (
+        strip_unverified_sources(answer, [])
+        == "Your goal is to build general strength."
+    )
+
+
 def test_keep_sources_returned_by_knowledge_search():
     answer = "Training guidance.\n\nSources:\n- Verified title"
     reports = [

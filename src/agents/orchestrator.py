@@ -348,25 +348,38 @@ class Orchestrator:
         )
 
 
-def build_chat_model(config: AppConfig) -> ChatOllama:
+def build_chat_model(config: AppConfig) -> ChatOllama | _FallbackChatModel:
     """Create the local tool-calling model used by every agent.
 
     Args:
         config: Application settings (model name, URL, limits).
 
     Returns:
-        A deterministic ``ChatOllama`` model.
+        A deterministic primary model with an optional call-level fallback.
     """
     limits = config.agent_limits
-    return ChatOllama(
-        model=config.agent_model,
-        base_url=config.ollama_url,
-        temperature=0,
-        reasoning=False,
-        # Ollama's default of 4096 tokens is too small for tool schemas plus a timetable.
-        num_ctx=limits.context_tokens,
-        client_kwargs={"timeout": limits.specialist_seconds},
+
+    def create(model: str) -> ChatOllama:
+        return ChatOllama(
+            model=model,
+            base_url=config.ollama_url,
+            temperature=0,
+            reasoning=False,
+            # Ollama's default of 4096 tokens is too small for tool schemas plus a timetable.
+            num_ctx=limits.context_tokens,
+            client_kwargs={"timeout": limits.specialist_seconds},
+        )
+
+    primary = create(config.agent_model)
+    fallback_name = config.agent_fallback_model
+    if not fallback_name or fallback_name == config.agent_model:
+        return primary
+    logger.info(
+        "Agent models configured primary=%s fallback=%s",
+        config.agent_model,
+        fallback_name,
     )
+    return _FallbackChatModel(primary, create(fallback_name))
 
 
 def _compact(data: Any, limit: int = 6000) -> str:
@@ -719,11 +732,8 @@ def strip_unverified_sources(answer: str, reports: list[dict[str, Any]]) -> str:
         return answer
 
     for index, line in enumerate(answer.splitlines()):
-        heading = (
-            re.sub(r"[:\s]+$", "", re.sub(r"^\s*#{1,6}\s*", "", line))
-            .strip()
-            .casefold()
-        )
+        heading = re.sub(r"^\s*#{1,6}\s*", "", line).strip().casefold()
+        heading = re.split(r"\s*[:：]\s*", heading, maxsplit=1)[0].strip()
         if heading in {
             "source",
             "sources",
@@ -773,6 +783,91 @@ def places_notice(report: dict[str, Any]) -> str | None:
             + f"\n{data['data_source']}"
         )
     return "\n\n".join(blocks) or None
+
+
+class _FallbackInvocation:
+    """Invoke one prepared model call, retrying it once with the fallback."""
+
+    def __init__(
+        self, primary: Any, fallback: Any, primary_name: str, fallback_name: str
+    ) -> None:
+        self.primary = primary
+        self.fallback = fallback
+        self.primary_name = primary_name
+        self.fallback_name = fallback_name
+
+    def invoke(self, value: Any, *args: Any, **kwargs: Any) -> Any:
+        """Call the primary model, then the fallback after a primary failure."""
+        try:
+            result = self.primary.invoke(value, *args, **kwargs)
+        except Exception as primary_error:
+            logger.warning(
+                "Agent model call failed; trying fallback primary=%s fallback=%s "
+                "error_type=%s",
+                self.primary_name,
+                self.fallback_name,
+                type(primary_error).__name__,
+            )
+            try:
+                result = self.fallback.invoke(value, *args, **kwargs)
+            except Exception as fallback_error:
+                logger.error(
+                    "Agent fallback model call failed primary=%s fallback=%s "
+                    "error_type=%s",
+                    self.primary_name,
+                    self.fallback_name,
+                    type(fallback_error).__name__,
+                )
+                raise fallback_error from primary_error
+            return _stamp_model(result, self.fallback_name)
+        return _stamp_model(result, self.primary_name)
+
+
+class _FallbackChatModel:
+    """Expose the chat operations used by RepWise with call-level failover."""
+
+    def __init__(self, primary: ChatOllama, fallback: ChatOllama) -> None:
+        self.primary = primary
+        self.fallback = fallback
+
+    def invoke(self, value: Any, *args: Any, **kwargs: Any) -> Any:
+        """Invoke a plain chat call with failover."""
+        return _FallbackInvocation(
+            self.primary, self.fallback, self.primary.model, self.fallback.model
+        ).invoke(value, *args, **kwargs)
+
+    def bind_tools(self, *args: Any, **kwargs: Any) -> _FallbackInvocation:
+        """Bind the same tools to both models and fail over per invocation."""
+        return _FallbackInvocation(
+            self.primary.bind_tools(*args, **kwargs),
+            self.fallback.bind_tools(*args, **kwargs),
+            self.primary.model,
+            self.fallback.model,
+        )
+
+    def with_structured_output(self, *args: Any, **kwargs: Any) -> _FallbackInvocation:
+        """Prepare structured output on both models and fail over per invocation."""
+        return _FallbackInvocation(
+            self.primary.with_structured_output(*args, **kwargs),
+            self.fallback.with_structured_output(*args, **kwargs),
+            self.primary.model,
+            self.fallback.model,
+        )
+
+
+def _stamp_model(result: Any, model_name: str) -> Any:
+    """Attach the model that actually answered to the returned message."""
+    if isinstance(result, dict):
+        marked = dict(result)
+        if marked.get("raw") is not None:
+            marked["raw"] = _stamp_model(marked["raw"], model_name)
+        return marked
+    metadata = getattr(result, "response_metadata", None)
+    if isinstance(metadata, dict) and hasattr(result, "model_copy"):
+        return result.model_copy(
+            update={"response_metadata": {**metadata, "repwise_model": model_name}}
+        )
+    return result
 
 
 def build_orchestrator(
@@ -1063,6 +1158,7 @@ def build_orchestrator(
                         started,
                         call.input_tokens,
                         call.output_tokens,
+                        model=call.model,
                     )
                     answer = str(reply.content).strip()
                 except MODEL_ERRORS as error:

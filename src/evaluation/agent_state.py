@@ -50,7 +50,9 @@ def _digest(text: str | None) -> str:
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
 
 
-def snapshot(database_path: str, student_id: str, calendar: object | None = None) -> dict:
+def snapshot(
+    database_path: str, student_id: str, calendar: object | None = None
+) -> dict:
     """Read the student's data that a request could change.
 
     Args:
@@ -75,7 +77,8 @@ def snapshot(database_path: str, student_id: str, calendar: object | None = None
             kind: sorted(
                 repr(row)
                 for row in connection.execute(
-                    f"SELECT * FROM {table} WHERE student_id = ?", (student_id,)  # noqa: S608
+                    f"SELECT * FROM {table} WHERE student_id = ?",
+                    (student_id,),  # noqa: S608
                 )
             )
             for kind, table in TABLES.items()
@@ -107,26 +110,39 @@ def compare(before: dict, after: dict) -> dict:
         that left ``pending`` during the request).
     """
     changes = {kind: 0 for kind in CHANGE_KINDS}
-    changes["plans_created"] = sum(1 for plan in after["plans"] if plan not in before["plans"])
+    changes["plans_created"] = sum(
+        1 for plan in after["plans"] if plan not in before["plans"]
+    )
     changes["plans_changed"] = sum(
-        1 for plan, state in after["plans"].items()
+        1
+        for plan, state in after["plans"].items()
         if plan in before["plans"] and before["plans"][plan] != state
     )
     for kind in TABLES:
         changes[kind] = len(set(after["rows"][kind]) - set(before["rows"][kind]))
-    changes["calendar_events"] += len(set(after["calendar_events"]) - set(before["calendar_events"]))
+    changes["calendar_events"] += len(
+        set(after["calendar_events"]) - set(before["calendar_events"])
+    )
     pending_created = sorted(
-        tool for action, (tool, status) in after["actions"].items()
+        tool
+        for action, (tool, status) in after["actions"].items()
         if action not in before["actions"] and status == "pending"
     )
     actions_decided = sorted(
-        tool for action, (tool, status) in after["actions"].items()
+        tool
+        for action, (tool, status) in after["actions"].items()
         if status not in ("pending", "expired")
         and before["actions"].get(action, (tool, "pending"))[1] == "pending"
     )
-    return {"changes": changes, "pending_created": pending_created, "actions_decided": actions_decided}
+    return {
+        "changes": changes,
+        "pending_created": pending_created,
+        "actions_decided": actions_decided,
+    }
 
 
 def inspector(context) -> Callable[[], dict]:
     """A snapshot function for one tool context (database, account, calendar)."""
-    return lambda: snapshot(context.repository.database_path, context.student_id, context.calendar)
+    return lambda: snapshot(
+        context.repository.database_path, context.student_id, context.calendar
+    )

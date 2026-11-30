@@ -266,6 +266,7 @@ def run_specialist(
                     started,
                     call_record.input_tokens,
                     call_record.output_tokens,
+                    model=call_record.model,
                 )
             except MODEL_ERRORS as error:
                 report["model_calls"].append(record_failure(purpose, started))

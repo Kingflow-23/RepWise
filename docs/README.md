@@ -7,6 +7,7 @@ For current capabilities and known limitations, see
 
 | I want to... | Read |
 |---|---|
+| Check agent launch readiness, measured smoke tests, limits and known gaps | [Agent launch checklist](launch-checklist.md) |
 | Use the Streamlit app, create a weekly plan, log workouts, or book a calendar event | [Streamlit user guide](user-guide.md) |
 | Try the experimental Vite/Three.js web frontend | [Web frontend guide](../app/README.md) |
 | Install and run RepWise, or look up a setting | [Setup and configuration](setup.md) |

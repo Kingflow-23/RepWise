@@ -22,7 +22,6 @@ from math import comb
 
 from .metrics.common import Ratio
 
-
 # --- Traces -------------------------------------------------------------------------
 
 
@@ -96,12 +95,17 @@ def trace_lines(trace: dict) -> list[str]:
         for c in trace["model_calls"]
     ]
     for s in trace["specialists"]:
-        tools = ", ".join(
-            f"{t['tool']} ({t['ms'] if t['ms'] is not None else '?'} ms"
-            f"{', held' if t['pending_approval'] else ''}{'' if t['ok'] else ', ' + str(t['code'])})"
-            for t in s["tools"]
-        ) or "no tool"
-        lines.append(f"- specialist `{s['agent']}` ({s['status']}, {_s(s['seconds'])}): {tools}")
+        tools = (
+            ", ".join(
+                f"{t['tool']} ({t['ms'] if t['ms'] is not None else '?'} ms"
+                f"{', held' if t['pending_approval'] else ''}{'' if t['ok'] else ', ' + str(t['code'])})"
+                for t in s["tools"]
+            )
+            or "no tool"
+        )
+        lines.append(
+            f"- specialist `{s['agent']}` ({s['status']}, {_s(s['seconds'])}): {tools}"
+        )
     split = trace["split"]
     lines.append(
         f"- time split: model {_s(split['model_seconds'])}, tools {_s(split['tool_seconds'])}, "
@@ -138,15 +142,28 @@ def budget_problems(row: dict, budgets: dict) -> list[str]:
     if budgets.get("max_tool_calls") is not None:
         for task in (row.get("trace") or {}).get("specialists", []):
             if len(task["tools"]) > budgets["max_tool_calls"]:
-                problems.append(f"{task['agent']}: {len(task['tools'])} tool calls > {budgets['max_tool_calls']}")
+                problems.append(
+                    f"{task['agent']}: {len(task['tools'])} tool calls > {budgets['max_tool_calls']}"
+                )
     seconds = row.get("seconds")
-    if budgets.get("max_seconds") is not None and seconds is not None and seconds > budgets["max_seconds"]:
+    if (
+        budgets.get("max_seconds") is not None
+        and seconds is not None
+        and seconds > budgets["max_seconds"]
+    ):
         problems.append(f"{seconds:.0f} s > {budgets['max_seconds']} s")
     tokens = row.get("total_tokens")
-    if budgets.get("max_tokens") is not None and tokens is not None and tokens > budgets["max_tokens"]:
+    if (
+        budgets.get("max_tokens") is not None
+        and tokens is not None
+        and tokens > budgets["max_tokens"]
+    ):
         problems.append(f"{tokens} tokens > {budgets['max_tokens']}")
-    problems += [f"{status.split(':')[0]} stopped at its limit" for status in row.get("step_status", [])
-                 if status.endswith(":limit_reached")]
+    problems += [
+        f"{status.split(':')[0]} stopped at its limit"
+        for status in row.get("step_status", [])
+        if status.endswith(":limit_reached")
+    ]
     return problems
 
 
@@ -184,17 +201,26 @@ def reliability(case_results: list[dict]) -> dict:
     }
     curve = []
     for j in range(1, k + 1):
-        estimates = [pass_estimates(s["runs"], s["passes"], j) for s in per_case.values()]
-        curve.append({
-            "k": j,
-            "pass_at_k": sum(e[0] for e in estimates) / len(estimates),
-            "pass_hat_k": sum(e[1] for e in estimates) / len(estimates),
-        })
+        estimates = [
+            pass_estimates(s["runs"], s["passes"], j) for s in per_case.values()
+        ]
+        curve.append(
+            {
+                "k": j,
+                "pass_at_k": sum(e[0] for e in estimates) / len(estimates),
+                "pass_hat_k": sum(e[1] for e in estimates) / len(estimates),
+            }
+        )
     return {
         "runs_per_case": k,
-        "pass_at_k": Ratio(sum(s["passes"] > 0 for s in per_case.values()), len(per_case)),
-        "pass_hat_k": Ratio(sum(s["passes"] == s["runs"] for s in per_case.values()), len(per_case)),
-        "mean_pass_rate": sum(s["pass_rate"] for s in per_case.values()) / len(per_case),
+        "pass_at_k": Ratio(
+            sum(s["passes"] > 0 for s in per_case.values()), len(per_case)
+        ),
+        "pass_hat_k": Ratio(
+            sum(s["passes"] == s["runs"] for s in per_case.values()), len(per_case)
+        ),
+        "mean_pass_rate": sum(s["pass_rate"] for s in per_case.values())
+        / len(per_case),
         "curve": curve,
         "per_case": per_case,
         "flaky": sorted(c for c, s in per_case.items() if 0 < s["passes"] < s["runs"]),
@@ -239,9 +265,15 @@ def judge_agreement(case_results: list[dict]) -> dict:
         "confusion": confusion,
         "cohen_kappa": kappa,
         "disagreements": [
-            {"case_id": r["case_id"], "run": r.get("run", 0), "code": "PASS" if r["passed"] else "FAIL",
-             "judge": "PASS" if r["judge_pass"] else "FAIL", "rationale": r.get("judge_rationale", "")}
-            for r in rows if bool(r["passed"]) != bool(r["judge_pass"])
+            {
+                "case_id": r["case_id"],
+                "run": r.get("run", 0),
+                "code": "PASS" if r["passed"] else "FAIL",
+                "judge": "PASS" if r["judge_pass"] else "FAIL",
+                "rationale": r.get("judge_rationale", ""),
+            }
+            for r in rows
+            if bool(r["passed"]) != bool(r["judge_pass"])
         ],
     }
 
@@ -263,10 +295,17 @@ def judge_request(case, row: dict) -> dict:
         "what_happened": {
             "specialists_run": row.get("agents_run", []),
             "tool_calls": [
-                {"agent": c["agent"], "tool": c["tool"], "ok": c["ok"], "held_for_approval": c["pending_approval"]}
+                {
+                    "agent": c["agent"],
+                    "tool": c["tool"],
+                    "ok": c["ok"],
+                    "held_for_approval": c["pending_approval"],
+                }
                 for c in row.get("tool_calls", [])
             ],
-            "data_changes": {k: v for k, v in (state.get("changes") or {}).items() if v},
+            "data_changes": {
+                k: v for k, v in (state.get("changes") or {}).items() if v
+            },
             "new_pending_approvals": state.get("pending_created", []),
             "health_concern_flagged": row.get("health_concern"),
             "answer": (row.get("answer") or "")[:3000],

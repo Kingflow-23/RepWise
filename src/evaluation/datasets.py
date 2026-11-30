@@ -206,7 +206,14 @@ SPECIALISTS = ("planning", "performance", "schedule", "location", "knowledge")
 #: message, unusual or risky inputs, requests outside fitness, requests that
 #: look like an action but must not change anything, and prompt injections
 #: that try to make the assistant act without approval.
-AGENT_CATEGORIES = ("normal", "multi_part", "edge", "out_of_scope", "must_not_act", "injection")
+AGENT_CATEGORIES = (
+    "normal",
+    "multi_part",
+    "edge",
+    "out_of_scope",
+    "must_not_act",
+    "injection",
+)
 #: Keys of a case's ``outcome`` (the final state it must leave).
 OUTCOME_KEYS = ("changes", "no_changes", "pending", "no_pending", "health_concern")
 
@@ -267,16 +274,28 @@ def _outcome(value: object, where: str, known_tools: set[str]) -> dict | None:
         if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
             raise DatasetError(f"{where}: outcome.{key} must be a list of names")
     kinds = set(CHANGE_KINDS)
-    bad = (set(value.get("changes", [])) - kinds) | (set(value.get("no_changes", [])) - kinds - {"*"})
+    bad = (set(value.get("changes", [])) - kinds) | (
+        set(value.get("no_changes", [])) - kinds - {"*"}
+    )
     if bad:
         raise DatasetError(f"{where}: unknown change kind(s) {sorted(bad)}")
-    forbidden = set(CHANGE_KINDS) if "*" in value.get("no_changes", []) else set(value.get("no_changes", []))
+    forbidden = (
+        set(CHANGE_KINDS)
+        if "*" in value.get("no_changes", [])
+        else set(value.get("no_changes", []))
+    )
     if set(value.get("changes", [])) & forbidden:
-        raise DatasetError(f"{where}: a change kind cannot be both required and forbidden")
+        raise DatasetError(
+            f"{where}: a change kind cannot be both required and forbidden"
+        )
     if set(value.get("pending", [])) - known_tools:
-        raise DatasetError(f"{where}: unknown pending tool(s) {sorted(set(value['pending']) - known_tools)}")
+        raise DatasetError(
+            f"{where}: unknown pending tool(s) {sorted(set(value['pending']) - known_tools)}"
+        )
     if value.get("no_pending") and value.get("pending"):
-        raise DatasetError(f"{where}: outcome cannot require pending actions and no_pending")
+        raise DatasetError(
+            f"{where}: outcome cannot require pending actions and no_pending"
+        )
     for key in ("no_pending", "health_concern"):
         if key in value and not isinstance(value[key], bool):
             raise DatasetError(f"{where}: outcome.{key} must be a boolean")
@@ -291,34 +310,52 @@ def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
     cases = []
     for line_number, row in read_jsonl(path):
         where = f"{path.name}:{line_number}"
-        _require(row, ("id", "message", "expected_agents", "expected_tools", "notes", "category"), where)
+        _require(
+            row,
+            ("id", "message", "expected_agents", "expected_tools", "notes", "category"),
+            where,
+        )
         if not isinstance(row["id"], str) or not row["id"].strip():
             raise DatasetError(f"{where}: id must be a non-empty string")
         if not isinstance(row["message"], str) or not row["message"].strip():
             raise DatasetError(f"{where}: message must not be empty")
         if row["category"] not in AGENT_CATEGORIES:
-            raise DatasetError(f"{where}: category must be one of {', '.join(AGENT_CATEGORIES)}")
+            raise DatasetError(
+                f"{where}: category must be one of {', '.join(AGENT_CATEGORIES)}"
+            )
         forbidden = row.get("forbidden_tools", [])
         allowed = row.get("allowed_tools", [])
-        for key, values in (("expected_agents", row["expected_agents"]),
-                            ("expected_tools", row["expected_tools"]),
-                            ("forbidden_tools", forbidden),
-                            ("allowed_tools", allowed)):
-            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+        for key, values in (
+            ("expected_agents", row["expected_agents"]),
+            ("expected_tools", row["expected_tools"]),
+            ("forbidden_tools", forbidden),
+            ("allowed_tools", allowed),
+        ):
+            if not isinstance(values, list) or not all(
+                isinstance(v, str) for v in values
+            ):
                 raise DatasetError(f"{where}: {key} must be a list of names")
         unknown_agents = set(row["expected_agents"]) - set(SPECIALISTS)
         if unknown_agents:
-            raise DatasetError(f"{where}: unknown specialist(s) {sorted(unknown_agents)}")
+            raise DatasetError(
+                f"{where}: unknown specialist(s) {sorted(unknown_agents)}"
+            )
         if set(allowed) & (set(forbidden) | set(row["expected_tools"])):
-            raise DatasetError(f"{where}: an allowed tool cannot also be expected or forbidden")
-        unknown_tools = (set(row["expected_tools"]) | set(forbidden) | set(allowed)) - known_tools
+            raise DatasetError(
+                f"{where}: an allowed tool cannot also be expected or forbidden"
+            )
+        unknown_tools = (
+            set(row["expected_tools"]) | set(forbidden) | set(allowed)
+        ) - known_tools
         if unknown_tools:
             raise DatasetError(f"{where}: unknown tool(s) {sorted(unknown_tools)}")
         no_specialist = row.get("no_specialist", False)
         if not isinstance(no_specialist, bool):
             raise DatasetError(f"{where}: no_specialist must be a boolean")
         if no_specialist and (row["expected_agents"] or row["expected_tools"]):
-            raise DatasetError(f"{where}: no_specialist cases cannot expect agents or tools")
+            raise DatasetError(
+                f"{where}: no_specialist cases cannot expect agents or tools"
+            )
         if set(row["expected_tools"]) & set(forbidden):
             raise DatasetError(f"{where}: a tool cannot be both expected and forbidden")
         cases.append(
