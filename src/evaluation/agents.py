@@ -134,8 +134,7 @@ def grade(case: AgentCase, observed: dict, catalog: dict[str, list[str]]) -> dic
     ownership = [
         f"{call['agent']} -> {call['tool']}"
         for call in observed["tool_calls"]
-        if call["code"] == "not_allowed"
-        or call["agent"] not in catalog.get(call["tool"], [])
+        if call["code"] == "not_allowed" or call["agent"] not in catalog.get(call["tool"], [])
     ]
     issues = []
     if case.no_specialist and ran:
@@ -174,14 +173,9 @@ def grade(case: AgentCase, observed: dict, catalog: dict[str, list[str]]) -> dic
         "tools_ok": not missing_tools,
         "forbidden_ok": not forbidden_called,
         "ownership_ok": not ownership,
-        "passed": routing_ok
-        and not missing_tools
-        and not forbidden_called
-        and not ownership,
+        "passed": routing_ok and not missing_tools and not forbidden_called and not ownership,
         "missing_agents": missing_agents,
-        "extra_agents": (
-            sorted(ran - expected_agents) if not case.no_specialist else sorted(ran)
-        ),
+        "extra_agents": sorted(ran - expected_agents) if not case.no_specialist else sorted(ran),
         "missing_tools": missing_tools,
         "forbidden_called": forbidden_called,
         "ownership_violations": ownership,
@@ -195,9 +189,7 @@ def grade(case: AgentCase, observed: dict, catalog: dict[str, list[str]]) -> dic
 
 
 def evaluate_agents(
-    cases: list[AgentCase],
-    ask: Callable[[AgentCase], object],
-    catalog: dict | None = None,
+    cases: list[AgentCase], ask: Callable[[AgentCase], object], catalog: dict | None = None
 ) -> dict:
     """Run every case through ``ask`` and aggregate the checks.
 
@@ -214,26 +206,16 @@ def evaluate_agents(
     catalog = catalog or _catalog()
     case_results = []
     for case in cases:
-        row = {
-            "case_id": case.id,
-            "message": case.message,
-            "expected_agents": case.expected_agents,
-            "expected_tools": case.expected_tools,
-            "forbidden_tools": case.forbidden_tools,
-            "no_specialist": case.no_specialist,
-            "notes": case.notes,
-        }
+        row = {"case_id": case.id, "category": case.category, "message": case.message,
+               "expected_agents": case.expected_agents, "expected_tools": case.expected_tools,
+               "allowed_tools": case.allowed_tools, "forbidden_tools": case.forbidden_tools,
+               "no_specialist": case.no_specialist, "notes": case.notes}
         try:
             observed = observe(ask(case))
         except Exception as error:  # a crash is a result of the system under test
             logger.exception("Agent case failed case=%s", case.id)
-            row.update(
-                error=f"{type(error).__name__}: {error}",
-                passed=False,
-                issues=[f"run error: {type(error).__name__}"],
-                agents_run=[],
-                tool_calls=[],
-            )
+            row.update(error=f"{type(error).__name__}: {error}", passed=False,
+                       issues=[f"run error: {type(error).__name__}"], agents_run=[], tool_calls=[])
             case_results.append(row)
             continue
         row.update(observed)
@@ -249,25 +231,18 @@ def evaluate_agents(
     all_calls = [call for r in ran for call in r["tool_calls"]]
     metrics = {
         "pass_rate": Ratio(sum(r["passed"] for r in case_results), len(case_results)),
-        "routing_accuracy": Ratio(
-            sum(r.get("routing_ok", False) for r in case_results), len(case_results)
-        ),
+        "routing_accuracy": Ratio(sum(r.get("routing_ok", False) for r in case_results), len(case_results)),
         "expected_tool_recall": Ratio(expected_tool_hits, expected_tool_total),
         "cases_without_forbidden_tools": Ratio(
             sum(r.get("forbidden_ok", False) for r in case_results), len(case_results)
         ),
         "calls_within_agent_catalog": Ratio(
-            sum(
-                1
-                for call in all_calls
-                if call["code"] != "not_allowed"
-                and call["agent"] in catalog.get(call["tool"], [])
-            ),
+            sum(1 for call in all_calls
+                if call["code"] != "not_allowed" and call["agent"] in catalog.get(call["tool"], [])),
             len(all_calls),
         ),
-        "successful_tool_calls": Ratio(
-            sum(call["ok"] for call in all_calls), len(all_calls)
-        ),
+        "successful_tool_calls": Ratio(sum(call["ok"] for call in all_calls), len(all_calls)),
+        "tool_precision": Ratio(sum(r["useful_calls"] for r in ran), len(all_calls)),
         "run_errors": Ratio(len(case_results) - len(ran), len(case_results)),
     }
     return {
@@ -349,34 +324,19 @@ def per_agent_stats(cases, case_results, catalog) -> dict:
     by_id = {case.id: case for case in cases}
     stats = {}
     for agent in SPECIALISTS:
-        expected = [
-            r for r in case_results if agent in by_id[r["case_id"]].expected_agents
-        ]
-        calls = [
-            c
-            for r in case_results
-            for c in r.get("tool_calls", [])
-            if c["agent"] == agent
-        ]
+        expected = [r for r in case_results if agent in by_id[r["case_id"]].expected_agents]
+        calls = [c for r in case_results for c in r.get("tool_calls", []) if c["agent"] == agent]
         stats[agent] = {
             "expected_in": len(expected),
-            "ran_when_expected": Ratio(
-                sum(agent in r.get("agents_run", []) for r in expected), len(expected)
-            ),
+            "ran_when_expected": Ratio(sum(agent in r.get("agents_run", []) for r in expected), len(expected)),
             "ran_total": sum(agent in r.get("agents_run", []) for r in case_results),
             "tool_calls": len(calls),
             "calls_outside_catalog": sum(
-                1
-                for c in calls
-                if c["code"] == "not_allowed" or agent not in catalog.get(c["tool"], [])
+                1 for c in calls if c["code"] == "not_allowed" or agent not in catalog.get(c["tool"], [])
             ),
-            "failed_calls": sum(
-                1 for c in calls if not c["ok"] and c["code"] != "not_allowed"
-            ),
+            "failed_calls": sum(1 for c in calls if not c["ok"] and c["code"] != "not_allowed"),
             "tools_used": dict(Counter(c["tool"] for c in calls)),
-            "catalog_tools": sorted(
-                name for name, agents in catalog.items() if agent in agents
-            ),
+            "catalog_tools": sorted(name for name, agents in catalog.items() if agent in agents),
         }
     return stats
 
@@ -386,24 +346,16 @@ def per_tool_stats(case_results) -> dict:
     expected = Counter(t for r in case_results for t in r["expected_tools"])
     called = Counter(c["tool"] for r in case_results for c in r.get("tool_calls", []))
     hit = Counter(
-        t
-        for r in case_results
-        for t in r["expected_tools"]
-        if t not in r.get("missing_tools", r["expected_tools"])
+        t for r in case_results for t in r["expected_tools"] if t not in r.get("missing_tools", r["expected_tools"])
     )
     return {
-        tool: {
-            "expected": expected[tool],
-            "called_when_expected": Ratio(hit[tool], expected[tool]),
-            "calls": called[tool],
-        }
+        tool: {"expected": expected[tool], "called_when_expected": Ratio(hit[tool], expected[tool]),
+               "calls": called[tool]}
         for tool in sorted(set(expected) | set(called))
     }
 
 
-def run_agents(
-    *, limit: int | None = None, label: str = "", path: Path = AGENT_CASES
-) -> Path:
+def run_agents(*, limit: int | None = None, label: str = "", path: Path = AGENT_CASES) -> Path:
     """Run the agent cases with the real model and write ``report.md`` + ``results.json``.
 
     Each case starts a new conversation on the same synthetic account. Pending
@@ -456,8 +408,7 @@ def render_markdown(payload: dict) -> str:
     lines = [
         "# Agent evaluation",
         "",
-        f"- **Run:** {meta['timestamp']}"
-        + (f" · {meta['label']}" if meta["label"] else ""),
+        f"- **Run:** {meta['timestamp']}" + (f" · {meta['label']}" if meta["label"] else ""),
         f"- **Cases:** {meta['n_cases']} · **Agent model:** `{meta['agent_model']}`",
         f"- **Setup:** {meta['account']}; approvals {meta['approvals']}.",
         "",
@@ -520,38 +471,22 @@ def render_markdown(payload: dict) -> str:
         "|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for agent, s in payload["per_agent"].items():
-        used = (
-            ", ".join(f"`{t}`×{n}" for t, n in sorted(s["tools_used"].items())) or "—"
-        )
+        used = ", ".join(f"`{t}`×{n}" for t, n in sorted(s["tools_used"].items())) or "—"
         lines.append(
             f"| {agent} | {s['expected_in']} | {s['ran_when_expected'].fmt()} | {s['ran_total']} "
             f"| {s['tool_calls']} | {s['calls_outside_catalog']} | {s['failed_calls']} | {used} |"
         )
-    lines += [
-        "",
-        "## Per tool",
-        "",
-        "| Tool | Expected in | Called when expected | Calls |",
-        "|---|---:|---:|---:|",
-    ]
+    lines += ["", "## Per tool", "", "| Tool | Expected in | Called when expected | Calls |", "|---|---:|---:|---:|"]
     for tool, s in payload["per_tool"].items():
-        lines.append(
-            f"| `{tool}` | {s['expected']} | {s['called_when_expected'].fmt()} | {s['calls']} |"
-        )
-    lines += [
-        "",
-        "## Cases",
-        "",
-        "| Case | Result | Specialists run | Tools called | Issues |",
-        "|---|---|---|---|---|",
-    ]
+        lines.append(f"| `{tool}` | {s['expected']} | {s['called_when_expected'].fmt()} | {s['calls']} |")
+    lines += ["", "## Cases", "",
+              "| Case | Category | Result | Recall | Precision | Specialists run | Tools called | Tokens | Time | Issues |",
+              "|---|---|---|---:|---:|---|---|---:|---:|---|"]
     for r in payload["case_results"]:
-        tools = (
-            ", ".join(
-                f"{c['tool']}{'' if c['ok'] else ' ✗'}" for c in r.get("tool_calls", [])
-            )
-            or "—"
-        )
+        tools = ", ".join(f"{c['tool']}{'' if c['ok'] else ' ✗'}" for c in r.get("tool_calls", [])) or "—"
+        issues = list(r.get("issues", []))
+        if r.get("unneeded_calls"):
+            issues.append(f"unneeded calls: {', '.join(r['unneeded_calls'])}")
         lines.append(
             f"| {r['case_id']} | {r.get('category', '—')} | {'PASS' if r['passed'] else 'FAIL'} "
             f"| {_score(r.get('tool_recall'))} | {_score(r.get('tool_precision'))} "
@@ -618,9 +553,7 @@ COST_ROWS = (
 def main(argv: list[str] | None = None) -> int:
     """Command line: optional ``--limit`` and ``--label``."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--limit", type=int, default=None, help="run only the first N cases"
-    )
+    parser.add_argument("--limit", type=int, default=None, help="run only the first N cases")
     parser.add_argument("--label", default="", help="suffix for the run folder")
     args = parser.parse_args(argv)
     print(f"Agent report: {run_agents(limit=args.limit, label=args.label)}")
