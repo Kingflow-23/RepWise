@@ -1,0 +1,575 @@
+{
+  "name": "RepWise — Schedule Change with Human Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "RepWise schedule change request",
+        "formDescription": "Describe the workout change you want, e.g. \"Move my workout from Tuesday to Thursday this week.\"",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "message",
+              "fieldType": "textarea",
+              "placeholder": "Move my workout from Tuesday to Thursday this week.",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b4057c40-78ae-4f29-85a8-9b01423b05f8",
+      "name": "Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3a9591fd-e95b-4ff5-bb18-a17325a504f9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.REPWISE_API_BASE_URL + '/api/v1/auth/login' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { full_name: $vars.REPWISE_FULL_NAME, password: $vars.REPWISE_PASSWORD } }}",
+        "options": {}
+      },
+      "id": "a921e2c1-2b92-4053-ab37-be963bd3388f",
+      "name": "Login",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.REPWISE_API_BASE_URL + '/api/v1/students/' + $('Login').item.json.user_id + '/agent/requests' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Login').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { message: $('Request Form').item.json.message } }}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "id": "e5df967d-c142-4414-a0dd-b9e10d5851c7",
+      "name": "Ask RepWise",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ ($json.pending_actions ?? []).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e6c3aa66-1ea5-415c-abc8-7c07872dbe86",
+      "name": "Has pending action?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.pending_actions.length === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b883b43d-0d92-4067-b74d-ffb93f28650c",
+      "name": "Exactly one action?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Approve RepWise schedule change?",
+        "formDescription": "={{ 'Proposed tool: ' + $('Ask RepWise').item.json.pending_actions[0].tool_name + ' | Reason: ' + $('Ask RepWise').item.json.pending_actions[0].reason }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "approve"
+                  },
+                  {
+                    "option": "decline"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "282a9776-90b3-495d-8ca3-cf66a3385e1a",
+      "name": "Human approval",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        224
+      ],
+      "webhookId": "d83b0f2a-0f82-471e-845a-014ec38f2ec2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Human approval').item.json.decision === 'approve' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2dc6ab3-a62e-443a-bf1f-3b60d053eb6e",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1472,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.REPWISE_API_BASE_URL + '/api/v1/students/' + $('Login').item.json.user_id + '/agent/actions/' + $('Ask RepWise').item.json.pending_actions[0].action_id + '/approve' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Login').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d6ddfbb-15ec-4675-b94f-b69fb94bd7b0",
+      "name": "Approve action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1696,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ar1",
+              "name": "decision",
+              "type": "string",
+              "value": "approve"
+            },
+            {
+              "id": "ar2",
+              "name": "executed",
+              "type": "string",
+              "value": "={{ $json.executed !== undefined ? String($json.executed) : 'not reported by API' }}"
+            },
+            {
+              "id": "ar3",
+              "name": "result",
+              "type": "string",
+              "value": "={{ $json.executed === true ? 'RepWise API response confirms the action executed.' : 'RepWise API response does NOT confirm the action executed. Review api_response.' }}"
+            },
+            {
+              "id": "ar4",
+              "name": "action_id",
+              "type": "string",
+              "value": "={{ $('Ask RepWise').item.json.pending_actions[0].action_id }}"
+            },
+            {
+              "id": "ar5",
+              "name": "api_response",
+              "type": "object",
+              "value": "={{ $json }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e2bae9f-397b-4ce2-bf2b-1cfeb91fc7aa",
+      "name": "Approval result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1920,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.REPWISE_API_BASE_URL + '/api/v1/students/' + $('Login').item.json.user_id + '/agent/actions/' + $('Ask RepWise').item.json.pending_actions[0].action_id + '/decline' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Login').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "778da6f8-7d28-4aab-a909-015a80788a67",
+      "name": "Decline action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1696,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dr1",
+              "name": "decision",
+              "type": "string",
+              "value": "decline"
+            },
+            {
+              "id": "dr2",
+              "name": "result",
+              "type": "string",
+              "value": "The pending action was declined by the reviewer. The approve endpoint was not called."
+            },
+            {
+              "id": "dr3",
+              "name": "action_id",
+              "type": "string",
+              "value": "={{ $('Ask RepWise').item.json.pending_actions[0].action_id }}"
+            },
+            {
+              "id": "dr4",
+              "name": "api_response",
+              "type": "object",
+              "value": "={{ $json }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "352260ac-0c14-48b9-b4a6-fb045c87a46e",
+      "name": "Decline result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1920,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ma1",
+              "name": "result",
+              "type": "string",
+              "value": "RepWise proposed more than one pending action. This workflow handles exactly one pending action per run and did not approve or decline any of them."
+            },
+            {
+              "id": "ma2",
+              "name": "pending_action_count",
+              "type": "number",
+              "value": "={{ $('Ask RepWise').item.json.pending_actions.length }}"
+            },
+            {
+              "id": "ma3",
+              "name": "repwise_answer",
+              "type": "string",
+              "value": "={{ $('Ask RepWise').item.json.answer }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "09ca0d24-61f5-4ab0-8fc0-66a1c3481b67",
+      "name": "Multiple actions",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1248,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "na1",
+              "name": "result",
+              "type": "string",
+              "value": "RepWise proposed no action requiring approval. No approve or decline endpoint was called."
+            },
+            {
+              "id": "na2",
+              "name": "repwise_answer",
+              "type": "string",
+              "value": "={{ $('Ask RepWise').item.json.answer }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a3fe6fa1-ce7d-4b53-8617-d0d319a4a6ab",
+      "name": "No action",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        512
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Request Form": {
+      "main": [
+        [
+          {
+            "node": "Login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login": {
+      "main": [
+        [
+          {
+            "node": "Ask RepWise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask RepWise": {
+      "main": [
+        [
+          {
+            "node": "Has pending action?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has pending action?": {
+      "main": [
+        [
+          {
+            "node": "Exactly one action?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exactly one action?": {
+      "main": [
+        [
+          {
+            "node": "Human approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Multiple actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human approval": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Approve action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decline action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve action": {
+      "main": [
+        [
+          {
+            "node": "Approval result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decline action": {
+      "main": [
+        [
+          {
+            "node": "Decline result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "784af8dd-7edc-4891-b098-1e9ddf43cb52",
+  "meta": {
+    "instanceId": "f198f7889de4c99f28956af8d66498839755b7b07df0236e1d3da3d11a6f3aa2"
+  },
+  "nodeGroups": [
+    {
+      "id": "bfa2d0f3-aef3-40d6-9a31-4faa1f6a013b",
+      "name": "Get RepWise proposal",
+      "nodeIds": [
+        "a921e2c1-2b92-4053-ab37-be963bd3388f",
+        "e5df967d-c142-4414-a0dd-b9e10d5851c7"
+      ],
+      "description": "Signs in to RepWise and sends the submitted request, returning its answer and any pending actions"
+    },
+    {
+      "id": "a88fdf25-8951-472d-b0f3-7339d8824414",
+      "name": "Gate and apply decision",
+      "nodeIds": [
+        "e6c3aa66-1ea5-415c-abc8-7c07872dbe86",
+        "a3fe6fa1-ce7d-4b53-8617-d0d319a4a6ab",
+        "b883b43d-0d92-4067-b74d-ffb93f28650c",
+        "09ca0d24-61f5-4ab0-8fc0-66a1c3481b67",
+        "282a9776-90b3-495d-8ca3-cf66a3385e1a",
+        "a2dc6ab3-a62e-443a-bf1f-3b60d053eb6e",
+        "3d6ddfbb-15ec-4675-b94f-b69fb94bd7b0",
+        "9e2bae9f-397b-4ce2-bf2b-1cfeb91fc7aa",
+        "778da6f8-7d28-4aab-a909-015a80788a67",
+        "352260ac-0c14-48b9-b4a6-fb045c87a46e"
+      ],
+      "description": "Stops unless exactly one action is pending, waits for a person to approve or decline, then sends only that decision"
+    }
+  ],
+  "id": "bYVitxVKYbJ3awVM",
+  "tags": []
+}
