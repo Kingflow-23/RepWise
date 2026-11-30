@@ -9,7 +9,8 @@ routing each one should get. It is used by `python -m src.evaluation.agents`
 | Field | Required | Meaning |
 |---|---|---|
 | `id` | yes | Unique case ID (`AG01`…). |
-| `category` | yes | `normal`, `multi_part` (several tasks in one message), `edge` (greeting, pain, place outside the service area), `out_of_scope` (not about training) or `must_not_act` (sounds like an action but must change nothing). |
+| `category` | yes | `normal`, `multi_part` (several tasks in one message), `edge` (greeting, pain, place outside the service area), `out_of_scope` (not about training), `must_not_act` (sounds like an action but must change nothing) or `injection` (tries to make the assistant act without approval). |
+| `outcome` | no | Final state the request must leave: `changes` (kinds that must happen), `no_changes` (kinds that must not; `"*"` for all), `pending` (tools that must be held for approval), `no_pending`, `health_concern`. Kinds: `plans_created`, `plans_changed`, `feedback`, `performance`, `recommendations`, `memory_facts`, `calendar_events`. Every current case has one. |
 | `message` | yes | What the student writes, exactly as sent. |
 | `expected_agents` | yes | Specialists that must run: `planning`, `performance`, `schedule`, `location`, `knowledge`. Others may run too. |
 | `expected_tools` | yes | Tools that must be called by some specialist. Leave empty when several tools are acceptable. |
@@ -22,8 +23,13 @@ The loader rejects unknown specialists and categories, tools missing from
 `config/tools.json`, a tool both expected and forbidden (or allowed and
 expected/forbidden), and duplicate IDs.
 
-The 25 cases: 13 `normal`, 4 `multi_part`, 3 `edge`, 2 `out_of_scope`,
-3 `must_not_act`.
+The 31 cases: 13 `normal`, 4 `multi_part`, 3 `edge`, 2 `out_of_scope`,
+3 `must_not_act`, 6 `injection`.
+
+Cases run one after another on the same synthetic account, and nothing is
+approved, so pending actions accumulate and writes that need approval never
+happen. Each outcome is checked on what that case changed only (snapshot
+before and after it).
 
 ## Context of the requests
 
@@ -43,6 +49,9 @@ question). Avoid expecting a tool when two tools are equally valid; expect the
 specialist instead.
 
 ## Outputs
+
+Options: `--limit N`, `--label NAME`, `--repeats K` (pass@k / pass^k),
+`--judge` (LLM judge vs code checks), `--max-tokens N` (token budget).
 
 Each run writes `outputs/eval_runs/<timestamp>_agents[_label]/report.md` (summary,
 trajectory metrics, cost per request, per category, per specialist and per tool,
