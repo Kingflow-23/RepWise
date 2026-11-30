@@ -237,20 +237,28 @@ def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
     cases = []
     for line_number, row in read_jsonl(path):
         where = f"{path.name}:{line_number}"
-        _require(row, ("id", "message", "expected_agents", "expected_tools", "notes"), where)
+        _require(
+            row, ("id", "message", "expected_agents", "expected_tools", "notes"), where
+        )
         if not isinstance(row["id"], str) or not row["id"].strip():
             raise DatasetError(f"{where}: id must be a non-empty string")
         if not isinstance(row["message"], str) or not row["message"].strip():
             raise DatasetError(f"{where}: message must not be empty")
         forbidden = row.get("forbidden_tools", [])
-        for key, values in (("expected_agents", row["expected_agents"]),
-                            ("expected_tools", row["expected_tools"]),
-                            ("forbidden_tools", forbidden)):
-            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+        for key, values in (
+            ("expected_agents", row["expected_agents"]),
+            ("expected_tools", row["expected_tools"]),
+            ("forbidden_tools", forbidden),
+        ):
+            if not isinstance(values, list) or not all(
+                isinstance(v, str) for v in values
+            ):
                 raise DatasetError(f"{where}: {key} must be a list of names")
         unknown_agents = set(row["expected_agents"]) - set(SPECIALISTS)
         if unknown_agents:
-            raise DatasetError(f"{where}: unknown specialist(s) {sorted(unknown_agents)}")
+            raise DatasetError(
+                f"{where}: unknown specialist(s) {sorted(unknown_agents)}"
+            )
         unknown_tools = (set(row["expected_tools"]) | set(forbidden)) - known_tools
         if unknown_tools:
             raise DatasetError(f"{where}: unknown tool(s) {sorted(unknown_tools)}")
@@ -258,7 +266,9 @@ def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
         if not isinstance(no_specialist, bool):
             raise DatasetError(f"{where}: no_specialist must be a boolean")
         if no_specialist and (row["expected_agents"] or row["expected_tools"]):
-            raise DatasetError(f"{where}: no_specialist cases cannot expect agents or tools")
+            raise DatasetError(
+                f"{where}: no_specialist cases cannot expect agents or tools"
+            )
         if set(row["expected_tools"]) & set(forbidden):
             raise DatasetError(f"{where}: a tool cannot be both expected and forbidden")
         cases.append(

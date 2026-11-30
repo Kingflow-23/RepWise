@@ -1,7 +1,7 @@
 # Implementation status
 
 What works now, what depends on outside services or credentials, and what is
-left for the web frontend (`app/`). Last verified on 2026-11-23.
+left for the web frontend (`app/`). Last verified on 2026-11-30.
 
 ## Implemented and verified
 
@@ -24,7 +24,7 @@ left for the web frontend (`app/`). Last verified on 2026-11-23.
 | Midweek calendar scheduling: skip past workout dates, keep remaining current-week workouts, use next week after all planned days pass | Done | `tests/tools/test_calendar_tools.py` |
 | Existing RAG, generation and evaluation behaviour | Preserved | Full suite |
 | Streamlit app (`genai_app/`): profile, plans, feedback, assistant, approvals, progress metrics, saved location, Calendar, system settings, refreshed native theme and account deletion | Done | `tests/app/test_streamlit_app.py`, `tests/app/test_streamlit_agents.py`, `tests/app/test_auth.py` |
-| Vite/Three.js web app (`app/`): sign-in, profile setup, plan generation, active program, read-only draft previews | Partial | `app/tests/`; `npm --prefix app test`, `npm --prefix app run build` |
+| Vite/Three.js web app (`app/`): sign-in, profile setup, plan generation, drafts, feedback, assistant, approvals, location maps, routing, calendar, memory and workout history | Partial | `app/tests/`; `npm --prefix app test`, `npm --prefix app run build` |
 
 ## Depends on external services or credentials
 
@@ -42,20 +42,22 @@ be deleted separately in Google Calendar if desired.
 
 ## Web frontend still in progress
 
-The Vite/Three.js frontend in `app/` is an additional client, not the full
-RepWise experience. It supports account sign-in, profile setup, direct plan
-generation, the active program, and read-only draft previews. It does not yet
-provide:
+The Vite/Three.js frontend in `app/` is an additional client, not the complete
+local setup. It now provides sign-in and account deletion, profile setup, plan
+generation and history, active-program viewing, draft previews, workout feedback
+and logging, the agent chat, approval and decline controls, saved decisions,
+location sharing and saved locations, nearby-place maps and routes, Google
+Calendar status, memory, and speech dictation.
 
-- a chat view calling `POST /agent/requests`;
-- approve and decline buttons for `pending_actions`;
-- a list of pending actions after a reload;
-- a location-sharing permission prompt, and the opt-in saved location (`/location`);
-- workout feedback, calendar booking, or account-deletion controls.
+The remaining gaps are primarily feature parity and product-hardening rather
+than missing agent/API contracts:
 
-The agent, approval, feedback, location, calendar, and account-deletion
-workflows are available in the Streamlit app and/or authenticated API. Draft
-activation remains approval-gated; the web frontend has no activation shortcut.
+- Streamlit remains the reference local UI for system diagnostics and the
+  account-management workflow.
+- Draft activation remains approval-gated and is not exposed as a web-only
+  activation shortcut.
+- The web client depends on local browser APIs and a running FastAPI proxy.
+
 See [the approval contract](agents.md#contract-for-the-frontend) and the
 [web frontend guide](../app/README.md).
 

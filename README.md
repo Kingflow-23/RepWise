@@ -75,8 +75,9 @@ python -m pytest -q                                   # tests (no Ollama needed)
 
 For the Streamlit workflow—including workout logging, calendar booking, and
 account deletion—see the [user guide](docs/user-guide.md).
-An additional, still-incomplete [Vite/Three.js web frontend](app/README.md)
-supports sign-in, profiles, plan generation, and read-only draft previews.
+An additional [Vite/Three.js web frontend](app/README.md) supports sign-in,
+profiles, plan generation, workout feedback, the assistant and approval queue,
+location and route maps, calendar setup, memory, and saved-plan history.
 
 The MCP server (`python -m src.mcp_server.server`) is optional. It serves the same tools to an
 MCP host; see [the MCP guide](docs/mcp.md).

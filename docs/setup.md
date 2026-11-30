@@ -217,6 +217,7 @@ Settings are environment variables, loaded from `.env`.
 | `REPWISE_AGENT_SPECIALIST_SECONDS` | `240` | Time budget of one specialist task (also the model call timeout). |
 | `REPWISE_AGENT_CONTEXT_TOKENS` | `32768` | Ollama context window for agent calls. |
 | `REPWISE_PHOTON_URL` | `https://photon.komoot.io` | Geocoding and nearby-place service (OpenStreetMap data, no key). |
+| `REPWISE_ROUTING_URL` | `https://routing.openstreetmap.de` | OSRM routing service used by the web map for foot, bike, and car routes. |
 | `REPWISE_HTTP_USER_AGENT` | `RepWise-course-project` | User-Agent sent to public map services. |
 | `REPWISE_MCP_ACCESS_TOKEN` | None | Token the MCP server binds at startup. Set only in the MCP host's private configuration. |
 
