@@ -9,6 +9,7 @@ pytest
 streamlit>=1.51
 requests
 pandas
+openpyxl>=3.1,<4
 httpx
 PyJWT
 pwdlib[argon2]
