@@ -182,6 +182,8 @@ export function initializeProfile() {
     } finally { if (current === generation) setSaving(false); }
   });
 
+  // "Refresh everything": reload unless the editor is open (never overwrite what is being typed).
+  document.addEventListener('repwise:refresh', () => { if (session && !saving && !dialog.open) load(); });
   onSessionChange((account) => {
     generation += 1; session = account; saved = null; loadingFailed = false;
     dialog.close(); setSaving(false); fill(null);

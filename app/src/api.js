@@ -42,7 +42,36 @@ export function generationFailureMessage(outcome, serverMessage = '') {
   }
 }
 
-export async function request(path, { method = 'GET', body, rawBody, contentType, token, signal, timeout = 15000 } = {}) {
+// Requests in flight, so the header and the tabs can show what is still running.
+const running = new Map();
+const activityListeners = new Set();
+let nextCallId = 0;
+
+function publishActivity() {
+  const calls = [...running.values()];
+  activityListeners.forEach((listener) => listener(calls));
+}
+
+/**
+ * Follow the requests in flight. The listener gets the current list at once,
+ * then after every start and end. Returns a function that stops listening.
+ */
+export function onActivity(listener) {
+  activityListeners.add(listener);
+  listener([...running.values()]);
+  return () => activityListeners.delete(listener);
+}
+
+/** Send one API request; every call is tracked while it runs. */
+export async function request(path, options = {}) {
+  const id = ++nextCallId;
+  running.set(id, { id, method: options.method || 'GET', path, started: Date.now() });
+  publishActivity();
+  try { return await send(path, options); }
+  finally { running.delete(id); publishActivity(); }
+}
+
+async function send(path, { method = 'GET', body, rawBody, contentType, token, signal, timeout = 15000 } = {}) {
   const generation = method === 'POST' && /^\/students\/[^/]+\/plans$/.test(path);
   const agent = method === 'POST' && /^\/students\/[^/]+\/agent\/requests$/.test(path);
   // rawBody (with contentType) sends bytes as they are, for example a WAV recording.

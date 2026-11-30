@@ -107,6 +107,7 @@ export function initializePlace() {
     }
   });
   label.addEventListener('input', () => showError(''));
+  document.addEventListener('repwise:refresh', () => { if (account) load(); });
 
   onSessionChange((session) => {
     revision += 1; account = session;

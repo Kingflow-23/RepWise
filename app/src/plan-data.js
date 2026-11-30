@@ -61,3 +61,30 @@ export function savedDate(value) {
   const date = new Date(normalized);
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
+
+/**
+ * Split a source passage into plain and highlighted parts for the words the
+ * retriever matched. Case-insensitive, whole terms only; overlapping terms
+ * keep the longest. Returns [{ text, match }] that joins back to `text`.
+ */
+export function highlightSegments(text, terms) {
+  const value = typeof text === 'string' ? text : '';
+  const words = [...new Set((Array.isArray(terms) ? terms : [])
+    .filter((term) => typeof term === 'string')
+    .map((term) => term.trim())
+    .filter((term) => term.length >= 2))]
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 40);
+  if (!value || !words.length) return value ? [{ text: value, match: false }] : [];
+  const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+  const parts = [];
+  let last = 0;
+  for (const found of value.matchAll(pattern)) {
+    if (found.index > last) parts.push({ text: value.slice(last, found.index), match: false });
+    parts.push({ text: found[0], match: true });
+    last = found.index + found[0].length;
+  }
+  if (last < value.length) parts.push({ text: value.slice(last), match: false });
+  return parts;
+}

@@ -1,6 +1,7 @@
 import './styles.css';
 import './views.css';
 import './motion.css';
+import './feedback-ui.css';
 import { icon, mountIcons } from './icons.js';
 import { initializeLogin } from './login.js';
 import { initializeProfile } from './profile.js';
@@ -14,10 +15,13 @@ import { initializeCalendar } from './calendar.js';
 import { initializeDictation } from './speech.js';
 import { initializeRouter } from './router.js';
 import { initializeToday } from './today.js';
+import { initializeActivity } from './activity.js';
+import { initializeMemory } from './memory.js';
 
 mountIcons();
 // The router registers first so views are set before the session is restored.
 initializeRouter();
+initializeActivity();
 initializeProfile();
 const plans = initializePlan();
 initializeToday(plans);
@@ -27,6 +31,7 @@ initializeAssistant(plans);
 initializePlace();
 initializeTrainingLog();
 initializeCalendar();
+initializeMemory();
 initializeDictation();
 initializeDictation({
   buttonId: 'generation-dictate', inputId: 'generation-focus', statusId: 'generation-dictation-status',

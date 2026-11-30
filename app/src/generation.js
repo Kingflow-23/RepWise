@@ -1,5 +1,7 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
 import { planOptions, generatedRecord } from './generation-data.js';
+import { PLAN_TEMPLATES } from './templates-data.js';
+import { mountTemplates } from './templates.js';
 import './generation.css';
 
 export function initializeGeneration(plans) {
@@ -71,6 +73,13 @@ export function initializeGeneration(plans) {
     startPlan.firstChild.textContent = open ? 'Hide the plan form ' : 'Create a new plan ';
   }
   startPlan.setAttribute('aria-controls', 'generation-panel');
+  // "Hide" inside the form folds it too, and gives focus back to the button that opens it.
+  document.getElementById('generation-hide').addEventListener('click', () => {
+    setOpen(false);
+    startPlan.focus({ preventScroll: true });
+    startPlan.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+  });
+  mountTemplates(document.getElementById('generation-templates'), focus, PLAN_TEMPLATES);
   startPlan.addEventListener('click', () => {
     const opening = panel.classList.contains('collapsed');
     setOpen(opening);

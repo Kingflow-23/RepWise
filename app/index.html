@@ -33,6 +33,18 @@
         <div class="topbar-actions">
           <span class="preview-badge"><i></i> Studio preview</span>
           <button class="header-signin" id="show-login" type="button">Sign in <span data-icon="arrow-up-right"></span></button>
+          <details class="api-status" id="api-status" data-state="unknown" hidden>
+            <summary aria-label="API status and running requests"><span class="api-dot" aria-hidden="true"></span><span id="api-status-text" aria-live="polite">API</span></summary>
+            <div class="api-popover">
+              <span class="eyebrow">API STATUS</span>
+              <p id="api-health" role="status"></p>
+              <ul class="api-health-details" id="api-health-details"></ul>
+              <span class="eyebrow">RUNNING NOW</span>
+              <ul class="api-calls" id="api-calls"></ul>
+              <button class="primary-button" id="api-refresh" type="button">Refresh everything <span data-icon="arrow-right"></span></button>
+              <p class="api-refresh-status" id="api-refresh-status" role="status"></p>
+            </div>
+          </details>
           <details class="account-menu" id="account-menu" hidden>
             <summary aria-label="Open account menu"><span class="account-avatar" id="account-initials"></span><span class="account-short-name" id="account-short-name"></span><span data-icon="chevron-down"></span></summary>
             <div class="account-popover"><span class="eyebrow">SIGNED IN</span><strong id="account-full-name"></strong><button type="button" id="menu-profile">Training profile</button><button type="button" id="sign-out"><span data-icon="log-out"></span>Sign out</button><button type="button" id="open-delete-account" data-open="delete-account-dialog">Delete account…</button></div>
@@ -99,11 +111,11 @@
           <button class="text-button" id="reload-plan" type="button">Refresh programs</button>
           </section>
           <section class="generation-panel" id="generation-panel" aria-labelledby="generation-title" hidden>
-          <div class="generation-heading"><div><p class="eyebrow">BUILD YOUR NEXT WEEK</p><h2 id="generation-title">What are we training for?</h2><p>Tell RepWise what you want to work on. Your saved profile shapes the plan.</p></div><span data-icon="dumbbell" aria-hidden="true"></span></div>
+          <div class="generation-heading"><div><p class="eyebrow">BUILD YOUR NEXT WEEK</p><h2 id="generation-title">What are we training for?</h2><p>Tell RepWise what you want to work on. Your saved profile shapes the plan.</p></div><button class="text-button generation-hide" id="generation-hide" type="button" aria-controls="generation-panel">Hide</button></div>
           <div class="generation-profile"><p id="generation-profile-status" role="status">Loading your training profile.</p><button class="text-button" id="generation-setup" type="button" hidden>Set up your profile</button></div>
           <form id="generation-form" method="post" action="/api/v1/students/me/plans">
           <fieldset id="generation-fields" disabled>
-          <div class="auth-field"><label for="generation-focus">What would you like to work on?</label><textarea id="generation-focus" name="focus" minlength="3" maxlength="300" rows="3" required placeholder="Build stronger legs with two beginner workouts this week." aria-describedby="generation-focus-hint"></textarea><span class="field-hint" id="generation-focus-hint">Describe your training focus in 3–300 characters.</span><div class="generation-dictation"><button class="text-button" id="generation-dictate" type="button" aria-pressed="false" hidden>Dictate</button><p class="generation-status" id="generation-dictation-status" role="status"></p></div></div>
+          <div class="auth-field"><label for="generation-focus">What would you like to work on?</label><textarea id="generation-focus" name="focus" minlength="3" maxlength="300" rows="3" required placeholder="Build stronger legs with two beginner workouts this week." aria-describedby="generation-focus-hint"></textarea><span class="field-hint" id="generation-focus-hint">Describe your training focus in 3–300 characters.</span><div class="template-chips" id="generation-templates" role="group" aria-label="Plan ideas you can use"></div><div class="generation-dictation"><button class="text-button" id="generation-dictate" type="button" aria-pressed="false" hidden>Dictate</button><p class="generation-status" id="generation-dictation-status" role="status"></p></div></div>
           <div class="generation-options"><div class="auth-field"><label for="generation-count">Workouts this week</label><input id="generation-count" name="workouts_per_week" type="number" min="1" max="7" step="1" required value="1" /><span class="field-hint" id="generation-count-hint">Limited to your available days.</span></div><div class="auth-field"><label for="generation-constraints">Additional constraints (optional)</label><textarea id="generation-constraints" name="extra_constraints" rows="2" placeholder="No jumping&#10;Keep warm-ups short" aria-describedby="generation-constraints-hint"></textarea><span class="field-hint" id="generation-constraints-hint">One constraint per line, up to 10.</span></div></div>
           <details class="generation-refinement"><summary>Changes from your latest plan (optional)</summary><div class="auth-field"><label for="generation-refinement">What should change?</label><textarea id="generation-refinement" name="refinement_instructions" maxlength="500" rows="2" placeholder="For example, make it easier or add more variety."></textarea></div></details>
           </fieldset>
@@ -139,7 +151,7 @@
             <div class="coach-main">
               <ol class="assistant-log" id="assistant-log" aria-live="polite" aria-label="Conversation"></ol>
               <form id="assistant-form" method="post" action="/api/v1/students/me/agent/requests">
-              <div class="auth-field"><label for="assistant-message">Your message</label><textarea id="assistant-message" name="message" maxlength="1000" rows="3" required placeholder="I missed Monday’s workout. Can you reorganise the rest of my week?" aria-describedby="assistant-message-hint"></textarea><span class="field-hint" id="assistant-message-hint">Up to 1000 characters. Answers can take one to two minutes.</span></div>
+              <div class="auth-field"><label for="assistant-message">Your message</label><textarea id="assistant-message" name="message" maxlength="1000" rows="3" required placeholder="I missed Monday’s workout. Can you reorganise the rest of my week?" aria-describedby="assistant-message-hint"></textarea><span class="field-hint" id="assistant-message-hint">Up to 1000 characters. Answers can take one to two minutes.</span><div class="template-chips" id="assistant-templates" role="group" aria-label="Requests you can use"></div></div>
               <label class="assistant-share"><input type="checkbox" id="assistant-share-location" /> <span>Share my current location with this message <small>(for nearby gyms and shops; used once, not stored)</small></span></label>
               <div class="auth-field assistant-near"><label for="assistant-near-place">Or search near a place (optional)</label><input id="assistant-near-place" type="text" maxlength="120" autocomplete="address-level2" placeholder="Lyon 69003" aria-describedby="assistant-place-hint" /><span class="field-hint" id="assistant-place-hint">Used for this message only, not saved. Looked up with the Photon map service.</span></div>
               <p class="auth-error" id="assistant-error" role="alert" tabindex="-1" hidden></p>
@@ -153,7 +165,13 @@
               </div>
               </form>
             </div>
-            <aside class="coach-side" aria-label="Approvals">
+            <aside class="coach-side" aria-label="Approvals and calendar">
+              <section class="coach-calendar" id="coach-calendar" aria-labelledby="coach-calendar-title" hidden>
+              <div class="assistant-queue-heading"><h3 id="coach-calendar-title"><span data-icon="calendar" aria-hidden="true"></span> Google Calendar</h3><span class="coach-calendar-state" id="coach-calendar-state"></span></div>
+              <p id="coach-calendar-text"></p>
+              <p class="auth-error" id="coach-calendar-error" role="alert" tabindex="-1" hidden></p>
+              <button class="assistant-approve" id="coach-calendar-connect" type="button" hidden>Connect Google Calendar</button>
+              </section>
               <section class="assistant-queue" id="assistant-queue" aria-labelledby="assistant-queue-title" hidden>
               <div class="assistant-queue-heading"><h3 id="assistant-queue-title">Waiting for your approval</h3><button class="text-button" id="assistant-queue-refresh" type="button">Refresh</button></div>
               <p id="assistant-queue-status" role="status"></p>
@@ -209,6 +227,15 @@
               <div class="assistant-place-actions"><button class="text-button" id="assistant-calendar-refresh" type="button">Refresh status</button><button class="assistant-approve" id="assistant-calendar-connect" type="button" hidden>Connect Google Calendar</button></div>
               </details>
             </section>
+            <section class="session-card settings-card memory-card" id="memory-card" aria-labelledby="memory-title" hidden>
+              <div class="card-topline"><p class="eyebrow">WHAT REPWISE REMEMBERS</p><button class="text-button" id="memory-refresh" type="button">Refresh</button></div>
+              <h2 id="memory-title">Your memory.</h2>
+              <p class="card-description">Facts you asked RepWise to remember, after your approval. The assistant uses them in every conversation until you forget them.</p>
+              <p id="memory-status" role="status"></p>
+              <ul class="memory-list" id="memory-facts"></ul>
+              <details class="assistant-place memory-episodes" id="memory-episodes"><summary>Recent task summaries <span id="memory-episodes-summary"></span></summary><p class="assistant-place-intro" id="memory-episodes-intro"></p><ul class="memory-list" id="memory-episode-list"></ul></details>
+              <p class="auth-error" id="memory-error" role="alert" tabindex="-1" hidden></p>
+            </section>
             <section class="session-card settings-card" aria-labelledby="settings-account-title"><p class="eyebrow">YOUR ACCOUNT</p><h2 id="settings-account-title">Account.</h2><p class="card-description">Signed in as <strong id="settings-account-name"></strong>.</p><button class="plan-create-link" type="button" data-open="settings-dialog">Studio atmosphere <span data-icon="sliders"></span></button><button class="plan-create-link" type="button" id="settings-sign-out">Sign out <span data-icon="log-out"></span></button><button class="text-button settings-danger" type="button" data-open="delete-account-dialog">Delete account…</button></section>
           </div>
         </section>
@@ -253,6 +280,7 @@
       </form>
       <p class="profile-footer">You can update these details at any time from your account menu.</p>
     </dialog>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -1,8 +1,9 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
-import { activePlan, draftPlans, savedDate, sourceLink, viewerStatusText } from './plan-data.js';
+import { activePlan, draftPlans, highlightSegments, savedDate, sourceLink, viewerStatusText } from './plan-data.js';
 import { performancePanel } from './performance.js';
 import { feedbackPanel } from './feedback.js';
 import { celebrate, replay, showSaved } from './motion.js';
+import { REFRESH_EVENT } from './activity.js';
 import './plan.css';
 
 function element(tag, text, className) {
@@ -54,7 +55,19 @@ export function initializePlan() {
         link.target = '_blank'; link.rel = 'noopener noreferrer';
         item.append(heading, link);
       } else item.append(heading);
-      item.append(element('p', source.evidence_text || source.excerpt || 'No excerpt was saved.'));
+      // The words the search matched are highlighted (as text nodes, never HTML).
+      const passage = element('p', null, 'source-passage');
+      const parts = highlightSegments(source.evidence_text || source.excerpt || '', source.matched_terms);
+      if (!parts.length) passage.textContent = 'No excerpt was saved.';
+      parts.forEach((part, partIndex) => {
+        if (!part.match) { passage.append(document.createTextNode(part.text)); return; }
+        const mark = element('mark', part.text, 'source-match');
+        mark.style.setProperty('--delay', `${Math.min(partIndex, 20) * 30}ms`);
+        passage.append(mark);
+      });
+      item.append(passage);
+      const terms = (source.matched_terms || []).filter((term) => typeof term === 'string' && term.trim());
+      if (terms.length) item.append(element('p', `Matched words: ${terms.slice(0, 12).join(', ')}`, 'source-terms'));
       list.append(item);
     });
     if (!list.childElementCount) list.append(element('p', 'No sources were saved with this plan.'));
@@ -209,6 +222,8 @@ export function initializePlan() {
     await draftRequest;
   }
   refresh.addEventListener('click', load);
+  // "Refresh everything" in the header; history and the training log follow plans-loaded.
+  document.addEventListener(REFRESH_EVENT, load);
   view.addEventListener('click', () => {
     if (currentPlan) { meta.replaceChildren(); render(currentPlan); showViewer(); }
   });
