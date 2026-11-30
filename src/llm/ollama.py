@@ -11,6 +11,7 @@ from src.observability.langfuse_tracing import finish_generation, generation_obs
 
 from ..schemas.models import TrainingPlan, Workout
 from .errors import classify_provider_error
+from .resilience import with_fallback
 
 logger = logging.getLogger(__name__)
 
@@ -45,15 +46,33 @@ class PlanGenerator(Protocol):
 class OllamaGenerator:
     """Ask a local Ollama model for structured training-plan output."""
 
-    def __init__(self, model: str, base_url: str = "http://localhost:11434"):
+    def __init__(
+        self,
+        model: str,
+        base_url: str = "http://localhost:11434",
+        fallback_model: str | None = None,
+        fallback_url: str | None = None,
+        retries: int = 2,
+    ):
         """Configure the local Ollama model endpoint.
 
         Args:
             model: Installed Ollama model name to use for generation.
             base_url: Base URL of the Ollama server.
+            fallback_model: Second model used when ``model`` fails for a
+                provider reason (course S10); ``None`` disables it.
+            fallback_url: Ollama URL of the fallback model (defaults to
+                ``base_url``).
+            retries: Extra attempts after a transient error, with backoff.
         """
         self.model = model
         self.base_url = base_url
+        self.fallback_model = (
+            fallback_model if fallback_model and fallback_model != model else None
+        )
+        self.fallback_url = fallback_url or base_url
+        self.retries = retries
+        self.last_model: str | None = None
         self._last_raw_output: str | None = None
 
     def generate(
@@ -104,6 +123,7 @@ class OllamaGenerator:
                     started,
                     prompt_eval_tokens,
                     eval_tokens,
+                    model=self.last_model,
                 )
             self._last_raw_output = content
             if isinstance(prompt_eval_tokens, bool) or not isinstance(
@@ -218,7 +238,11 @@ class OllamaGenerator:
                     raise
                 finish_generation(observation, started, prompt_tokens, output_tokens)
                 record_external_call(
-                    "workout adaptation", started, prompt_tokens, output_tokens
+                    "workout adaptation",
+                    started,
+                    prompt_tokens,
+                    output_tokens,
+                    model=self.last_model,
                 )
             workout = Workout.model_validate_json(content)
             logger.info(
@@ -245,20 +269,38 @@ class OllamaGenerator:
         user_prompt: str,
         response_schema: dict[str, Any],
     ) -> tuple[str, int | None, int | None]:
-        """Request structured JSON while retaining provider token diagnostics."""
+        """Request structured JSON while retaining provider token diagnostics.
+
+        Transient errors are retried with backoff; if the model still fails
+        for a provider reason, the fallback model answers (``last_model``
+        says which one did).
+        """
         from ollama import Client
 
-        client = Client(host=self.base_url, timeout=GENERATION_TIMEOUT_SECONDS)
-        response = client.chat(
-            model=self.model,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            format=response_schema,
-            options={"temperature": 0.2, "num_ctx": 32_768},
-            think=False,
+        def ask(model: str, url: str):
+            client = Client(host=url, timeout=GENERATION_TIMEOUT_SECONDS)
+            return client.chat(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                format=response_schema,
+                options={"temperature": 0.2, "num_ctx": 32_768},
+                think=False,
+            )
+
+        response, used_fallback = with_fallback(
+            lambda: ask(self.model, self.base_url),
+            (
+                (lambda: ask(self.fallback_model, self.fallback_url))
+                if self.fallback_model
+                else None
+            ),
+            attempts=self.retries + 1,
+            label="plan generation",
         )
+        self.last_model = self.fallback_model if used_fallback else self.model
         prompt_eval_tokens = _response_count(response, "prompt_eval_count")
         eval_tokens = _response_count(response, "eval_count")
         content = (

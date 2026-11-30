@@ -34,7 +34,8 @@ class ModelCall(Model):
 
     Attributes:
         purpose: Why it was called, such as ``plan`` or ``schedule: think``.
-        model: Model that returned the response, when available.
+        model: Model that returned the response, when available (including
+            the fallback model when it answered).
         seconds: Wall-clock duration.
         input_tokens: Prompt tokens, when the model reports them.
         output_tokens: Generated tokens, when the model reports them.
@@ -66,6 +67,13 @@ class RequestMetrics(Model):
         tool_seconds: Total time spent inside tools.
         input_tokens: Sum of prompt tokens reported by the model.
         output_tokens: Sum of generated tokens reported by the model.
+        fallback_calls: Model calls answered by the fallback model.
+        cost_usd: Estimated cost of the task at the reference prices
+            (course S10: Σ input × price_in + output × price_out). A local
+            Ollama model has no API fee; this is what the same tokens would
+            cost with a cloud model at those prices.
+        price_input_per_mtok: Reference price used, USD per million input tokens.
+        price_output_per_mtok: Reference price used, USD per million output tokens.
     """
 
     model: str
@@ -76,6 +84,24 @@ class RequestMetrics(Model):
     tool_seconds: float = 0.0
     input_tokens: int = 0
     output_tokens: int = 0
+    fallback_calls: int = 0
+    cost_usd: float = 0.0
+    price_input_per_mtok: float = 0.0
+    price_output_per_mtok: float = 0.0
+
+
+def task_cost(
+    input_tokens: int, output_tokens: int, price_in: float, price_out: float
+) -> float:
+    """Cost of a task in USD from token counts and prices per million tokens."""
+    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+
+
+def reply_model(message: Any) -> str | None:
+    """The model name Ollama reports for a reply, if any."""
+    metadata = getattr(message, "response_metadata", None) or {}
+    name = metadata.get("model") or metadata.get("model_name")
+    return name if isinstance(name, str) and name else None
 
 
 def token_usage(message: Any) -> tuple[int | None, int | None]:
@@ -111,7 +137,7 @@ def record_call(purpose: str, started: float, message: Any) -> ModelCall:
     return ModelCall(
         purpose=purpose,
         seconds=round(perf_counter() - started, 3),
-        model=metadata.get("repwise_model") or metadata.get("model"),
+        model=metadata.get("repwise_model") or reply_model(message),
         input_tokens=input_tokens,
         output_tokens=output_tokens,
     )
@@ -124,9 +150,25 @@ class Recorder:
     add to it, and :meth:`build` turns it into :class:`RequestMetrics`.
     """
 
-    def __init__(self, model: str = "unknown") -> None:
-        """Start empty."""
+    def __init__(
+        self,
+        model: str = "unknown",
+        fallback_model: str | None = None,
+        price_input_per_mtok: float = 0.0,
+        price_output_per_mtok: float = 0.0,
+    ) -> None:
+        """Start empty.
+
+        Args:
+            model: The agent model.
+            fallback_model: The fallback model, whose calls are counted.
+            price_input_per_mtok: Reference price for the cost estimate.
+            price_output_per_mtok: Reference price for the cost estimate.
+        """
         self.model = model
+        self.fallback_model = fallback_model
+        self.price_input_per_mtok = price_input_per_mtok
+        self.price_output_per_mtok = price_output_per_mtok
         self.phases: list[Phase] = []
         self.model_calls: list[ModelCall] = []
 
@@ -215,6 +257,8 @@ class Recorder:
         """
         calls = [*self.model_calls, *(c for r in reports for c in r.model_calls)]
         tools = [t for r in reports for t in r.tools_used]
+        input_tokens = sum(c.input_tokens or 0 for c in calls)
+        output_tokens = sum(c.output_tokens or 0 for c in calls)
         return RequestMetrics(
             model=model,
             total_seconds=round(total_seconds, 3),
@@ -222,9 +266,36 @@ class Recorder:
             model_calls=calls,
             tool_calls=len(tools),
             tool_seconds=round(sum(t.get("ms", 0) for t in tools) / 1000, 3),
-            input_tokens=sum(c.input_tokens or 0 for c in calls),
-            output_tokens=sum(c.output_tokens or 0 for c in calls),
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            fallback_calls=sum(
+                1
+                for c in calls
+                if self.fallback_model
+                and c.model
+                and _same_model(c.model, self.fallback_model)
+            ),
+            cost_usd=round(
+                task_cost(
+                    input_tokens,
+                    output_tokens,
+                    self.price_input_per_mtok,
+                    self.price_output_per_mtok,
+                ),
+                6,
+            ),
+            price_input_per_mtok=self.price_input_per_mtok,
+            price_output_per_mtok=self.price_output_per_mtok,
         )
+
+
+def _same_model(a: str, b: str) -> bool:
+    """``llama3.1`` and ``llama3.1:latest`` are the same Ollama model."""
+
+    def norm(name: str) -> str:
+        return name if ":" in name else f"{name}:latest"
+
+    return norm(a) == norm(b)
 
 
 def record_external_call(
@@ -232,6 +303,7 @@ def record_external_call(
     started: float,
     input_tokens: int | None,
     output_tokens: int | None,
+    model: str | None = None,
 ) -> None:
     """Include a non-LangChain model call in the active request's metrics."""
     recorder = active_recorder.get()
@@ -242,6 +314,7 @@ def record_external_call(
                 seconds=round(perf_counter() - started, 3),
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                model=model,
             )
         )
 

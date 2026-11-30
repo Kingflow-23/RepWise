@@ -160,7 +160,22 @@ def cost_of(response, calls: list[dict]) -> dict:
         "tool_seconds": (
             round(tool_seconds, 3) if isinstance(tool_seconds, (int, float)) else None
         ),
+        # Course S10: estimated cost at the reference prices, and fallback use.
+        "cost_usd": (
+            _number_or_none(getattr(metrics, "cost_usd", None))
+            if input_tokens or output_tokens
+            else None
+        ),
+        "fallback_calls": _number_or_none(getattr(metrics, "fallback_calls", None)),
     }
+
+
+def _number_or_none(value):
+    return (
+        value
+        if isinstance(value, (int, float)) and not isinstance(value, bool)
+        else None
+    )
 
 
 def grade_outcome(case: AgentCase, observed: dict) -> tuple[bool | None, list[str]]:
@@ -573,6 +588,8 @@ COST_FIELDS = (
     "total_tokens",
     "model_seconds",
     "tool_seconds",
+    "cost_usd",
+    "fallback_calls",
 )
 
 
@@ -597,10 +614,15 @@ def summary(values: list[float | None]) -> dict:
 def cost_stats(ran: list[dict]) -> dict:
     """Per-request cost summaries, plus totals for tokens and time."""
     stats = {name: summary([r.get(name) for r in ran]) for name in COST_FIELDS}
+    costs = [r["cost_usd"] for r in ran if r.get("cost_usd") is not None]
     stats["totals"] = {
         "seconds": sum(r.get("seconds") or 0 for r in ran),
         "total_tokens": sum(r.get("total_tokens") or 0 for r in ran),
         "tool_calls": sum(r.get("tool_call_count") or 0 for r in ran),
+        "cost_usd": sum(costs) if costs else None,
+        # Course S10: what 1,000 tasks like these would cost at the reference prices.
+        "cost_per_1000_tasks_usd": 1000 * sum(costs) / len(costs) if costs else None,
+        "runs_with_fallback": sum(1 for r in ran if r.get("fallback_calls")),
     }
     return stats
 
@@ -840,7 +862,18 @@ def render_markdown(payload: dict) -> str:
     lines += [
         "",
         f"Whole run: {_seconds(totals['seconds'])}, {totals['tool_calls']} tool calls, "
-        f"{_count(totals['total_tokens'] or None)} tokens.",
+        f"{_count(totals['total_tokens'] or None)} tokens"
+        + (
+            f", ≈ ${totals['cost_usd']:.4f} at the reference prices "
+            f"(≈ ${totals['cost_per_1000_tasks_usd']:.2f} per 1,000 such tasks)"
+            if totals.get("cost_usd") is not None
+            else ""
+        )
+        + f"; runs where the fallback model answered: {totals.get('runs_with_fallback', 0)}.",
+        "",
+        "The cost is an estimate (course S10: Σ input tokens × price_in + output tokens × "
+        "price_out) at the reference prices `REPWISE_PRICE_INPUT_PER_MTOK` / "
+        "`REPWISE_PRICE_OUTPUT_PER_MTOK`; the local Ollama model itself has no API fee.",
         "",
         "## Outcome and safety (course S9)",
         "",
@@ -1152,6 +1185,12 @@ COST_ROWS = (
     ("input_tokens", "Input tokens", _count),
     ("output_tokens", "Output tokens", _count),
     ("total_tokens", "Total tokens", _count),
+    (
+        "cost_usd",
+        "Estimated cost (USD, reference prices)",
+        lambda v: "N/A" if v is None else f"{v:.5f}",
+    ),
+    ("fallback_calls", "Model calls answered by the fallback", _number),
 )
 
 

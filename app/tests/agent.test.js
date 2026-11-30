@@ -169,3 +169,13 @@ test('stopping the wait is reported as an abort, not as a failure message', asyn
   t.mock.method(globalThis, 'fetch', async () => { throw new DOMException('stopped', 'AbortError'); });
   await assert.rejects(request('/students/a/agent/requests', { method: 'POST', body: {} }), (error) => error.name === 'AbortError');
 });
+
+test('the cost line shows time, tokens, the estimated cost and fallback use (S10)', async () => {
+  const { readUsage, usageText } = await import('../src/agent-data.js');
+  const usage = readUsage({ total_seconds: 42.4, input_tokens: 9000, output_tokens: 219, cost_usd: 0.00148, model_calls: [{}, {}], fallback_calls: 1 });
+  assert.deepEqual(usage, { seconds: 42.4, tokens: 9219, costUsd: 0.00148, modelCalls: 2, fallbackCalls: 1 });
+  const text = usageText(usage);
+  assert.match(text, /^42 s · 9,219 tokens · ≈ \$0\.0015 at reference cloud prices · 1 call answered by the fallback model$/);
+  assert.equal(readUsage(null), null);
+  assert.equal(usageText(readUsage({ total_seconds: 3 })), '3 s');
+});

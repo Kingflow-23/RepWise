@@ -192,7 +192,13 @@ def create_app(
         config.query_expansion,
         config.query_expansion_model,
     )
-    generator = generator or OllamaGenerator(config.ollama_model, config.ollama_url)
+    generator = generator or OllamaGenerator(
+        config.ollama_model,
+        config.ollama_url,
+        fallback_model=config.fallback_model or None,
+        fallback_url=config.fallback_url or None,
+        retries=config.model_retries,
+    )
     if not isinstance(generator, OllamaGenerator):
         logger.info("Using injected plan generator service")
     if workout_generator is None and isinstance(generator, OllamaGenerator):

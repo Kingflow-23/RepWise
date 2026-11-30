@@ -65,6 +65,22 @@ def _read_int(name: str, default: int, minimum: int = 1) -> int:
     return value
 
 
+def _read_float(name: str, default: float, minimum: float = 0.0) -> float:
+    """Read a decimal environment variable with a lower bound.
+
+    Raises:
+        ValueError: If the value is not a number or is below ``minimum``.
+    """
+    raw = os.getenv(name) or str(default)
+    try:
+        value = float(raw)
+    except ValueError as error:
+        raise ValueError(f"{name} must be a number, not {raw!r}.") from error
+    if value < minimum:
+        raise ValueError(f"{name} must be at least {minimum:g}.")
+    return value
+
+
 @dataclass(frozen=True)
 class AgentLimits:
     """Hard limits that keep every agent run bounded.
@@ -116,6 +132,17 @@ class AppConfig:
         routing_url: Base URL of the OSRM routing service (foot, bike, car).
         google_directory: Folder holding the Google OAuth client and tokens.
         agent_limits: Step and time limits for agent runs.
+        fallback_model: Second Ollama model used when the agent or plan
+            model fails (unreachable after retries, timeout, not installed);
+            empty disables the fallback.
+        fallback_url: Ollama URL of the fallback model (defaults to
+            ``ollama_url``).
+        model_retries: Extra attempts, with exponential backoff and jitter,
+            after a transient model error (connection lost, HTTP 429/5xx).
+        price_input_per_mtok: Reference price in USD per million input
+            tokens, used to estimate the cost of a task.
+        price_output_per_mtok: Reference price in USD per million output
+            tokens.
     """
 
     database_path: str = "data/repwise.sqlite3"
@@ -143,6 +170,13 @@ class AppConfig:
     routing_url: str = "https://routing.openstreetmap.de"
     google_directory: str = "data/google"
     agent_limits: AgentLimits = field(default_factory=AgentLimits)
+    fallback_model: str = ""
+    fallback_url: str = ""
+    model_retries: int = 2
+    # Illustrative reference prices of a small cloud model (course S10); a
+    # local Ollama model has no API fee. Read the provider's page for real prices.
+    price_input_per_mtok: float = 0.15
+    price_output_per_mtok: float = 0.60
 
     @property
     def resolved_database_path(self) -> Path:
@@ -237,5 +271,21 @@ class AppConfig:
                 context_tokens=_read_int(
                     "REPWISE_AGENT_CONTEXT_TOKENS", defaults.context_tokens
                 ),
+            ),
+            fallback_model=os.getenv(
+                "REPWISE_FALLBACK_MODEL", cls.fallback_model
+            ).strip(),
+            fallback_url=(
+                os.getenv("REPWISE_FALLBACK_URL")
+                or os.getenv("OLLAMA_BASE_URL", cls.ollama_url)
+            ),
+            model_retries=_read_int(
+                "REPWISE_MODEL_RETRIES", cls.model_retries, minimum=0
+            ),
+            price_input_per_mtok=_read_float(
+                "REPWISE_PRICE_INPUT_PER_MTOK", cls.price_input_per_mtok
+            ),
+            price_output_per_mtok=_read_float(
+                "REPWISE_PRICE_OUTPUT_PER_MTOK", cls.price_output_per_mtok
             ),
         )

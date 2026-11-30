@@ -1,7 +1,7 @@
 import { authenticatedRequest, onSessionChange } from './auth.js';
 import {
   agentRequestBody, answerParagraphs, decisionErrorMessage, decisionPath, expiryText,
-  readAgentResponse, readDecision, readDecisionHistory, readPendingActions,
+  readAgentResponse, readDecision, readDecisionHistory, readPendingActions, usageText,
 } from './agent-data.js';
 import { browserPosition, geolocationErrorMessage, sharedLocation } from './location-data.js';
 import { placesMapBlock } from './places-map.js';
@@ -215,6 +215,8 @@ export function initializeAssistant(plans) {
     item.append(element('span', 'RepWise', 'assistant-author'));
     // Plain text only: the answer is never inserted as HTML.
     answerParagraphs(result.answer, result.pending.map((action) => action.id)).forEach((paragraph) => item.append(element('p', paragraph)));
+    const usage = usageText(result.usage);
+    if (usage) item.append(element('p', usage, result.usage.fallbackCalls ? 'assistant-usage fallback' : 'assistant-usage'));
     if (result.steps.length) {
       const steps = element('ul', null, 'assistant-steps');
       steps.setAttribute('aria-label', 'Steps RepWise ran');

@@ -69,6 +69,11 @@ def build_plan_pipeline(config: AppConfig):
         OllamaQueryExpander(config.query_expansion_model, config.ollama_url),
         rewrite=config.query_expansion,
     )
-    return PlanPipeline(
-        retriever, OllamaGenerator(config.ollama_model, config.ollama_url), config.top_k
+    generator = OllamaGenerator(
+        config.ollama_model,
+        config.ollama_url,
+        fallback_model=config.fallback_model or None,
+        fallback_url=config.fallback_url or None,
+        retries=config.model_retries,
     )
+    return PlanPipeline(retriever, generator, config.top_k)

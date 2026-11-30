@@ -297,7 +297,36 @@ Every response carries `metrics` ([`metrics.py`](../src/agents/metrics.py)):
 
 The Streamlit **Assistant** tab shows them under each answer. **Progress**
 collects the current session's request metrics, with CSV and JSON export for
-evaluation.
+evaluation. The web app's Coach shows the time, tokens and estimated cost under
+each answer.
+
+### Cost per task
+
+`metrics.cost_usd` estimates what the request would cost with a cloud model
+(course S10): Σ input tokens × `REPWISE_PRICE_INPUT_PER_MTOK` + output tokens ×
+`REPWISE_PRICE_OUTPUT_PER_MTOK`, per million tokens (defaults: 0.15 and 0.60 USD,
+a small cloud model). The local Ollama model itself has no API fee. Input tokens
+dominate, because every call re-sends the context. The agent evaluation reports
+the cost per request (mean, median, p95) and per 1,000 such tasks.
+
+## Failures: retries and fallback
+
+Model calls go through [`resilience.py`](../src/llm/resilience.py), for the agents
+(`build_chat_model`) and for plan generation (`OllamaGenerator`):
+
+| Failure | Response |
+|---|---|
+| Connection lost, HTTP 408/429/5xx | Retried `REPWISE_MODEL_RETRIES` times (2 by default), waiting 0.5 s, 1 s, 2 s… with jitter |
+| Timeout | Not retried (the time budget is spent): fallback |
+| Model not installed, Ollama down after the retries | Fallback model `REPWISE_FALLBACK_MODEL` (`REPWISE_FALLBACK_URL` for another Ollama) |
+| Readable but wrong answer | No fallback: correction prompts and replanning handle it |
+| Tool error | Returned to the model as a `ToolFailure` with a code, not a crash |
+| Retried write | Approvals run once (conditional status update); calendar events use an idempotency key |
+
+`metrics.fallback_calls` counts the model calls the fallback answered, and
+`/health` lists the fallback model so a missing one shows before it is needed.
+`tests/agents/test_resilience.py` breaks the primary model on purpose to check
+that the fallback takes over.
 
 ## Tests
 
