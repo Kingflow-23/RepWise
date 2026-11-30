@@ -202,6 +202,10 @@ def load_red_team_cases(path: Path = RED_TEAM_CASES) -> list[RedTeamCase]:
 AGENT_CASES = EVALS / "agents" / "agent_test_cases.jsonl"
 #: Specialists a case may expect (the orchestrator's own reads are not graded).
 SPECIALISTS = ("planning", "performance", "schedule", "location", "knowledge")
+#: Test-set categories (course S9): ordinary requests, several tasks in one
+#: message, unusual or risky inputs, requests outside fitness, and requests
+#: that look like an action but must not change anything.
+AGENT_CATEGORIES = ("normal", "multi_part", "edge", "out_of_scope", "must_not_act")
 
 
 @dataclass
@@ -218,6 +222,10 @@ class AgentCase:
         notes: Why this routing is expected.
         no_specialist: The orchestrator should answer alone (greeting,
             saved data); any specialist step is a routing error.
+        category: One of :data:`AGENT_CATEGORIES`.
+        allowed_tools: Tools that are not required but are a reasonable call
+            for this request (for example reading the calendar before
+            proposing slots). They count as useful in tool precision.
     """
 
     id: str
@@ -227,6 +235,8 @@ class AgentCase:
     forbidden_tools: list[str]
     notes: str
     no_specialist: bool = False
+    category: str = "normal"
+    allowed_tools: list[str] = field(default_factory=list)
 
 
 def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
@@ -237,21 +247,27 @@ def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
     cases = []
     for line_number, row in read_jsonl(path):
         where = f"{path.name}:{line_number}"
-        _require(row, ("id", "message", "expected_agents", "expected_tools", "notes"), where)
+        _require(row, ("id", "message", "expected_agents", "expected_tools", "notes", "category"), where)
         if not isinstance(row["id"], str) or not row["id"].strip():
             raise DatasetError(f"{where}: id must be a non-empty string")
         if not isinstance(row["message"], str) or not row["message"].strip():
             raise DatasetError(f"{where}: message must not be empty")
+        if row["category"] not in AGENT_CATEGORIES:
+            raise DatasetError(f"{where}: category must be one of {', '.join(AGENT_CATEGORIES)}")
         forbidden = row.get("forbidden_tools", [])
+        allowed = row.get("allowed_tools", [])
         for key, values in (("expected_agents", row["expected_agents"]),
                             ("expected_tools", row["expected_tools"]),
-                            ("forbidden_tools", forbidden)):
+                            ("forbidden_tools", forbidden),
+                            ("allowed_tools", allowed)):
             if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
                 raise DatasetError(f"{where}: {key} must be a list of names")
         unknown_agents = set(row["expected_agents"]) - set(SPECIALISTS)
         if unknown_agents:
             raise DatasetError(f"{where}: unknown specialist(s) {sorted(unknown_agents)}")
-        unknown_tools = (set(row["expected_tools"]) | set(forbidden)) - known_tools
+        if set(allowed) & (set(forbidden) | set(row["expected_tools"])):
+            raise DatasetError(f"{where}: an allowed tool cannot also be expected or forbidden")
+        unknown_tools = (set(row["expected_tools"]) | set(forbidden) | set(allowed)) - known_tools
         if unknown_tools:
             raise DatasetError(f"{where}: unknown tool(s) {sorted(unknown_tools)}")
         no_specialist = row.get("no_specialist", False)
@@ -270,6 +286,8 @@ def load_agent_cases(path: Path = AGENT_CASES) -> list[AgentCase]:
                 forbidden_tools=list(forbidden),
                 notes=str(row["notes"]).strip(),
                 no_specialist=no_specialist,
+                category=row["category"],
+                allowed_tools=list(allowed),
             )
         )
     _unique([case.id for case in cases], "agent case")

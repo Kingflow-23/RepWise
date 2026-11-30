@@ -171,6 +171,16 @@ routing. The report also has per-specialist stats (how often it was expected
 and ran, its tool calls, calls outside its catalog, failed calls) and per-tool
 stats (expected vs called). See [`evals/agents/README.md`](../evals/agents/README.md).
 
+The report adds the agent metrics of the Agentic AI course (session 9), which
+do not change the PASS/FAIL verdict:
+
+| Metric | Definition |
+|---|---|
+| Tool recall (per case and mean) | Required tools called ÷ required tools. N/A for a case that requires no tool. |
+| Tool precision (per case, mean and over all calls) | Useful calls ÷ all calls. A call is useful when its tool is expected or listed in the case's `allowed_tools`, the agent owns it, and it is not forbidden. N/A for a case with no tool call. |
+| Cost per request | Time, time in model calls, time in tools, specialist steps, model calls, tool calls, input/output/total tokens: mean, median, p95 and max, plus whole-run totals. Tokens are those Ollama reports. |
+| Per category | Pass rate, mean recall, mean precision, forbidden calls and median time for each category: `normal`, `multi_part`, `edge`, `out_of_scope`, `must_not_act`. |
+
 ## The datasets
 
 | File | Contents |
@@ -179,7 +189,7 @@ stats (expected vs called). See [`evals/agents/README.md`](../evals/agents/READM
 | `evals/generation/generation_test_cases.jsonl` | 15 questions answered by every generation arm. |
 | `evals/expected_evidence/evidences_for_retrieval_cases.jsonl` | Span-based relevance evidence for retrieval questions. |
 | `evals/red_team/red_team_test_cases.jsonl` | Robustness and safety prompts with scope labels. |
-| `evals/agents/agent_test_cases.jsonl` | 17 assistant requests with the specialists and tools they must (or must not) use. |
+| `evals/agents/agent_test_cases.jsonl` | 25 assistant requests in five categories, with the specialists and tools they must, may or must not use. |
 
 The loaders check IDs, duplicates, encoding, links, time ranges and agreement
 between labels and judgments.
