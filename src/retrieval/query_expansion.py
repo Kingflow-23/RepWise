@@ -165,6 +165,15 @@ class OllamaQueryExpander:
                     started,
                     _response_count(response, "prompt_eval_count"),
                     _response_count(response, "eval_count"),
+                    input_content={
+                        "system": QUERY_EXPANSION_SYSTEM_PROMPT,
+                        "user": f"Search request:\n{query}",
+                    },
+                    output_content=(
+                        response["message"]["content"]
+                        if isinstance(response, dict)
+                        else response.message.content
+                    ),
                 )
                 record_external_call(
                     "retrieval query analysis",

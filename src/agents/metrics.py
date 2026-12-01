@@ -234,6 +234,8 @@ class Recorder:
                 call.input_tokens,
                 call.output_tokens,
                 model=call.model,
+                input_content=[message.pretty_repr() for message in messages],
+                output_content=raw.pretty_repr() if raw is not None else None,
             )
         if not isinstance(result, dict):
             return result

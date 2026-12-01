@@ -108,3 +108,54 @@ def test_observations_only_export_safe_metadata(monkeypatch):
     )
     assert observations[2].updates[0]["metadata"]["error_type"] == "ValueError"
     assert "private prompt" not in repr(observations[2].updates)
+
+
+def test_observation_content_is_exported_only_when_opted_in(monkeypatch):
+    observations = []
+
+    class FakeObservation:
+        def update(self, **values):
+            self.updates.append(values)
+
+        def __init__(self):
+            self.updates = []
+            observations.append(self)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    class FakeClient:
+        @contextmanager
+        def start_as_current_observation(self, **_values):
+            with FakeObservation() as observation:
+                yield observation
+
+    fake_module = ModuleType("langfuse")
+    fake_module.get_client = lambda: FakeClient()
+    monkeypatch.setitem(sys.modules, "langfuse", fake_module)
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "secret")
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "public")
+    monkeypatch.delenv("LANGFUSE_CAPTURE_CONTENT", raising=False)
+
+    with generation_observation("private by default", "local-model") as observation:
+        finish_generation(observation, 1.0, input_content="private prompt")
+    assert all(
+        "input" not in update and "output" not in update
+        for update in observations[0].updates
+    )
+
+    monkeypatch.setenv("LANGFUSE_CAPTURE_CONTENT", "true")
+    with generation_observation("opted in", "local-model") as observation:
+        finish_generation(
+            observation,
+            1.0,
+            input_content={"user": "show this prompt"},
+            output_content="show this answer",
+        )
+    assert observations[1].updates[-1] == {
+        "input": {"user": "show this prompt"},
+        "output": "show this answer",
+    }

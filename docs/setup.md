@@ -112,10 +112,16 @@ files or commit them.
 
 With both keys configured, RepWise creates one trace per agent request. It
 records model-generation and tool-execution observations, durations, reported
-token counts, and safe status metadata. Prompts, answers, student details, tool
-arguments, and tool results are deliberately not sent to Langfuse. The five
-agent-sheet requests run on a temporary synthetic account and flush traces at
-the end:
+token counts, and safe status metadata. By default, prompts, answers, student
+details, tool arguments, and tool results are not sent to Langfuse. To also
+record request text and model prompts/answers, explicitly set
+`LANGFUSE_CAPTURE_CONTENT=true` in your private `.env`. This may include student
+profile details and tool arguments/results; use it only with a Langfuse project
+where you are comfortable storing that data. This lets you follow visible model
+turns and tool steps in order; it does not capture hidden chain-of-thought.
+Tool arguments and results are attached to the agent's tool-request spans, not
+the tool-execution observations. The five agent-sheet requests run on a
+temporary synthetic account and flush traces at the end:
 
 ```powershell
 python -m scripts.run_agent

@@ -117,7 +117,14 @@ class OllamaGenerator:
                         "training plan generation", started, None, None
                     )
                     raise
-                finish_generation(observation, started, prompt_eval_tokens, eval_tokens)
+                finish_generation(
+                    observation,
+                    started,
+                    prompt_eval_tokens,
+                    eval_tokens,
+                    input_content={"system": system_prompt, "user": user_prompt},
+                    output_content=content,
+                )
                 record_external_call(
                     "training plan generation",
                     started,
@@ -184,6 +191,8 @@ class OllamaGenerator:
                     started,
                     _response_count(response, "prompt_eval_count"),
                     _response_count(response, "eval_count"),
+                    input_content={"system": system_prompt, "user": user_prompt},
+                    output_content=content,
                 )
                 record_external_call(
                     "benchmark generation",
@@ -236,7 +245,14 @@ class OllamaGenerator:
                     finish_generation(observation, started, error=error)
                     record_external_call("workout adaptation", started, None, None)
                     raise
-                finish_generation(observation, started, prompt_tokens, output_tokens)
+                finish_generation(
+                    observation,
+                    started,
+                    prompt_tokens,
+                    output_tokens,
+                    input_content={"system": system_prompt, "user": user_prompt},
+                    output_content=content,
+                )
                 record_external_call(
                     "workout adaptation",
                     started,

@@ -68,6 +68,7 @@ from src.agents.specialists import (
 from src.observability.langfuse_tracing import (
     finish_generation,
     generation_observation,
+    record_observation_content,
     request_observation,
 )
 from src.schemas.models import Model
@@ -284,6 +285,7 @@ class Orchestrator:
         """
         with request_observation(self.context.config.agent_model) as observation:
             response = self._ask(request, conversation_id)
+            record_observation_content(observation, request, response.answer)
             if observation is not None and response.metrics is not None:
                 observation.update(
                     metadata={
@@ -1143,26 +1145,25 @@ def build_orchestrator(
                 purpose, context.config.agent_model
             ) as observation:
                 try:
-                    reply = llm.invoke(
-                        [
-                            SystemMessage(RESPONDER_PROMPT),
-                            HumanMessage(
-                                json.dumps(
-                                    {
-                                        "request": state["request"],
-                                        "saved_context": state["shared_context"],
-                                        "conversation_history": _history_text(
-                                            state["history"]
-                                        ),
-                                        "specialist_reports": [
-                                            _report_digest(r) for r in state["reports"]
-                                        ],
-                                    },
-                                    ensure_ascii=False,
-                                )
-                            ),
-                        ]
-                    )
+                    messages = [
+                        SystemMessage(RESPONDER_PROMPT),
+                        HumanMessage(
+                            json.dumps(
+                                {
+                                    "request": state["request"],
+                                    "saved_context": state["shared_context"],
+                                    "conversation_history": _history_text(
+                                        state["history"]
+                                    ),
+                                    "specialist_reports": [
+                                        _report_digest(r) for r in state["reports"]
+                                    ],
+                                },
+                                ensure_ascii=False,
+                            )
+                        ),
+                    ]
+                    reply = llm.invoke(messages)
                     call = record_call(purpose, started, reply)
                     recorder.model_calls.append(call)
                     finish_generation(
@@ -1171,6 +1172,8 @@ def build_orchestrator(
                         call.input_tokens,
                         call.output_tokens,
                         model=call.model,
+                        input_content=[message.pretty_repr() for message in messages],
+                        output_content=reply.pretty_repr(),
                     )
                     answer = str(reply.content).strip()
                 except MODEL_ERRORS as error:

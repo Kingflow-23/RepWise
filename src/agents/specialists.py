@@ -45,6 +45,7 @@ from src.agents.metrics import ModelCall, record_call, record_failure
 from src.observability.langfuse_tracing import (
     finish_generation,
     generation_observation,
+    record_observation_content,
     tool_request_observation,
 )
 from src.schemas.models import Model
@@ -267,6 +268,10 @@ def run_specialist(
                     call_record.input_tokens,
                     call_record.output_tokens,
                     model=call_record.model,
+                    input_content=[
+                        message.pretty_repr() for message in state["messages"]
+                    ],
+                    output_content=reply.pretty_repr(),
                 )
             except MODEL_ERRORS as error:
                 report["model_calls"].append(record_failure(purpose, started))
@@ -294,6 +299,9 @@ def run_specialist(
                             "error": f"{call['name']} is not one of your tools.",
                         }
                     )
+                    record_observation_content(
+                        observation, call["args"], json.loads(content)
+                    )
                     report["tools_used"].append(
                         {
                             "name": call["name"],
@@ -315,6 +323,7 @@ def run_specialist(
                     elapsed_ms = round((perf_counter() - started) * 1000)
                     content = run.as_json()
                     data = json.loads(content)
+                    record_observation_content(observation, call["args"], data)
                     if observation is not None:
                         observation.update(
                             metadata={

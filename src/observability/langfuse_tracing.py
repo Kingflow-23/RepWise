@@ -120,6 +120,8 @@ def finish_generation(
     output_tokens: int | None = None,
     error: Exception | None = None,
     model: str | None = None,
+    input_content: Any | None = None,
+    output_content: Any | None = None,
 ) -> None:
     """Attach safe usage, timing, and error metadata to a generation."""
     if observation is None:
@@ -142,6 +144,26 @@ def finish_generation(
     if usage_details:
         update["usage_details"] = usage_details
     observation.update(**update)
+    record_observation_content(observation, input_content, output_content)
+
+
+def record_observation_content(
+    observation: Any | None,
+    input_content: Any | None,
+    output_content: Any | None,
+) -> None:
+    """Record text only when explicitly enabled for the configured Langfuse project."""
+    if observation is None or os.getenv(
+        "LANGFUSE_CAPTURE_CONTENT", ""
+    ).strip().lower() not in {"true", "1", "yes", "on"}:
+        return
+    content = {}
+    if input_content is not None:
+        content["input"] = input_content
+    if output_content is not None:
+        content["output"] = output_content
+    if content:
+        observation.update(**content)
 
 
 def flush_traces() -> None:
