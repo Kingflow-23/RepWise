@@ -106,3 +106,25 @@ Agent answers come from a local model. Code checks tool results, approvals and
 dates, but the model's wording can still be imperfect. Authentication is suitable
 for a local course project and hasn't had a security review; see
 [security limits](docs/api.md#security-limits).
+
+## Examples 
+
+### Proposition of a program
+
+<img width="1600" height="854" alt="Propose a prog" src="https://github.com/user-attachments/assets/d2122b27-ec62-4fb4-9973-ddc3ee3786e0" />
+
+### Free time search
+
+<img width="1600" height="848" alt="Calendar free time checking" src="https://github.com/user-attachments/assets/0cef056c-57b9-430a-a5f3-dc2d1f439c47" />
+
+### Location Agent 
+
+<img width="1600" height="755" alt="Find Gym" src="https://github.com/user-attachments/assets/c88a94f1-abc9-48b4-9954-6bb07db97e4b" />
+<img width="1600" height="841" alt="Find haltère" src="https://github.com/user-attachments/assets/fdd2a0c9-f360-4c21-ad73-09f235d43778" />
+<img width="1600" height="857" alt="Find shop" src="https://github.com/user-attachments/assets/dd430630-233a-49cf-b543-adf1d4e2d509" />
+
+### Remember fact 
+
+<img width="1600" height="848" alt="Remember Fact" src="https://github.com/user-attachments/assets/07d486f4-1e11-415f-b64e-94507e5d3353" />
+
+A frontend more oriented user usage was implemented, see the front done in app/
